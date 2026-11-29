@@ -1,0 +1,86 @@
+---
+title: "A Visual Guide to XSS & CSP: From Angle Brackets to Browser Defense-in-Depth"
+description: "A five-act scrollytelling guide and interactive 2D policy matrix unpacking the four layers of XSS, multi-parser decoding relays, DOM Clobbering, and Strict CSP."
+date: 2026-11-29
+lang: "en"
+tags:
+  - "XSS"
+  - "CSP"
+  - "Web Security"
+authors:
+  - "bx"
+draft: false
+slug: "visual-xss-and-csp-en"
+translationKey: "visual-xss-and-csp"
+evergreen: true
+---
+
+import VisualXssEssay from "@/components/VisualXssEssay.astro";
+
+Memorizing XSS as "Reflected, Stored, and DOM-based" or reciting twenty `-src` directive names rarely helps when facing hex-entity relays inside `onclick`, public CDN allowlist gadgets, or `<base>` relative-path hijacking.
+
+Following the **browser parsing pipeline in order**, the five split-screen scrollytelling stages below (inspired by R2D3's *A Visual Introduction to Machine Learning*) and two interactive sandboxes connect all four XSS layers with the Content Security Policy matrix.
+
+<VisualXssEssay section="legend" locale="en" />
+
+## Layer 1: HTML Body
+
+In plain element body text, everything hinges on whether `<` switches the HTML5 tokenizer out of data mode—and why filtering angle brackets alone misses more than seventy percent of real-world vectors.
+
+<VisualXssEssay section="act1" locale="en" />
+
+## Layer 2: Syntax Rooms
+
+Once untrusted input enters HTML attributes, inline script variables, or URL attributes, the walls guarding data shift from angle brackets to quotes and URL schemes.
+
+<VisualXssEssay section="act2" locale="en" />
+
+## Layer 3: Parser Relays
+
+Nesting one grammar inside another—most notoriously inside `onclick`—lets the browser's automatic entity-decoding relay resurrect filtered quotes right inside memory.
+
+<VisualXssEssay section="act3" locale="en" />
+
+## Layer 4: SPA Runtime
+
+React and Vue neutralize classic string concatenation by default, yet rich-HTML escape hatches (`innerHTML` / `v-html`) and global variable shadowing (DOM Clobbering) open client-side attack paths.
+
+<VisualXssEssay section="act4" locale="en" />
+
+## Act 5: The CSP Matrix
+
+When a code defect still slips through, Content Security Policy acts as the browser's last-line capability firewall. Mastering CSP means reading it as a 2D matrix of Resource Channels × Trust Credentials—and shifting from host allowlists to per-response cryptographic `nonce` tokens plus `'strict-dynamic'`.
+
+<VisualXssEssay section="act5" locale="en" />
+
+## Reference Matrices
+
+### 1. XSS Evolution Matrix
+
+| Layer | Parsing Context | Core Breakout Mechanism | Engineering Remediation |
+| :--- | :--- | :--- | :--- |
+| **Layer 1** | HTML Element Body | Injecting `< >` switches the HTML5 tokenizer into `TAG_OPEN_STATE` to mint new elements out of thin air | HTML entity encoding (or default text-node binding in React `{x}` / Vue `{{x}}`) |
+| **Layer 2** | Attributes / JS Strings / Links | Breaking out of quotes early, or injecting symbol-free `javascript:` schemes into URL attributes | Context-specific escaping per room; parse links and enforce an explicit `http:` / `https:` allowlist |
+| **Layer 3** | Nested Contexts (e.g., `onclick`) | Exploiting the automatic HTML-entity decode → URL decode → JS parse relay so `&#x27;` resurrects as a live single quote | Never concatenate untrusted data into inline handlers or scripts; pass values via `data-*` attributes + `dataset` + `addEventListener` |
+| **Layer 4** | Modern SPA Runtime & Browser Gates | Misusing dangerous sinks like `innerHTML` / `v-html`, or using DOM Clobbering / prototype pollution as script gadgets | Sanitize rich HTML with DOMPurify + enforce engine-level `Trusted Types` + deploy Strict Nonce CSP |
+
+### 2. CSP Bypass Matrix
+
+| Directive | Controlled Channel | Falls Back to `default-src`? | Common Misconfigurations & Bypasses | Production Baseline |
+| :--- | :--- | :--- | :--- | :--- |
+| `default-src` | Fallback gate for standard fetch directives | Root fallback itself | Assuming it covers `base-uri`, `form-action`, and `frame-ancestors`, leaving side doors wide open | `'none'` or `'self'` |
+| `script-src` | External scripts, inline blocks, event attributes, `javascript:`, and `eval()` | Yes | Allowing `'unsafe-inline'` defeats XSS protection; trusting `cdn.jsdelivr.net` or JSONP hosts lets attackers load arbitrary scripts | `'nonce-<random>' 'strict-dynamic'` |
+| `base-uri` | Restricts `<base href="...">` relative-URL resolution | **No (Frequently omitted)** | Deploying nonces without `base-uri`: injecting `<base href="https://evil.test/">` hijacks subsequent nonced relative scripts | `'none'` or `'self'` |
+| `object-src` | `<object>` / `<embed>` plugin and nested contexts | Yes | Leaving plugin containers open allows script execution via embedded `data:` documents | `'none'` |
+| `connect-src` | `fetch` / `XHR` / `WebSocket` / `sendBeacon` endpoints | Yes | Overly broad origins allow executing scripts to exfiltrate tokens and responses silently | `'self'` + explicit API origins |
+| `img-src` / `style-src` | Image loads and stylesheet rendering | Yes | `img-src *` enables beacon exfiltration; CSS attribute selectors enable character-by-character side channels | Restrict to `'self' data:` and trusted CDNs |
+| `form-action` | Restricts `<form action="...">` submission targets | **No (No fallback)** | HTML-only injection can plant a fake form that posts credentials or hidden inputs to an external host | `'self'` |
+| `frame-ancestors` | Restricts parent `<iframe>` embedding (clickjacking defense) | **No (Header only)** | Ignored inside `<meta http-equiv>`; must be delivered via an HTTP response header | `'none'` or `'self'` |
+| `require-trusted-types-for` | Guards DOM XSS sinks such as `innerHTML` at the engine level | Independent directive | Nonce CSP alone cannot stop DOM XSS inside already-trusted bundles; require typed sanitization before `innerHTML` | `'script'` |
+
+## Interactive Workbenches
+
+Both deterministic sandboxes below run purely in memory without executing untrusted payloads, allowing you to test bypass conditions and CSP combinations directly:
+
+<VisualXssEssay section="workbenches" locale="en" />
+<VisualXssEssay section="boot" locale="en" />

@@ -1,0 +1,85 @@
+---
+title: "图解 XSS 与 CSP：从尖括号到浏览器纵深门禁"
+description: "通过五幕滚动叙事（Scrollytelling）画布与交互式二维策略矩阵，系统拆解 XSS 四层攻防演进：HTML5 词法跃迁、语法房间越狱、多解析器解码接力、DOM Clobbering 与 Strict CSP。"
+date: 2026-11-29
+tags:
+  - "XSS"
+  - "CSP"
+  - "WEB安全"
+authors:
+  - "bx"
+draft: false
+slug: "visual-xss-and-csp"
+translationKey: "visual-xss-and-csp"
+evergreen: true
+---
+
+import VisualXssEssay from "@/components/VisualXssEssay.astro";
+
+学习 XSS 与 CSP 时，如果只停留在死记“反射型、存储型、DOM 型”分类或背诵二十多条 `-src` 指令名，遇到 `onclick` 里的十六进制实体绕过、公共 CDN 白名单借道或者 `<base>` 相对路径劫持时，依然很难一眼看穿问题根源。
+
+下面顺着**浏览器解析管线的演进顺序**，通过五幕分栏吸附画布（受 R2D3《图解机器学习》滚动叙事启发）与文末两台交互式推演沙盒，把四层 XSS 攻防与 CSP 策略矩阵完整串起来。
+
+<VisualXssEssay section="legend" />
+
+## 第一层：正文造标签
+
+在最基础的正文上下文中，一切对抗都围绕左尖括号 `<` 是否触发 HTML5 词法分析器的状态跃迁展开——同时我们也会看到，为什么“只过滤尖括号”在真实世界里会漏掉超过七成的攻击载荷。
+
+<VisualXssEssay section="act1" />
+
+## 第二层：走出房间边界
+
+当数据不再摆在标签外面，而是塞进属性、内联脚本变量或超链接时，围住数据的墙壁变成了引号与 URL 协议头。
+
+<VisualXssEssay section="act2" />
+
+## 第三层：解析器接力
+
+当开发者在 `onclick` 等位置把两间语法房叠在一起时，浏览器内部固定的多解析器接力顺序会让看似严密的字符黑名单瞬间失效。
+
+<VisualXssEssay section="act3" />
+
+## 第四层：现代前端暗道
+
+进入 React 与 Vue 时代，默认纯文本绑定消除了传统拼接漏洞，但客户端运行时的富文本逃生门（`innerHTML` / `v-html`）与全局变量污染（DOM Clobbering）开辟了新的攻击路径。
+
+<VisualXssEssay section="act4" />
+
+## 第五幕：CSP 策略矩阵
+
+当代码层万一出现疏漏时，浏览器的最后一道强制防线就是 CSP（内容安全策略）。理解它的关键不是背指令，而是看懂「资源通道 × 信任凭证」的二维矩阵，以及为什么现代工程必须从“域名白名单”走向一次性密码学 `nonce` 与 `'strict-dynamic'`。
+
+<VisualXssEssay section="act5" />
+
+## 攻防与指令速查表
+
+### 1. XSS 四层演进矩阵
+
+| 层级 | 所处上下文 | 攻击越界本质 | 标准工程防御方案 |
+| :--- | :--- | :--- | :--- |
+| **第一层** | HTML 普通正文 | 用尖括号 `< >` 触发词法状态机跃迁至 `TAG_OPEN_STATE`，平地造出新标签 | HTML 实体转义（或用 React `{x}` / Vue `{{x}}` 默认纯文本节点绑定） |
+| **第二层** | 标签属性 / JS 变量 / 链接 | 用引号走出属性或字符串边界，或在链接里填入零特殊符号的 `javascript:` 伪协议 | 按所在房间语法转义；链接强制解析并校验 `http:` / `https:` 白名单 |
+| **第三层** | 多重嵌套上下文（如 `onclick`） | 利用「HTML 属性实体自动解码 → URL 解码 → JS 语法解析」接力顺序，让 `&#x27;` 单引号在内存里复活并绕过黑名单 | 禁止把不可信数据拼进内联事件或脚本源码，改放 `data-*` 属性并通过 `dataset` + `addEventListener` 纯值读取 |
+| **第四层** | 现代前端运行时与浏览器门禁 | 误用 `innerHTML` / `v-html` 危险出口，或通过 DOM Clobbering / 原型链污染篡改全局变量“借官方脚本的刀杀人” | 富文本强制经 DOMPurify 清洗 + 开启 `Trusted Types` 引擎级强类型门禁 + 部署 Strict Nonce CSP |
+
+### 2. CSP 指令风险矩阵
+
+| CSP 指令 | 管控通道 | 继承 `default-src`？ | 常见错配与实战绕过路径 | 生产推荐基线 |
+| :--- | :--- | :--- | :--- | :--- |
+| `default-src` | 常规资源取回指令的总兜底闸门 | 自身即总闸 | 误以为它能兜底 `base-uri`、`form-action` 与 `frame-ancestors`，留下侧门缺口 | `'none'` 或 `'self'` |
+| `script-src` | 外链脚本、内联脚本、事件属性、`javascript:` 与 `eval()` | 是 | 开启 `'unsafe-inline'` 直接破防；信任 `cdn.jsdelivr.net` 或含 JSONP 接口域名被攻击者借道加载恶意代码 | `'nonce-<random>' 'strict-dynamic'` |
+| `base-uri` | 限制 `<base href="...">` 相对路径基准 | **否（极易漏配）** | 配了随机 Nonce 却漏写 `base-uri`：注入 `<base href="https://evil.test/">` 劫持后续带真 Nonce 的相对路径脚本 | `'none'` 或 `'self'` |
+| `object-src` | `<object>` / `<embed>` 插件与内嵌上下文 | 是 | 未显式封禁时可能通过插件或内嵌 `data:` 文档构造脚本执行环境 | `'none'` |
+| `connect-src` | `fetch` / `XHR` / `WebSocket` / `sendBeacon` | 是 | 放行过宽时，恶意脚本可将窃取的响应内容或凭据静默回传至外部服务器 | `'self'` + 指定业务 API 源 |
+| `img-src` / `style-src` | 图片加载与样式表渲染 | 是 | `img-src *` 可被用于图片打点带出数据；CSS 属性选择器可构造逐字符侧信道 | 收敛至 `'self' data:` 与受信静态源 |
+| `form-action` | 限制 `<form action="...">` 提交目标 | **否（不继承）** | 仅能注入 HTML 时，伪造表单劫持用户输入或隐藏字段直接提交给攻击者 | `'self'` |
+| `frame-ancestors` | 限制父页面 `<iframe>` 嵌套（防点击劫持） | **否（仅限响应头）** | 写在 `<meta http-equiv>` 内无效，必须由服务端 HTTP 响应头下发 | `'none'` 或 `'self'` |
+| `require-trusted-types-for` | 接管 `innerHTML` 等所有 DOM XSS 危险赋值出口 | 独立指令 | 仅有 Nonce CSP 仍防不住受信官方脚本内部的 DOM XSS，需靠强类型门禁阻断裸字符串进入 Sink | `'script'` |
+
+## 交互推演工作台
+
+下面两台沙盒工作台均在浏览器本地做纯确定性逻辑推演（不执行任何危险代码），可用于复盘各层绕过条件与测试 CSP 组合策略：
+
+<VisualXssEssay section="workbenches" />
+<VisualXssEssay section="boot" />

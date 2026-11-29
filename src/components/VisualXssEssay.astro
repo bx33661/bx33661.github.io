@@ -1,0 +1,931 @@
+---
+import { localeFromPath } from "@/i18n";
+import "@/styles/visual-xss.css";
+
+interface Props {
+  section: "legend" | "act1" | "act2" | "act3" | "act4" | "act5" | "workbenches" | "boot";
+  locale?: "zh-CN" | "en";
+}
+
+const { section } = Astro.props;
+const locale = Astro.props.locale ?? localeFromPath(Astro.url.pathname);
+const isEn = locale === "en";
+---
+
+{
+  section === "legend" && (
+    <div
+      class="vx-legend-strip not-prose"
+      data-locale={locale}
+      aria-label={isEn ? "Visual color legend" : "视觉语义图例"}
+    >
+      <span class="vx-legend-tag">{isEn ? "SCHEMATIC LEGEND" : "VISUAL LEGEND · 图解色标"}</span>
+      <div class="vx-legend-items">
+        <span class="vx-legend-item">
+          <i class="vx-dot" style="background: var(--vx-green)" />
+          {isEn ? "Pure Data Literal" : "纯数据字面量"}
+        </span>
+        <span class="vx-legend-item">
+          <i class="vx-dot" style="background: var(--accent)" />
+          {isEn ? "Trusted Structure / Gate" : "受信语法结构"}
+        </span>
+        <span class="vx-legend-item">
+          <i class="vx-dot" style="background: var(--vx-red)" />
+          {isEn ? "Boundary Breakout" : "越界执行载荷"}
+        </span>
+        <span class="vx-legend-item">
+          <i class="vx-dot" style="background: var(--vx-amber)" />
+          {isEn ? "Policy Caveat" : "策略盲区警示"}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+{
+  section === "act1" && (
+    <div class="vx-scrolly-act not-prose" data-locale={locale}>
+      <div class="vx-prose-stream">
+        <div class="vx-step active" data-step="0">
+          <span class="vx-step-index">STEP 00 · SURFACE MATRIX</span>
+          <h3 class="vx-step-title">{isEn ? "Two Fates of Every Byte" : "每个字符的两种命运"}</h3>
+          <p>
+            {isEn ? (
+              <>
+                To a reader, a webpage is formatted prose; to a browser engine, the network delivers a linear byte
+                stream. Every character must be classified into either{" "}
+                <strong class="vx-c-code">trusted code structure</strong> or{" "}
+                <strong class="vx-c-data">inert user data</strong>.
+              </>
+            ) : (
+              <>
+                对读者而言，网页是排版好的图文；但对浏览器内核而言，网络传来的只是一串线性字节流。解析器每读入一个字符，都必须裁定它属于开发者预设的
+                <strong class="vx-c-code">代码控制结构</strong>，还是用户输入的
+                <strong class="vx-c-data">纯文本数据</strong>。
+              </>
+            )}
+          </p>
+          <p>
+            {isEn ? (
+              <>
+                Every XSS exploit tricks the parser into treating <strong class="vx-c-data">inert data</strong> as{" "}
+                <strong class="vx-c-danger">executable instructions</strong>. Hover any quadrant on the right or scroll
+                down to trace the state machine.
+              </>
+            ) : (
+              <>
+                一切 XSS 的本质只有一句话：诱使浏览器把本该静止的<strong class="vx-c-data">纯数据</strong>，误判成
+                <strong class="vx-c-danger">可执行指令</strong>
+                。悬停右侧任意矩阵象限可查看上下文定义，向下滚动开始推演。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="1">
+          <span class="vx-step-index">STEP 01 · DATA_STATE</span>
+          <h3 class="vx-step-title">{isEn ? "Plain Text Inside HTML Body" : "正常正文与词法数据态"}</h3>
+          <div class="vx-snippet">&lt;div&gt;Alice&lt;/div&gt;</div>
+          <p>
+            {isEn ? (
+              <>
+                Watch the HTML5 tokenizer needle sweep across the stream: outer <code class="vx-code">&lt;div&gt;</code>{" "}
+                tags build the container element, while <code class="vx-code">Alice</code> keeps the lexer inside{" "}
+                <strong class="vx-c-data">DATA_STATE</strong>, hanging a harmless <code class="vx-code">#text</code>{" "}
+                leaf on the DOM tree.
+              </>
+            ) : (
+              <>
+                观察右侧探针扫描：外层 <code class="vx-code">&lt;div&gt;</code> 构造容器节点；扫过中间的{" "}
+                <code class="vx-code">Alice</code> 时，词法器稳定保持在 <strong class="vx-c-data">DATA_STATE</strong>
+                ，在下方 DOM 树挂出一颗静止的 <code class="vx-code">#text</code> 文本叶子。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="2">
+          <span class="vx-step-index">STEP 02 · TAG_OPEN BREAKOUT</span>
+          <h3 class="vx-step-title">{isEn ? "Minting Elements with Angle Brackets" : "用尖括号平地造出新标签"}</h3>
+          <div class="vx-snippet danger">&lt;img src=x onerror=alert(1)&gt;</div>
+          <p>
+            {isEn ? (
+              <>
+                In HTML body text, <code class="vx-code">&lt;</code> is the sole state-transition trigger. Striking{" "}
+                <code class="vx-code">&lt;</code> flips the lexer into{" "}
+                <strong class="vx-c-danger">TAG_OPEN_STATE</strong>, sprouting a live{" "}
+                <code class="vx-code">&lt;img&gt;</code> branch whose failed <code class="vx-code">src=x</code>{" "}
+                immediately fires <code class="vx-code">onerror</code>.
+              </>
+            ) : (
+              <>
+                在 HTML 普通正文中，左尖括号 <code class="vx-code">&lt;</code> 是唯一的词法跃迁开关。探针撞上{" "}
+                <code class="vx-code">&lt;</code> 的瞬间立刻切入 <strong class="vx-c-danger">TAG_OPEN_STATE</strong>
+                ，平地长出一根真实的 <code class="vx-code">&lt;img&gt;</code> 分支，图片加载失败随即触发{" "}
+                <code class="vx-code">onerror</code> 脚本。
+              </>
+            )}
+          </p>
+          <div class="vx-note-callout">
+            {isEn
+              ? "HTML5 note: <script> inserted via innerHTML does not execute, whereas <img onerror=...> and <svg onload=...> fire in both SSR and dynamic DOM insertion."
+              : "实战注记：HTML5 规定经 innerHTML 动态插入的 <script> 默认不执行，但 <img onerror=...> 与 <svg onload=...> 在服务端直出和前端动态挂载下均会立即执行。"}
+          </div>
+        </div>
+
+        <div class="vx-step" data-step="3">
+          <span class="vx-step-index">STEP 03 · ENTITY ENCODING</span>
+          <h3 class="vx-step-title">{isEn ? "Disarming Angle Brackets via Entities" : "HTML 实体展开与文本绑定"}</h3>
+          <div class="vx-snippet safe">
+            &lt; &rarr; &amp;lt; &nbsp;&nbsp;|&nbsp;&nbsp; &gt; &rarr; &amp;gt; &nbsp;&nbsp;|&nbsp;&nbsp; &amp; &rarr;
+            &amp;amp;
+          </div>
+          <p>
+            {isEn ? (
+              <>
+                Encoding <code class="vx-code">&lt;</code> into four literal characters{" "}
+                <code class="vx-code">&amp;lt;</code> prevents the tokenizer from ever entering tag-open state. Modern
+                frameworks (<code class="vx-code">&#123;x&#125;</code> in React,{" "}
+                <code class="vx-code">&#123;&#123;x&#125;&#125;</code> in Vue) achieve the same guarantee via DOM text
+                nodes.
+              </>
+            ) : (
+              <>
+                将危险的 <code class="vx-code">&lt;</code> 展开为四个普通字符 <code class="vx-code">&amp;lt;</code>{" "}
+                后，词法探针全程不再触发标签开启状态，恶意分支收回并降级为纯字符显示。React{" "}
+                <code class="vx-code">&#123;x&#125;</code> 与 Vue <code class="vx-code">&#123;&#123;x&#125;&#125;</code>{" "}
+                底层通过 <code class="vx-code">textContent</code> 默认完成了这一步。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="4">
+          <span class="vx-step-index">STEP 04 · THE 72% BLIND SPOT</span>
+          <h3 class="vx-step-title">
+            {isEn ? "Why Filtering < and > Fails Elsewhere" : "致命幻觉：只拦尖括号漏掉 72% 攻击"}
+          </h3>
+          <p>
+            {isEn ? (
+              <>
+                Beginners often conclude:{" "}
+                <em>
+                  "If I escape <code class="vx-code">&lt;</code> and <code class="vx-code">&gt;</code> everywhere, XSS
+                  is impossible."
+                </em>{" "}
+                Testing 144 multi-context payloads on the right reveals the trap: only{" "}
+                <strong class="vx-c-data">28%</strong> are caught, while{" "}
+                <strong class="vx-c-danger">72% cross boundaries without a single angle bracket</strong>.
+              </>
+            ) : (
+              <>
+                很多初学者误以为“只要把全站输入里的 <code class="vx-code">&lt;</code> 和{" "}
+                <code class="vx-code">&gt;</code> 过滤掉就万事大吉”。右侧将 144
+                个真实跨上下文载荷投入这道分界线：它只能拦住 <strong class="vx-c-data">28%</strong>{" "}
+                的正文标签注入，而其余 <strong class="vx-c-danger">72% 的载荷连半个尖括号都不需要</strong>。
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+
+      <div class="vx-sticky-stage" data-pagefind-ignore>
+        <div class="vx-stage-card">
+          <div class="vx-stage-head">
+            <div class="vx-stage-head-left">
+              <span class="vx-fig-pill">FIG. 01</span>
+              <span class="vx-hud-kicker" id="vx-kicker-1">
+                攻击面与上下文特征矩阵
+              </span>
+            </div>
+            <span class="vx-hud-readout" id="vx-metric-1">
+              <i class="vx-beacon" />
+              <span>144 载荷粒子</span>
+            </span>
+          </div>
+          <div class="vx-canvas-viewport">
+            <canvas class="vx-canvas" id="vx-canvas-1" aria-label="第一幕 HTML5 词法状态机与分流直方图" />
+            <div class="vx-canvas-tooltip" />
+          </div>
+          <div class="vx-stage-foot">
+            <span class="vx-foot-caption">HTML5 TOKENIZER &amp; SPLIT DISTRIBUTION</span>
+            <div class="vx-foot-controls">
+              <button type="button" class="vx-ctrl-btn" data-vx-slow>
+                {isEn ? "0.35x Slow" : "0.35x 慢放"}
+              </button>
+              <button type="button" class="vx-ctrl-btn" data-vx-pause>
+                {isEn ? "Pause" : "暂停"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  section === "act2" && (
+    <div class="vx-scrolly-act vx-flip not-prose" data-locale={locale}>
+      <div class="vx-sticky-stage" data-pagefind-ignore>
+        <div class="vx-stage-card">
+          <div class="vx-stage-head">
+            <div class="vx-stage-head-left">
+              <span class="vx-fig-pill">FIG. 02</span>
+              <span class="vx-hud-kicker" id="vx-kicker-2">
+                三类非标签语法房间
+              </span>
+            </div>
+            <span class="vx-hud-readout" id="vx-metric-2">
+              <i class="vx-beacon" />
+              <span>3 种定界规则</span>
+            </span>
+          </div>
+          <div class="vx-canvas-viewport">
+            <canvas class="vx-canvas" id="vx-canvas-2" aria-label="第二幕三间语法房间与协议道岔" />
+            <div class="vx-canvas-tooltip" />
+          </div>
+          <div class="vx-stage-foot">
+            <span class="vx-foot-caption">ATTRIBUTE · SCRIPT AST · URL SCHEME</span>
+            <div class="vx-foot-controls">
+              <button type="button" class="vx-ctrl-btn" data-vx-slow>
+                {isEn ? "0.35x Slow" : "0.35x 慢放"}
+              </button>
+              <button type="button" class="vx-ctrl-btn" data-vx-pause>
+                {isEn ? "Pause" : "暂停"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vx-prose-stream">
+        <div class="vx-step" data-step="5">
+          <span class="vx-step-index">STEP 05 · THREE SYNTAX ROOMS</span>
+          <h3 class="vx-step-title">{isEn ? "Different Rooms, Different Doors" : "三间语法规则截然不同的房间"}</h3>
+          <p>
+            {isEn ? (
+              <>
+                Untrusted data rarely sits only between tags; templates routinely place it inside{" "}
+                <strong class="vx-c-code">HTML attributes</strong>,{" "}
+                <strong class="vx-c-code">JavaScript variables</strong>, or{" "}
+                <strong class="vx-c-code">URL attributes</strong>. None of these three rooms are guarded by angle
+                brackets.
+              </>
+            ) : (
+              <>
+                实际业务里，用户输入的数据往往被塞进左侧这三间“语法房间”：<strong class="vx-c-code">HTML 属性</strong>、
+                <strong class="vx-c-code">JS 字符串变量</strong>与 <strong class="vx-c-code">URL 链接属性</strong>
+                。守卫它们的墙壁都不是尖括号。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="6">
+          <span class="vx-step-index">STEP 06 · ATTRIBUTE ESCAPE</span>
+          <h3 class="vx-step-title">{isEn ? "Room A: Breaking Out with Quotes" : "房间 A：双引号提前闭合属性"}</h3>
+          <div class="vx-snippet danger">" autofocus onfocus="alert(1)" x="</div>
+          <p>
+            {isEn ? (
+              <>
+                Inside <code class="vx-code">&lt;input value="..."&gt;</code>, the first injected{" "}
+                <code class="vx-code">"</code> shuts <code class="vx-code">value</code> early and spills into the tag's
+                attribute corridor to mount <strong class="vx-c-danger">onfocus</strong>—zero angle brackets required.
+                (Unquoted attributes are even weaker: a single space breaks out.)
+              </>
+            ) : (
+              <>
+                在 <code class="vx-code">&lt;input value="..."&gt;</code> 内，第一个双引号就提前锁死了{" "}
+                <code class="vx-code">value</code> 属性，后续字符直接走入标签属性走廊挂上{" "}
+                <strong class="vx-c-danger">onfocus</strong>{" "}
+                自动触发事件。若开发者漏写外层引号，甚至敲一个空格就能越界。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="7">
+          <span class="vx-step-index">STEP 07 · SCRIPT AST INJECTION</span>
+          <h3 class="vx-step-title">{isEn ? "Room B: Splitting the JS AST" : "房间 B：闭合字面量篡改 JS 语法树"}</h3>
+          <div class="vx-snippet danger">let u = ""; alert(1); //";</div>
+          <p>
+            {isEn ? (
+              <>
+                Inside a <code class="vx-code">&lt;script&gt;</code> block, <code class="vx-code">";</code> closes the
+                string literal and appends a sibling <code class="vx-code">CallExpression</code> node to the AST while{" "}
+                <code class="vx-code">//</code> comments out the trailing quote. Worse, a literal{" "}
+                <code class="vx-code">&lt;/script&gt;</code> closes the block regardless of JS quotes.
+              </>
+            ) : (
+              <>
+                在 <code class="vx-code">&lt;script&gt;</code> 内部，<code class="vx-code">";</code>{" "}
+                直接终结字符串字面量并插入独立 AST 调用节点，<code class="vx-code">//</code>{" "}
+                吞掉尾部残余引号；更危险的是，一旦出现字面 <code class="vx-code">&lt;/script&gt;</code>，HTML
+                解析器会无视引号强行闭合脚本块。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="8">
+          <span class="vx-step-index">STEP 08 · SCHEME ROUTER</span>
+          <h3 class="vx-step-title">
+            {isEn ? "Room C: Symbol-Free javascript: Links" : "房间 C：零特殊符号的伪协议道岔"}
+          </h3>
+          <div class="vx-snippet danger">javascript:alert(1)</div>
+          <p>
+            {isEn ? (
+              <>
+                Count the special characters in <code class="vx-code">javascript:alert(1)</code>:{" "}
+                <strong>no angle brackets, no quotes, no slashes, no spaces</strong>. Character escaping cannot touch it
+                because it flips the URL scheme switch straight into the JS engine.
+              </>
+            ) : (
+              <>
+                端详这串载荷：<strong>没有尖括号、没有单双引号、连空格和斜杠都没有！</strong>
+                一切字符转义函数在此彻底失效，因为它直接扳动了左侧的 URL 协议道岔，把点击行为从网络栈切进了 JS 引擎。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="9">
+          <span class="vx-step-index">STEP 09 · CONTEXT-AWARE GATES</span>
+          <h3 class="vx-step-title">
+            {isEn ? "Locking Each Room by Its Own Grammar" : "第二层铁律：按房间转义 + 协议白名单"}
+          </h3>
+          <p>
+            {isEn ? (
+              <>
+                Encode quotes as <code class="vx-code">&amp;quot;</code> inside quoted attributes; serialize JS data via{" "}
+                <code class="vx-code">JSON.stringify</code> plus <code class="vx-code">\u003c</code>; and parse URLs via{" "}
+                <code class="vx-code">new URL()</code> to allowlist only <strong class="vx-c-data">http:</strong> and{" "}
+                <strong class="vx-c-data">https:</strong>.
+              </>
+            ) : (
+              <>
+                看左侧三轨同时落锁：属性内强制加引号并编码 <code class="vx-code">&amp;quot;</code>；JS 数据使用{" "}
+                <code class="vx-code">JSON.stringify</code> 序列化并转义 <code class="vx-code">\u003c</code>；链接入口用{" "}
+                <code class="vx-code">new URL()</code> 强制只放行 <strong class="vx-c-data">http:</strong> 与{" "}
+                <strong class="vx-c-data">https:</strong>。
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  section === "act3" && (
+    <div class="vx-scrolly-act not-prose" data-locale={locale}>
+      <div class="vx-prose-stream">
+        <div class="vx-step" data-step="10">
+          <span class="vx-step-index">STEP 10 · NESTED PARSERS</span>
+          <h3 class="vx-step-title">{isEn ? "Room Inside a Room: Inline Handlers" : "房间套房间：当属性里嵌进 JS"}</h3>
+          <div class="vx-snippet">&lt;button onclick="greet('Alice')"&gt;</div>
+          <p>
+            {isEn ? (
+              <>
+                Inline event attributes nest a single-quoted <strong class="vx-c-code">JavaScript program</strong>{" "}
+                inside an <strong class="vx-c-code">HTML attribute</strong>. Every payload passes sequentially through
+                two distinct browser parsers.
+              </>
+            ) : (
+              <>
+                内联事件属性把一段单引号定界的 <strong class="vx-c-code">JS 代码</strong>套在了{" "}
+                <strong class="vx-c-code">HTML 属性</strong>内部。同一串输入会先后经历两位浏览器解析器的接力处理。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="11">
+          <span class="vx-step-index">STEP 11 · NAIVE BLACKLIST</span>
+          <h3 class="vx-step-title">{isEn ? "Blocking Literal Quotes at the Gate" : "常规黑名单：封杀字面单引号"}</h3>
+          <div class="vx-snippet danger">'); alert(1); //</div>
+          <p>
+            {isEn ? (
+              <>
+                Suppose a WAF or backend filter blocks every literal <code class="vx-code">'</code>,{" "}
+                <code class="vx-code">"</code>, <code class="vx-code">&lt;</code>, and <code class="vx-code">&gt;</code>
+                . Naive quote breakouts crash into Chamber 01 and stop—creating a false sense of security.
+              </>
+            ) : (
+              <>
+                假设后端或 WAF 制定了严苛规则：死死拦截输入里的字面单引号 <code class="vx-code">'</code>
+                、双引号与尖括号。常规闭合载荷确实在第一道闸门前撞墙折返。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="12">
+          <span class="vx-step-index">STEP 12 · ENTITY RESURRECTION</span>
+          <h3 class="vx-step-title">
+            {isEn ? "How &#x27; Resurrects Inside Memory" : "解码接力：&#x27; 在内存里复活成真单引号"}
+          </h3>
+          <div class="vx-snippet danger">&amp;#x27;); alert(1); //</div>
+          <p>
+            {isEn ? (
+              <>
+                Watch the ribbon cross all three chambers (toggle <code class="vx-code">0.35x Slow</code> to inspect):{" "}
+                <code class="vx-code">&amp;#x27;</code> contains zero literal quotes so Chamber 01 passes it; Chamber 02
+                (HTML5 attribute parser) <strong>automatically decodes character references inside attributes</strong>,
+                fusing <code class="vx-code">&amp;#x27;</code> back into a live <code class="vx-code">'</code> that
+                breaks open Chamber 03!
+              </>
+            ) : (
+              <>
+                盯着右侧传送带（可点右下角 <code class="vx-code">0.35x 慢放</code>）：
+                <code class="vx-code">&amp;#x27;</code> 不含任何字面单引号，绿灯穿过过滤门；进入第二关 HTML5
+                属性解析器时，<strong>属性值内的字符实体被自动解码还原</strong>，六个字符当场坍缩变回真单引号{" "}
+                <code class="vx-code">'</code>，随后送入 V8 引擎闭合字符串并引爆 <code class="vx-code">alert(1)</code>！
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="13">
+          <span class="vx-step-index">STEP 13 · DATASET DECOUPLING</span>
+          <h3 class="vx-step-title">
+            {isEn ? "Severing the Parser Relay with dataset" : "物理断桥：改走 dataset 纯数据通道"}
+          </h3>
+          <div class="vx-snippet safe">
+            &lt;button id="b" data-name="{isEn ? "userInput" : "用户输入"}"&gt;&lt;/button&gt;
+            <br />
+            b.addEventListener("click", () =&gt; greet(b.dataset.name));
+          </div>
+          <p>
+            {isEn ? (
+              <>
+                Instead of manually stacking multi-layer encodings, decouple code from data: store input in{" "}
+                <code class="vx-code">data-*</code> and pass <code class="vx-code">dataset.name</code> by variable
+                reference. Even after HTML decoding, the string never enters the JS syntax parser.
+              </>
+            ) : (
+              <>
+                不要靠人脑去算多层编码顺序（若是 <code class="vx-code">href="javascript:..."</code> 甚至有 HTML &rarr;
+                URL &rarr; JS 三棒接力）。直接把数据放进 <code class="vx-code">data-name</code>，经{" "}
+                <code class="vx-code">dataset.name</code> 以纯字符串变量传参，彻底切断通往 JS 语法编译器的桥梁。
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+
+      <div class="vx-sticky-stage" data-pagefind-ignore>
+        <div class="vx-stage-card">
+          <div class="vx-stage-head">
+            <div class="vx-stage-head-left">
+              <span class="vx-fig-pill">FIG. 03</span>
+              <span class="vx-hud-kicker" id="vx-kicker-3">
+                HTML 属性嵌套 JS 代码
+              </span>
+            </div>
+            <span class="vx-hud-readout" id="vx-metric-3">
+              <i class="vx-beacon" />
+              <span>双解析器串联</span>
+            </span>
+          </div>
+          <div class="vx-canvas-viewport">
+            <canvas class="vx-canvas" id="vx-canvas-3" aria-label="第三幕多解析器自动解码接力与内存透视" />
+            <div class="vx-canvas-tooltip" />
+          </div>
+          <div class="vx-stage-foot">
+            <span class="vx-foot-caption">FILTER &rarr; HTML ENTITY DECODER &rarr; V8 PARSER</span>
+            <div class="vx-foot-controls">
+              <button type="button" class="vx-ctrl-btn" data-vx-slow>
+                {isEn ? "0.35x Slow" : "0.35x 慢放"}
+              </button>
+              <button type="button" class="vx-ctrl-btn" data-vx-pause>
+                {isEn ? "Pause" : "暂停"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  section === "act4" && (
+    <div class="vx-scrolly-act vx-flip not-prose" data-locale={locale}>
+      <div class="vx-sticky-stage" data-pagefind-ignore>
+        <div class="vx-stage-card">
+          <div class="vx-stage-head">
+            <div class="vx-stage-head-left">
+              <span class="vx-fig-pill">FIG. 04</span>
+              <span class="vx-hud-kicker" id="vx-kicker-4">
+                现代框架虚拟 DOM 护城河
+              </span>
+            </div>
+            <span class="vx-hud-readout" id="vx-metric-4">
+              <i class="vx-beacon" />
+              <span>默认文本绑定</span>
+            </span>
+          </div>
+          <div class="vx-canvas-viewport">
+            <canvas class="vx-canvas" id="vx-canvas-4" aria-label="第四幕现代单页应用危险出口与借刀杀人" />
+            <div class="vx-canvas-tooltip" />
+          </div>
+          <div class="vx-stage-foot">
+            <span class="vx-foot-caption">VIRTUAL DOM · ESCAPE HATCHES · TRUSTED TYPES</span>
+            <div class="vx-foot-controls">
+              <button type="button" class="vx-ctrl-btn" data-vx-slow>
+                {isEn ? "0.35x Slow" : "0.35x 慢放"}
+              </button>
+              <button type="button" class="vx-ctrl-btn" data-vx-pause>
+                {isEn ? "Pause" : "暂停"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vx-prose-stream">
+        <div class="vx-step" data-step="14">
+          <span class="vx-step-index">STEP 14 · MODERN SPA DEFAULT</span>
+          <h3 class="vx-step-title">
+            {isEn ? "Why Modern Frameworks Still Get Hit" : "用上 React / Vue 就高枕无忧了吗？"}
+          </h3>
+          <p>
+            {isEn ? (
+              <>
+                React and Vue bind text safely by default and bind events as function references rather than strings.
+                Yet modern SPAs still suffer severe XSS through two client-side runtime paths.
+              </>
+            ) : (
+              <>
+                现代框架默认用纯文本节点绑定数据、用函数引用绑定事件，天然化解了前三层风险。但实战中现代前端依然频发高危漏洞，根源在于客户端运行时的两条暗道。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="15">
+          <span class="vx-step-index">STEP 15 · DANGEROUS SINKS</span>
+          <h3 class="vx-step-title">{isEn ? "Path 1: Raw HTML Escape Hatches" : "暗道一：主动打开的危险逃生门"}</h3>
+          <div class="vx-snippet danger">el.innerHTML = raw; // Vue v-html / React dangerouslySetInnerHTML</div>
+          <p>
+            {isEn ? (
+              <>
+                Rich-text comments, Markdown previews, or unvalidated <code class="vx-code">:href="url"</code> bindings
+                bypass the Virtual DOM shield. When fed from <code class="vx-code">location.hash</code> or{" "}
+                <code class="vx-code">postMessage</code>, payloads execute purely inside the browser without ever
+                touching server logs.
+              </>
+            ) : (
+              <>
+                渲染富文本或 Markdown 时，业务常调用 <code class="vx-code">innerHTML</code>、
+                <code class="vx-code">v-html</code> 等逃生门（或将未校验链接传入 Vue <code class="vx-code">:href</code>
+                ）。若数据源来自 <code class="vx-code">location.hash</code> 或 <code class="vx-code">postMessage</code>
+                ，流量甚至完全不经过服务端 WAF。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="16">
+          <span class="vx-step-index">STEP 16 · SCRIPT GADGETS</span>
+          <h3 class="vx-step-title">
+            {isEn ? "Path 2: DOM Clobbering & Script Gadgets" : "暗道二：篡改变量，“借官方脚本杀人”"}
+          </h3>
+          <div class="vx-snippet danger">&lt;a id="APP_CONFIG" href="https://evil.test/x.js"&gt;&lt;/a&gt;</div>
+          <p>
+            {isEn ? (
+              <>
+                Even when all scripts and event attributes are stripped, injecting a benign-looking tag with{" "}
+                <code class="vx-code">id="APP_CONFIG"</code> shadows <code class="vx-code">window.APP_CONFIG</code> via
+                legacy DOM Clobbering (or JS prototype pollution), tricking your own legitimate{" "}
+                <code class="vx-code">bundle.js</code> into loading attacker code.
+              </>
+            ) : (
+              <>
+                即便过滤了一切事件属性和脚本标签，注入带 <code class="vx-code">id</code>{" "}
+                的普通无害标签也能通过浏览器历史遗留的 <strong>DOM Clobbering</strong>
+                （或原型链污染）覆盖未声明的全局变量 <code class="vx-code">window.APP_CONFIG</code>，诱使网站自己的合法{" "}
+                <code class="vx-code">bundle.js</code> 亲手加载远程恶意模块。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="17">
+          <span class="vx-step-index">STEP 17 · TRUSTED TYPES</span>
+          <h3 class="vx-step-title">
+            {isEn ? "Engine-Level Type Lock on Sinks" : "引擎级强类型门禁：DOMPurify + Trusted Types"}
+          </h3>
+          <div class="vx-snippet safe">Content-Security-Policy: require-trusted-types-for 'script';</div>
+          <p>
+            {isEn ? (
+              <>
+                Enabling <strong class="vx-c-data">Trusted Types</strong> turns raw string assignments to{" "}
+                <code class="vx-code">innerHTML</code> into an immediate engine <code class="vx-code">TypeError</code>.
+                Only <code class="vx-code">TrustedHTML</code> objects minted by a centralized <strong>DOMPurify</strong>{" "}
+                policy are accepted.
+              </>
+            ) : (
+              <>
+                开启浏览器 <strong class="vx-c-data">Trusted Types</strong> 后，任何直接向{" "}
+                <code class="vx-code">innerHTML</code> 塞普通字符串的代码都会被引擎当场抛出{" "}
+                <code class="vx-code">TypeError</code> 拦截；必须经统一注册的 <strong>DOMPurify</strong> 清洗（含防
+                Clobbering 隔离）并盖上 <code class="vx-code">TrustedHTML</code> 印章才能入库 DOM。
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  section === "act5" && (
+    <div class="vx-scrolly-act not-prose" data-locale={locale}>
+      <div class="vx-prose-stream">
+        <div class="vx-step" data-step="18">
+          <span class="vx-step-index">STEP 18 · CAPABILITY MITIGATION</span>
+          <h3 class="vx-step-title">
+            {isEn ? "What CSP Actually Is (and Isn't)" : "CSP 的真正定位：浏览器的出入口门禁"}
+          </h3>
+          <p>
+            {isEn ? (
+              <>
+                CSP is <strong>not</strong> a substitute for output encoding; it is a browser-enforced{" "}
+                <strong class="vx-c-code">capability and egress mitigation layer</strong>. Even if HTML injection
+                occurs, the browser validates script execution, plugin containers, base URLs, and network exfiltration
+                against the HTTP response header.
+              </>
+            ) : (
+              <>
+                理解 CSP 的第一前提：
+                <strong class="vx-c-code">
+                  CSP 不是修补 XSS 漏洞的转义工具，而是注入发生后由浏览器强制执行的“权限与外联减轻机制（Mitigation）”。
+                </strong>
+                哪怕恶意标签已混入 DOM，浏览器仍会在执行、插件、路径基准与网络外传四个关口按白名单拦截。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="19">
+          <span class="vx-step-index">STEP 19 · THE 2D CSP MATRIX</span>
+          <h3 class="vx-step-title">
+            {isEn
+              ? "Channels × Credentials & the 3 Non-Fallback Traps"
+              : "一张二维矩阵看懂 CSP（警惕三行无兜底陷阱！）"}
+          </h3>
+          <p>
+            {isEn ? (
+              <>
+                Every CSP policy is a 2D matrix of <strong>Resource Channels × Trust Credentials</strong>. Standard{" "}
+                <code class="vx-code">-src</code> fetch directives inherit from <code class="vx-code">default-src</code>
+                , <strong>except the three amber rows on the right</strong>:{" "}
+                <strong class="vx-c-amber">base-uri</strong>, <strong class="vx-c-amber">form-action</strong>, and{" "}
+                <strong class="vx-c-amber">frame-ancestors</strong> never fall back to{" "}
+                <code class="vx-code">default-src</code>!
+              </>
+            ) : (
+              <>
+                不用死背繁杂的指令名——如右侧矩阵所示，CSP 本质就是
+                <strong>「资源/动作通道 × 信任凭证」的二维矩阵</strong>。常规 <code class="vx-code">-src</code>{" "}
+                指令未配置时会自动继承 <code class="vx-code">default-src</code>，但底部闪烁琥珀色的三行例外：
+                <strong class="vx-c-amber">base-uri</strong>、<strong class="vx-c-amber">form-action</strong> 与{" "}
+                <strong class="vx-c-amber">frame-ancestors</strong> <strong>绝不继承 default-src</strong>
+                ，漏写即默认全开！
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="20">
+          <span class="vx-step-index">STEP 20 · CDN / JSONP BYPASS</span>
+          <h3 class="vx-step-title">
+            {isEn ? "Why Host Allowlists Collapse in Practice" : "经典翻车：为什么公共 CDN 域名白名单会被借道？"}
+          </h3>
+          <div class="vx-snippet danger">
+            &lt;script src="https://cdn.jsdelivr.net/gh/attacker/repo@main/1.js"&gt;&lt;/script&gt;
+          </div>
+          <p>
+            {isEn ? (
+              <>
+                Policies like <code class="vx-code">script-src 'self' https://cdn.jsdelivr.net</code> block inline
+                scripts and <code class="vx-code">evil.test</code>, yet allow any attacker-uploaded GitHub file mirrored
+                on jsDelivr (or JSONP endpoints <code class="vx-code">?callback=alert(1)</code> on allowlisted domains)
+                to sail right through!
+              </>
+            ) : (
+              <>
+                很多站点配置 <code class="vx-code">script-src 'self' https://cdn.jsdelivr.net</code>{" "}
+                以为足够安全。殊不知公共 CDN 允许映射任意公开 GitHub 仓库文件（或白名单站点存在 JSONP 接口{" "}
+                <code class="vx-code">?callback=...</code>），攻击者借白名单域名之壳即可让浏览器绿灯拉取恶意脚本！
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="21">
+          <span class="vx-step-index">STEP 21 · NONCE + STRICT-DYNAMIC</span>
+          <h3 class="vx-step-title">
+            {isEn
+              ? "Cryptographic Nonces & Locking <base>"
+              : "现代标准解：一次性 Nonce + strict-dynamic + 锁死 base-uri"}
+          </h3>
+          <div class="vx-snippet safe">
+            script-src 'nonce-8f3a9c' 'strict-dynamic'; object-src 'none'; base-uri 'none';
+          </div>
+          <p>
+            {isEn ? (
+              <>
+                Per-request random <code class="vx-code">nonce</code> values block injected tags;{" "}
+                <code class="vx-code">'strict-dynamic'</code> lets nonced bundles load async chunks via{" "}
+                <code class="vx-code">createElement('script')</code> while automatically disabling brittle host
+                allowlists; and <code class="vx-code">base-uri 'none'</code> stops{" "}
+                <code class="vx-code">&lt;base href="https://evil.test/"&gt;</code> from hijacking relative script URLs.
+              </>
+            ) : (
+              <>
+                每次响应生成不可预测的随机 <code class="vx-code">nonce</code> 拦截注入脚本；
+                <code class="vx-code">'strict-dynamic'</code> 允许合法主包动态加载分包并
+                <strong>自动作废同策略下脆弱的域名白名单与 unsafe-inline</strong>；配合{" "}
+                <code class="vx-code">base-uri 'none'</code> 防止攻击者注入 <code class="vx-code">&lt;base&gt;</code>{" "}
+                劫持带真暗号的相对路径脚本。
+              </>
+            )}
+          </p>
+        </div>
+
+        <div class="vx-step" data-step="22">
+          <span class="vx-step-index">STEP 22 · DEFENSE-IN-DEPTH CASCADE</span>
+          <h3 class="vx-step-title">
+            {isEn ? "Five Interlocking Gates in Action" : "终局合龙：五道纵深防线实时流量分流"}
+          </h3>
+          <p>
+            {isEn ? (
+              <>
+                When context-aware escaping, scheme allowlists, <code class="vx-code">dataset</code> isolation,{" "}
+                <code class="vx-code">Trusted Types</code>, and <code class="vx-code">Strict CSP + HttpOnly</code> work
+                in concert, benign traffic renders at 100% fidelity while every exploit class is deterministically
+                contained.
+              </>
+            ) : (
+              <>
+                观察右侧五级正交防御决策树：当前四层代码侧防御与第五层 Strict CSP + 外联收敛协同咬合，再配合敏感会话
+                Cookie 开启 <code class="vx-code">HttpOnly</code>
+                （防范顶层页面跳转侧信道），才能构建真正经得起实战推敲的 Web 纵深防线。
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+
+      <div class="vx-sticky-stage" data-pagefind-ignore>
+        <div class="vx-stage-card">
+          <div class="vx-stage-head">
+            <div class="vx-stage-head-left">
+              <span class="vx-fig-pill">FIG. 05</span>
+              <span class="vx-hud-kicker" id="vx-kicker-5">
+                浏览器 CSP 出入口安检边界
+              </span>
+            </div>
+            <span class="vx-hud-readout" id="vx-metric-5">
+              <i class="vx-beacon" />
+              <span>纵深缓解层</span>
+            </span>
+          </div>
+          <div class="vx-canvas-viewport">
+            <canvas class="vx-canvas" id="vx-canvas-5" aria-label="第五幕 CSP 二维矩阵与五级纵深防御决策树" />
+            <div class="vx-canvas-tooltip" />
+          </div>
+          <div class="vx-stage-foot">
+            <span class="vx-foot-caption">CSP 2D MATRIX &amp; 5-GATE DEFENSE TREE</span>
+            <div class="vx-foot-controls">
+              <button type="button" class="vx-ctrl-btn" data-vx-slow>
+                {isEn ? "0.35x Slow" : "0.35x 慢放"}
+              </button>
+              <button type="button" class="vx-ctrl-btn" data-vx-pause>
+                {isEn ? "Pause" : "暂停"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  section === "workbenches" && (
+    <div class="vx-workbenches-wrap not-prose" data-locale={locale} data-pagefind-ignore>
+      <section class="vx-workbench" aria-labelledby="vx-wb-csp-title">
+        <header class="vx-wb-header">
+          <div>
+            <span class="vx-wb-eyebrow">INTERACTIVE WORKBENCH 01</span>
+            <h3 class="vx-wb-title" id="vx-wb-csp-title">
+              {isEn ? "2D CSP Matrix & Live Bypass Evaluator" : "CSP 二维策略矩阵与绕过评估器"}
+            </h3>
+            <p class="vx-wb-sub">
+              {isEn
+                ? "Select a preset or click any cell in the 8×8 matrix to inspect inheritance and 6 live exploit probes."
+                : "选择典型预设或直接点击 8×8 矩阵单元格开关策略项，实时观察 default-src 继承与 6 路攻击探针结果。"}
+            </p>
+          </div>
+        </header>
+
+        <div class="vx-wb-body">
+          <div class="vx-preset-bar" id="vx-csp-presets" />
+
+          <div class="vx-csp-header-preview">
+            <code class="vx-csp-header-code" id="vx-csp-header-out" />
+            <button type="button" class="vx-ctrl-btn" id="vx-csp-copy">
+              {isEn ? "Copy Header" : "复制响应头"}
+            </button>
+            <span class="vx-grade-pill grade-good" id="vx-csp-grade">
+              A+ · Strict
+            </span>
+          </div>
+
+          <div class="vx-csp-grid-wrap">
+            <table class="vx-csp-matrix" aria-label="CSP 2D Matrix">
+              <thead>
+                <tr>
+                  <th class="dir-col">{isEn ? "Directive \\ Source" : "指令 \\ 来源凭证"}</th>
+                  <th>'none'</th>
+                  <th>'self'</th>
+                  <th>cdn.jsdelivr</th>
+                  <th>unsafe-inline</th>
+                  <th>unsafe-eval</th>
+                  <th>sha256-Hash</th>
+                  <th>nonce-*</th>
+                  <th>strict-dynamic</th>
+                </tr>
+              </thead>
+              <tbody id="vx-csp-tbody" />
+            </table>
+          </div>
+
+          <div class="vx-probes-grid" id="vx-csp-probes" />
+        </div>
+      </section>
+
+      <section class="vx-workbench" aria-labelledby="vx-wb-xray-title">
+        <header class="vx-wb-header">
+          <div>
+            <span class="vx-wb-eyebrow">INTERACTIVE WORKBENCH 02</span>
+            <h3 class="vx-wb-title" id="vx-wb-xray-title">
+              {isEn ? "Four-Layer Browser Parser X-Ray" : "四层浏览器解析器 X 光推演台"}
+            </h3>
+            <p class="vx-wb-sub">
+              {isEn
+                ? "Deterministic parser sandbox — inspect the exact string seen at each decoding stage safely."
+                : "纯确定性解析模拟沙盒 —— 自由修改载荷并切换防御开关，对比每一棒解析器看到的真实内存状态。"}
+            </p>
+          </div>
+        </header>
+
+        <div class="vx-wb-body">
+          <div class="vx-preset-bar" id="vx-xray-tabs">
+            <button type="button" class="vx-preset-btn active" data-xray-tab="1">
+              {isEn ? "Layer 1: HTML Body" : "第一层：HTML 正文"}
+            </button>
+            <button type="button" class="vx-preset-btn" data-xray-tab="2a">
+              {isEn ? "Layer 2A: Attribute Quote" : "第二层 A：标签属性引号"}
+            </button>
+            <button type="button" class="vx-preset-btn" data-xray-tab="2c">
+              {isEn ? "Layer 2C: URL Scheme" : "第二层 C：URL 伪协议"}
+            </button>
+            <button type="button" class="vx-preset-btn" data-xray-tab="3">
+              {isEn ? "Layer 3: onclick Relay" : "第三层：onclick 解码接力"}
+            </button>
+            <button type="button" class="vx-preset-btn" data-xray-tab="4">
+              {isEn ? "Layer 4: DOM & Clobbering" : "第四层：DOM Sink 与借刀杀人"}
+            </button>
+          </div>
+
+          <div class="vx-preset-bar" id="vx-xray-presets" />
+
+          <label for="vx-xray-input" class="vx-xray-label">
+            {isEn ? "Simulated untrusted input (editable):" : "模拟不可信输入（支持自由编辑）："}
+          </label>
+          <input
+            type="text"
+            id="vx-xray-input"
+            class="vx-xray-input"
+            value="<img src=x onerror=alert(1)>"
+            spellcheck="false"
+          />
+
+          <div class="vx-xray-toggles" id="vx-xray-toggles" />
+          <div class="vx-xray-cards" id="vx-xray-cards" />
+          <div class="vx-verdict-banner danger" id="vx-xray-verdict" />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+{section === "boot" && <script>import "@/scripts/visual-xss";</script>}

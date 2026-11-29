@@ -1,0 +1,818 @@
+/* ==========================================================================
+   Native Astro Orbit × R2D3 Scrollytelling System (visual-xss.css)
+   Blends directly into PostDetails.astro, <SiteBackdrop />, and Light/Dark modes
+   ========================================================================== */
+
+:root,
+html[data-theme="light"] {
+  --vx-green: #1e874b;
+  --vx-green-soft: color-mix(in srgb, #1e874b 12%, transparent);
+  --vx-blue: var(--accent);
+  --vx-blue-soft: color-mix(in srgb, var(--accent) 11%, transparent);
+  --vx-red: #c43c29;
+  --vx-red-soft: color-mix(in srgb, #c43c29 12%, transparent);
+  --vx-amber: #b8730a;
+  --vx-amber-soft: color-mix(in srgb, #b8730a 13%, transparent);
+  --vx-card-surface: color-mix(in srgb, var(--surface) 86%, var(--background));
+  --vx-step-active-bg: color-mix(in srgb, var(--surface) 74%, var(--background));
+  --vx-subtle-surface: color-mix(in srgb, var(--foreground) 4.5%, var(--background));
+  --vx-code-surface: color-mix(in srgb, var(--foreground) 5.5%, var(--surface));
+  --vx-card-border: color-mix(in srgb, var(--accent) 20%, var(--border-subtle));
+  --vx-shadow: 0 18px 42px -26px color-mix(in srgb, var(--foreground) 26%, transparent);
+}
+
+html[data-theme="dark"] {
+  --vx-green: #46c978;
+  --vx-green-soft: color-mix(in srgb, #46c978 16%, transparent);
+  --vx-blue: var(--accent);
+  --vx-blue-soft: color-mix(in srgb, var(--accent) 15%, transparent);
+  --vx-red: #ff705e;
+  --vx-red-soft: color-mix(in srgb, #ff705e 16%, transparent);
+  --vx-amber: #f0b44c;
+  --vx-amber-soft: color-mix(in srgb, #f0b44c 16%, transparent);
+  --vx-card-surface: color-mix(in srgb, var(--surface) 90%, var(--background));
+  --vx-step-active-bg: color-mix(in srgb, var(--surface) 82%, var(--background));
+  --vx-subtle-surface: color-mix(in srgb, var(--foreground) 6%, var(--background));
+  --vx-code-surface: color-mix(in srgb, #0b1118 68%, var(--surface));
+  --vx-card-border: color-mix(in srgb, var(--accent) 24%, var(--border-subtle));
+  --vx-shadow: 0 22px 48px -24px rgba(0, 0, 0, 0.62);
+}
+
+/* Allow wide split-screen scrollytelling blocks inside PostDetails while
+   keeping .post-header, .post-toc-inline, standard prose, and footer at 46rem! */
+body:has(.vx-scrolly-act) .post-page {
+  max-width: 76rem;
+}
+
+.post-page .post-reading #article > .vx-scrolly-act {
+  max-width: 76rem;
+  margin: 1.5rem auto 3.25rem;
+}
+
+.post-page .post-reading #article > .vx-workbenches-wrap {
+  max-width: 64rem;
+  margin: 1.75rem auto 2.5rem;
+}
+
+.post-page .post-reading #article > .vx-legend-strip {
+  max-width: var(--reading-prose-max);
+  margin: 1.25rem auto 1.75rem;
+}
+
+/* ---------- Inline Semantic Legend Pill Bar ---------- */
+.vx-legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+  padding: 0.68rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--surface) 70%, var(--background));
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+
+.vx-legend-tag {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.vx-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+}
+
+.vx-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.vx-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+/* ---------- Split-Screen Scrollytelling Act Grid ---------- */
+.vx-scrolly-act {
+  display: grid;
+  grid-template-columns: minmax(19.5rem, 24.5rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+  position: relative;
+}
+
+/* Iconic R2D3 Column Flip: Stage on Left, Prose on Right */
+.vx-scrolly-act.vx-flip {
+  grid-template-columns: minmax(0, 1fr) minmax(19.5rem, 24.5rem);
+}
+
+.vx-prose-stream {
+  position: relative;
+  z-index: 4;
+  padding-bottom: 10vh;
+}
+
+/* Sticky Schematic Stage Card (Matched to .article-figure-wide & TrustBoundarySimulator) */
+.vx-sticky-stage {
+  position: sticky;
+  top: 4.6rem;
+  z-index: 2;
+  padding: 0.25rem 0;
+}
+
+.vx-stage-card {
+  width: 100%;
+  border: 1px solid var(--vx-card-border);
+  border-radius: 1rem;
+  background: var(--vx-card-surface);
+  box-shadow: var(--vx-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+
+.vx-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.78rem 1.1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 38%, transparent);
+  background: color-mix(in srgb, var(--background) 55%, transparent);
+}
+
+.vx-stage-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.vx-fig-pill {
+  flex: none;
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.15rem 0.48rem;
+  border-radius: 0.3rem;
+  background: var(--vx-blue-soft);
+  color: var(--accent);
+}
+
+.vx-hud-kicker {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vx-hud-readout {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.vx-beacon {
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.vx-canvas-viewport {
+  width: 100%;
+  aspect-ratio: 760 / 500;
+  position: relative;
+  padding: 0.35rem;
+}
+
+.vx-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 0.55rem;
+}
+
+.vx-canvas-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+  background: color-mix(in srgb, var(--surface) 96%, var(--background));
+  border: 1px solid var(--border-subtle);
+  color: var(--foreground);
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.28);
+  font-size: 0.76rem;
+  line-height: 1.48;
+  padding: 0.42rem 0.68rem;
+  border-radius: 0.5rem;
+  max-width: 15.5rem;
+  opacity: 0;
+  transform: translate(-50%, -115%);
+  transition: opacity 0.14s ease;
+}
+
+.vx-stage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 1.1rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 34%, transparent);
+  background: color-mix(in srgb, var(--background) 45%, transparent);
+}
+
+.vx-foot-caption {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+}
+
+.vx-foot-controls {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.vx-ctrl-btn {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.22rem 0.58rem;
+  border-radius: 0.38rem;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vx-ctrl-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  color: var(--accent);
+}
+
+.vx-ctrl-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--background);
+}
+
+/* ---------- Scrollytelling Narrative Step Cards ---------- */
+.vx-step {
+  margin: 0 0 15vh 0;
+  padding: 1.15rem 1.25rem;
+  border-left: 2.5px solid var(--border-subtle);
+  border-radius: 0 0.78rem 0.78rem 0;
+  background: transparent;
+  opacity: 0.52;
+  transition:
+    opacity 0.28s ease,
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.vx-step:last-child {
+  margin-bottom: 4vh;
+}
+
+.vx-step.active {
+  opacity: 1;
+  border-left-color: var(--accent);
+  background: var(--vx-step-active-bg);
+  box-shadow: 0 12px 30px -22px color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+
+.vx-step-index {
+  display: inline-block;
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+
+.vx-step-title {
+  margin: 0 0 0.55rem 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+.vx-step p {
+  margin: 0.65rem 0 0;
+  font-size: 0.96rem;
+  line-height: 1.82;
+  color: var(--foreground);
+}
+
+.vx-c-data {
+  color: var(--vx-green);
+  font-weight: 650;
+}
+
+.vx-c-code {
+  color: var(--vx-blue);
+  font-weight: 650;
+}
+
+.vx-c-danger {
+  color: var(--vx-red);
+  font-weight: 650;
+}
+
+.vx-c-amber {
+  color: var(--vx-amber);
+  font-weight: 650;
+}
+
+.vx-code {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.82em;
+  padding: 0.12rem 0.36rem;
+  border-radius: 0.28rem;
+  background: var(--vx-code-surface);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.vx-snippet {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  background: var(--vx-code-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.62rem 0.8rem;
+  margin: 0.72rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+}
+
+.vx-snippet.danger {
+  border-left-color: var(--vx-red);
+}
+
+.vx-snippet.safe {
+  border-left-color: var(--vx-green);
+}
+
+.vx-note-callout {
+  margin-top: 0.72rem;
+  padding: 0.58rem 0.78rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--vx-subtle-surface);
+  font-size: 0.82rem;
+  line-height: 1.62;
+  color: var(--muted-foreground);
+}
+
+/* ---------- Interactive Workbenches (Matched to TrustBoundarySimulator.astro) ---------- */
+.vx-workbenches-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.vx-workbench {
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--background) 93%, var(--accent) 7%);
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent) 14%, transparent);
+  overflow: hidden;
+}
+
+.vx-wb-header {
+  padding: 1.2rem 1.45rem 0.95rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+  background: color-mix(in srgb, var(--background) 96%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.vx-wb-eyebrow {
+  display: inline-block;
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  padding: 0.14rem 0.48rem;
+  border-radius: 0.25rem;
+  background: var(--vx-blue-soft);
+  margin-bottom: 0.35rem;
+}
+
+.vx-wb-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.vx-wb-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+}
+
+.vx-wb-body {
+  padding: 1.15rem 1.45rem 1.4rem;
+}
+
+.vx-preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+  margin-bottom: 1rem;
+}
+
+.vx-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  background: color-mix(in srgb, var(--surface) 82%, var(--background));
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.vx-preset-btn:hover {
+  border-color: var(--accent);
+  background: var(--vx-blue-soft);
+}
+
+.vx-preset-btn.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--background);
+  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.vx-csp-header-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--vx-code-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.vx-csp-header-code {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 14rem;
+}
+
+.vx-grade-pill {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.vx-grade-pill.grade-good {
+  background: var(--vx-green-soft);
+  color: var(--vx-green);
+}
+
+.vx-grade-pill.grade-warn {
+  background: var(--vx-amber-soft);
+  color: var(--vx-amber);
+}
+
+.vx-grade-pill.grade-bad {
+  background: var(--vx-red-soft);
+  color: var(--vx-red);
+}
+
+.vx-csp-grid-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 1.1rem;
+}
+
+.vx-csp-matrix {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+
+.vx-csp-matrix th {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  padding: 0.35rem 0.4rem;
+  text-align: center;
+}
+
+.vx-csp-matrix th.dir-col {
+  text-align: left;
+  min-width: 9.4rem;
+}
+
+.vx-dir-label {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--foreground);
+  padding: 0.42rem 0.6rem;
+  background: color-mix(in srgb, var(--surface) 78%, var(--background));
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.38rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.vx-dir-nofallback {
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 0.08rem 0.32rem;
+  border-radius: 0.25rem;
+  background: var(--vx-amber-soft);
+  color: var(--vx-amber);
+}
+
+.vx-matrix-cell {
+  width: 100%;
+  height: 2.15rem;
+  border-radius: 0.38rem;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--surface) 84%, var(--background));
+  color: var(--muted-foreground);
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.vx-matrix-cell:hover {
+  border-color: var(--accent);
+}
+
+.vx-matrix-cell.on-safe {
+  background: var(--vx-green);
+  border-color: var(--vx-green);
+  color: #ffffff;
+}
+
+.vx-matrix-cell.on-struct {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--background);
+}
+
+.vx-matrix-cell.on-risky {
+  background: var(--vx-red);
+  border-color: var(--vx-red);
+  color: #ffffff;
+}
+
+.vx-matrix-cell.inherited {
+  background: var(--vx-blue-soft);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+
+.vx-probes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  gap: 0.68rem;
+}
+
+.vx-probe-card {
+  border: 1px solid var(--border-subtle);
+  border-left-width: 3.5px;
+  border-radius: 0.55rem;
+  padding: 0.68rem 0.82rem;
+  background: color-mix(in srgb, var(--surface) 86%, var(--background));
+}
+
+.vx-probe-card.blocked {
+  border-left-color: var(--vx-green);
+}
+
+.vx-probe-card.bypassed {
+  border-left-color: var(--vx-red);
+}
+
+.vx-probe-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.28rem;
+}
+
+.vx-probe-name {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--foreground);
+}
+
+.vx-probe-status {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.vx-probe-card.blocked .vx-probe-status {
+  color: var(--vx-green);
+}
+
+.vx-probe-card.bypassed .vx-probe-status {
+  color: var(--vx-red);
+}
+
+.vx-probe-desc {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+/* X-Ray Parser Sandbox */
+.vx-xray-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  margin-bottom: 0.35rem;
+}
+
+.vx-xray-input {
+  width: 100%;
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.85rem;
+  padding: 0.62rem 0.82rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--vx-code-surface);
+  color: var(--foreground);
+  margin-bottom: 0.85rem;
+}
+
+.vx-xray-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.vx-xray-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.25rem;
+  padding: 0.68rem 0.9rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--surface) 75%, var(--background));
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 0.95rem;
+}
+
+.vx-toggle-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.vx-toggle-lbl input {
+  accent-color: var(--accent);
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.vx-xray-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.68rem;
+  margin-bottom: 0.85rem;
+}
+
+.vx-xray-stage {
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.55rem;
+  padding: 0.72rem 0.82rem;
+  background: color-mix(in srgb, var(--surface) 86%, var(--background));
+}
+
+.vx-xray-stage-tag {
+  display: block;
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.38rem;
+}
+
+.vx-xray-stage-code {
+  font-family: var(--font-cartograph), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.54;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.vx-verdict-banner {
+  padding: 0.72rem 0.95rem;
+  border-radius: 0.55rem;
+  font-size: 0.84rem;
+  font-weight: 550;
+  line-height: 1.55;
+}
+
+.vx-verdict-banner.safe {
+  background: var(--vx-green-soft);
+  border-left: 3.5px solid var(--vx-green);
+  color: var(--vx-green);
+}
+
+.vx-verdict-banner.danger {
+  background: var(--vx-red-soft);
+  border-left: 3.5px solid var(--vx-red);
+  color: var(--vx-red);
+}
+
+/* Mobile & Tablet Responsive (< 960px) */
+@media (max-width: 960px) {
+  .vx-scrolly-act,
+  .vx-scrolly-act.vx-flip {
+    display: block;
+  }
+
+  .vx-sticky-stage {
+    position: sticky;
+    top: 3.9rem;
+    z-index: 22;
+    margin-bottom: 1rem;
+  }
+
+  .vx-stage-foot {
+    display: none;
+  }
+
+  .vx-step {
+    margin-bottom: 2.25rem;
+    opacity: 1;
+    background: var(--vx-step-active-bg);
+  }
+}

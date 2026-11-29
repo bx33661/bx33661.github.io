@@ -460,5 +460,12 @@
     "key": "introducing-pinwhy",
     "slug": "introducing-pinwhy-en",
     "sourceBodySha256": "4d06eb5153835b8b15c3dc49664d76a9cec5f6ae4fa685f5276dfdf0e42707ae"
+  },
+  {
+    "source": "src/content/blog/visual-xss-and-csp.mdx",
+    "target": "src/content/blog/visual-xss-and-csp-en.mdx",
+    "key": "visual-xss-and-csp",
+    "slug": "visual-xss-and-csp-en",
+    "sourceBodySha256": "ed9cc6cfd58192b064e1b676aea755cd0d01141275c772c6b2b368634000c08f"
   }
 ]
