@@ -9,20 +9,22 @@
     "https://www.bx33661.com/blog/threat-modeling-and-trust-boundaries/",
     "https://www.bx33661.com/blog/wechat-miniapp-security-audit/",
     "https://www.bx33661.com/blog/cnvd-2026-20654-lg-nas-rce/",
-    "https://www.bx33661.com/blog/oh-my-vul-1-0/"
+    "https://www.bx33661.com/blog/oh-my-vul-1-0/",
+    "https://www.bx33661.com/blog/agent-teams/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "b89cabb3684ed719f167c37ab73d470a1a1a51607eeed0e4181368209a6dc80c",
-    "https://www.bx33661.com/blog/introducing-pinwhy/": "13cb7221601560c1a7503cd21d1a064f3c6275557ad7074456897e2b5bf766da",
-    "https://www.bx33661.com/blog/wifi-security-notes/": "57fd12e88eba25e1613803b44fe13dabaabb830cce3a5527957af37877cb6fcb",
-    "https://www.bx33661.com/blog/websocket-handshake-message-replay/": "9c1d6e985f3a2be8f41f5d4451c9b17a6516b0eefac6b46955995d179fe908dd",
-    "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/": "4b531571242061c1fac724d8d18d70a392b39231dc38802dda72b7f1be8d9d29",
-    "https://www.bx33661.com/blog/cybergym-ai-security-agent-benchmark/": "e1ac8ba6c638be06fc38730d2a2ca2a0fde188cb240477d981ebe2f565b6a493",
-    "https://www.bx33661.com/blog/threat-modeling-and-trust-boundaries/": "9f3c8551a469ad789c53faea85360211d645824bd65db2ceb9632b25daeefd25",
-    "https://www.bx33661.com/blog/wechat-miniapp-security-audit/": "79e0367be23325ec7736016da1f39440e9ead901693cc2a88ebe45d630b1af00",
-    "https://www.bx33661.com/blog/cnvd-2026-20654-lg-nas-rce/": "d34f309e071821b725883a8cdaf68d69f30003e0e2b8775ce17daa4aff865055",
-    "https://www.bx33661.com/blog/oh-my-vul-1-0/": "98a9550d1ff1418ff4087887f218d70b637dcb73ef776f7836ee8b29f8cb73b7"
+    "https://www.bx33661.com/blog/introducing-pinwhy/": "8dfd07d616f7a7486e658438d9f7c1ecc8173ccf77b0c28264f34d97d2e47907",
+    "https://www.bx33661.com/blog/wifi-security-notes/": "2066418c3464437bb0efda14267411b4bce24141ae2c904ea64decf21ccd0c59",
+    "https://www.bx33661.com/blog/websocket-handshake-message-replay/": "ab8073d0cc8b0169f67bcf427b6f28db26ff31ed1b1ac4735d3a0bdd3f30776f",
+    "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/": "f542b9c851c8ece0ff2f8e066fff0a638de2a14506551a8fff28506abe4648b5",
+    "https://www.bx33661.com/blog/cybergym-ai-security-agent-benchmark/": "423925d008522aba8be773ba1ed6c69a6ced732065e5c9f95f66d34592789253",
+    "https://www.bx33661.com/blog/threat-modeling-and-trust-boundaries/": "260954b2a8052e517259fe31a66145831e2fc085173dfe06ed10447c0a48d165",
+    "https://www.bx33661.com/blog/wechat-miniapp-security-audit/": "d74a0c14347185ed681eb276f57032b21ba9432893d7aa14672776b2c9d5c82e",
+    "https://www.bx33661.com/blog/cnvd-2026-20654-lg-nas-rce/": "aa92ef9891a8fb7aafe0aba2d2823c737f2637e4e38f523f9732e11837847237",
+    "https://www.bx33661.com/blog/oh-my-vul-1-0/": "48443617cd278ea1c7f534e0b4e7d90b623dd3edf87d70e96b81b685122a4f29",
+    "https://www.bx33661.com/blog/agent-teams/": "c862eb4a9bd14b2f5d3414626f575f42cb6e4e90282f352fdb3d3cb796080a44"
   },
-  "lastPushAt": "2026-11-28T10:37:28.188Z",
+  "lastPushAt": "2026-11-29T05:55:40.483Z",
   "ledgerVersion": 1
 }
