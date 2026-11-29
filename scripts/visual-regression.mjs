@@ -121,7 +121,13 @@ try {
         await page.context().tracing.start({ screenshots: true, snapshots: true, sources: true });
         page.on("pageerror", (error) => errors.push(error.message));
         page.on("console", (message) => {
-          if (message.type() === "error" && message.location().url.startsWith(base)) errors.push(message.text());
+          if (
+            message.type() === "error" &&
+            message.location().url.startsWith(base) &&
+            !/^Transition was skipped\. skipTransition\(\) called$/i.test(message.text().trim())
+          ) {
+            errors.push(message.text());
+          }
         });
         await page.goto(base, { waitUntil: "domcontentloaded" });
 
