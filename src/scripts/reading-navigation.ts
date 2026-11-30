@@ -5,6 +5,15 @@ import { animateReading, prefersReducedMotion } from "./reading-motion";
 let firstLoad = true;
 let entrances: Animation[] = [];
 let releaseTitle: (() => void) | null = null;
+let resetTopOnSwap = false;
+
+function clearInlineScrollBehavior() {
+  const root = document.documentElement;
+  root.style.removeProperty("scroll-behavior");
+  if (!root.getAttribute("style")) {
+    root.removeAttribute("style");
+  }
+}
 
 function finishEntrances() {
   for (const animation of entrances) {
@@ -14,6 +23,11 @@ function finishEntrances() {
 }
 
 document.addEventListener("astro:page-load", () => {
+  if (resetTopOnSwap) {
+    resetTopOnSwap = false;
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+    requestAnimationFrame(clearInlineScrollBehavior);
+  }
   // Router navigation already animates the reading surface: never double-enter.
   if (!firstLoad) return;
   firstLoad = false;
@@ -43,6 +57,24 @@ document.addEventListener("astro:before-preparation", (event) => {
   const navigation = event as TransitionBeforePreparationEvent;
   finishEntrances();
   releaseTitle?.();
+  resetTopOnSwap = Boolean(
+    navigation.sourceElement &&
+    navigation.from.origin === navigation.to.origin &&
+    navigation.from.pathname !== navigation.to.pathname &&
+    !navigation.to.hash,
+  );
+  if (resetTopOnSwap) {
+    document.documentElement.style.scrollBehavior = "auto";
+    window.scrollTo({ left: window.scrollX, top: window.scrollY, behavior: "instant" });
+    navigation.signal.addEventListener(
+      "abort",
+      () => {
+        resetTopOnSwap = false;
+        clearInlineScrollBehavior();
+      },
+      { once: true },
+    );
+  }
   const link = navigation.sourceElement?.closest<HTMLAnchorElement>("a[data-reading-link]");
   const title = link?.matches("[data-reading-title]") ? link : link?.querySelector<HTMLElement>("[data-reading-title]");
   if (!title || prefersReducedMotion() || navigation.from.origin !== navigation.to.origin) return;
@@ -66,4 +98,10 @@ document.addEventListener("astro:before-preparation", (event) => {
   };
 });
 
-document.addEventListener("astro:after-swap", () => releaseTitle?.());
+document.addEventListener("astro:after-swap", () => {
+  releaseTitle?.();
+  if (resetTopOnSwap) {
+    document.documentElement.style.scrollBehavior = "auto";
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+  }
+});
