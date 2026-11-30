@@ -1,7 +1,6 @@
 {
   "pushed": [
     "https://www.bx33661.com/notes/list/",
-    "https://www.bx33661.com/blog/introducing-pinwhy/",
     "https://www.bx33661.com/blog/wifi-security-notes/",
     "https://www.bx33661.com/blog/websocket-handshake-message-replay/",
     "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/",
@@ -10,11 +9,20 @@
     "https://www.bx33661.com/blog/wechat-miniapp-security-audit/",
     "https://www.bx33661.com/blog/cnvd-2026-20654-lg-nas-rce/",
     "https://www.bx33661.com/blog/oh-my-vul-1-0/",
-    "https://www.bx33661.com/blog/agent-teams/"
+    "https://www.bx33661.com/blog/agent-teams/",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/",
+    "https://www.bx33661.com/blog/introducing-pinwhy/",
+    "https://www.bx33661.com/blog/go-net-http-source-analysis/",
+    "https://www.bx33661.com/blog/wiz-cloud-hunting-games-writeup/",
+    "https://www.bx33661.com/blog/k8s-goat-walkthrough/",
+    "https://www.bx33661.com/blog/redis-lua-script-part2/",
+    "https://www.bx33661.com/blog/redis-core-guide/",
+    "https://www.bx33661.com/blog/hnuctf-2026-ops/",
+    "https://www.bx33661.com/blog/dos-at-psitransfer/",
+    "https://www.bx33661.com/blog/n8n-cve-2025-68613-analysis/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "b89cabb3684ed719f167c37ab73d470a1a1a51607eeed0e4181368209a6dc80c",
-    "https://www.bx33661.com/blog/introducing-pinwhy/": "8dfd07d616f7a7486e658438d9f7c1ecc8173ccf77b0c28264f34d97d2e47907",
     "https://www.bx33661.com/blog/wifi-security-notes/": "2066418c3464437bb0efda14267411b4bce24141ae2c904ea64decf21ccd0c59",
     "https://www.bx33661.com/blog/websocket-handshake-message-replay/": "ab8073d0cc8b0169f67bcf427b6f28db26ff31ed1b1ac4735d3a0bdd3f30776f",
     "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/": "f542b9c851c8ece0ff2f8e066fff0a638de2a14506551a8fff28506abe4648b5",
@@ -23,8 +31,18 @@
     "https://www.bx33661.com/blog/wechat-miniapp-security-audit/": "d74a0c14347185ed681eb276f57032b21ba9432893d7aa14672776b2c9d5c82e",
     "https://www.bx33661.com/blog/cnvd-2026-20654-lg-nas-rce/": "aa92ef9891a8fb7aafe0aba2d2823c737f2637e4e38f523f9732e11837847237",
     "https://www.bx33661.com/blog/oh-my-vul-1-0/": "48443617cd278ea1c7f534e0b4e7d90b623dd3edf87d70e96b81b685122a4f29",
-    "https://www.bx33661.com/blog/agent-teams/": "c862eb4a9bd14b2f5d3414626f575f42cb6e4e90282f352fdb3d3cb796080a44"
+    "https://www.bx33661.com/blog/agent-teams/": "c862eb4a9bd14b2f5d3414626f575f42cb6e4e90282f352fdb3d3cb796080a44",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/": "e6a93b816845635f1d15f059c7d610f95d96f52384361bddfc46f2fb7a98d53d",
+    "https://www.bx33661.com/blog/introducing-pinwhy/": "4af444a52c0ce056bc8311ae65caef248bafda8030eab927f221d5662b7339fa",
+    "https://www.bx33661.com/blog/go-net-http-source-analysis/": "19bbfcdaa376274c2effeb8557042d5fd56d8610260cde6bc1c2b7d6e06fa618",
+    "https://www.bx33661.com/blog/wiz-cloud-hunting-games-writeup/": "30681a492e4f9bf92038f59361d9e6061d4c08c94f0be1ab5187a92c6184b788",
+    "https://www.bx33661.com/blog/k8s-goat-walkthrough/": "2ce2ede0434d50914f6b484dee9dbe50a66c9100d915bf8c574942317155a9ef",
+    "https://www.bx33661.com/blog/redis-lua-script-part2/": "dd3c8fd1890ff031034455f7d74e51fe996bf30944b0a391384f8f7a3774223b",
+    "https://www.bx33661.com/blog/redis-core-guide/": "31168fe7a2d32041625801b35a2b1e70aab14437736445036a2f8bfaf5d90c9f",
+    "https://www.bx33661.com/blog/hnuctf-2026-ops/": "75942e3b2816c7b17afcb4ccbe60c45a1933878aaee91626d369b9b0c1e71925",
+    "https://www.bx33661.com/blog/dos-at-psitransfer/": "b2d1d08328a5a32f9cc46daeada258722ba09c911286e20e4378bad26c78463e",
+    "https://www.bx33661.com/blog/n8n-cve-2025-68613-analysis/": "e9cf6e87ffd910a9bf13a18cdc9073e5e5aae0a87d1ead0beef79201fb15dbef"
   },
-  "lastPushAt": "2026-11-29T10:38:13.604Z",
+  "lastPushAt": "2026-11-30T11:51:22.110Z",
   "ledgerVersion": 1
 }
