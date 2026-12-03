@@ -29,7 +29,17 @@
     "https://www.bx33661.com/blog/p2p-bittorrent-protocol-deep-dive/",
     "https://www.bx33661.com/blog/ntlm-protocol-and-attack-techniques/",
     "https://www.bx33661.com/blog/ssji-learning/",
-    "https://www.bx33661.com/blog/csp-bypass-analysis/"
+    "https://www.bx33661.com/blog/csp-bypass-analysis/",
+    "https://www.bx33661.com/blog/nginx-cache-poisoning/",
+    "https://www.bx33661.com/blog/htb-challenge/",
+    "https://www.bx33661.com/blog/htb-ctf/",
+    "https://www.bx33661.com/blog/claude-code/",
+    "https://www.bx33661.com/blog/mcp-security/",
+    "https://www.bx33661.com/blog/juice-shop/",
+    "https://www.bx33661.com/blog/jenkins-credential-crack/",
+    "https://www.bx33661.com/blog/mcp1/",
+    "https://www.bx33661.com/blog/passthehash/",
+    "https://www.bx33661.com/blog/tsclient/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "b89cabb3684ed719f167c37ab73d470a1a1a51607eeed0e4181368209a6dc80c",
@@ -61,8 +71,18 @@
     "https://www.bx33661.com/blog/p2p-bittorrent-protocol-deep-dive/": "ffa967299aa62495136eda565ab7ae497fdaefcaca787e8bdcafcacb1b394b16",
     "https://www.bx33661.com/blog/ntlm-protocol-and-attack-techniques/": "de6173438418c2c4ac082fc91ab2d16e6f29fc671141f6cdbf64c1d6ad3f8e4a",
     "https://www.bx33661.com/blog/ssji-learning/": "67be655914ff97b0ddeab8827ec97e08dcea2c0b7ad593f1e5cfc7157a47ae2f",
-    "https://www.bx33661.com/blog/csp-bypass-analysis/": "9b9ef0d52c210ac983b28e97f692f2171761620026e1db23d8d1aa5055b2a11e"
+    "https://www.bx33661.com/blog/csp-bypass-analysis/": "9b9ef0d52c210ac983b28e97f692f2171761620026e1db23d8d1aa5055b2a11e",
+    "https://www.bx33661.com/blog/nginx-cache-poisoning/": "f106c8fd36e1c32e1bb6a15186f84fa42f02a694284a424e3e57926e9a792902",
+    "https://www.bx33661.com/blog/htb-challenge/": "5c9bd47f798d6cea5502d099be9168ff2c0272516dc6a004881e414205493eeb",
+    "https://www.bx33661.com/blog/htb-ctf/": "0c04649285d08b9926cf6aaea57994a386940be5999a24f6ce433defd15231cd",
+    "https://www.bx33661.com/blog/claude-code/": "f0577216d8f50efa33c3781e856fdbb7faf8cf88c6e7d0a91f9c80db82d663dd",
+    "https://www.bx33661.com/blog/mcp-security/": "f43c10818dea73e885079303305c07e065f3775f61c4eaa7279459d0085e17cb",
+    "https://www.bx33661.com/blog/juice-shop/": "72d47cba2fc61dc8884273338ecb2ba4dcb6db8fb96f77e6b18dbf6dec5864e9",
+    "https://www.bx33661.com/blog/jenkins-credential-crack/": "ac0174187d483405390bb542d06f843cb714f440afac624111b7c440f3395bfb",
+    "https://www.bx33661.com/blog/mcp1/": "66d19722aac97a992da2c7415039c8880f803a0dd3199388f351ecae520ab9dd",
+    "https://www.bx33661.com/blog/passthehash/": "d0164b8fbaff656a0106f21e5c733d4f633844933caea2b60fa70e1bba10f1a9",
+    "https://www.bx33661.com/blog/tsclient/": "1eca89cb7db06e8afc3a8863dd210868de4ca352cb511ed9709952d341473648"
   },
-  "lastPushAt": "2026-12-01T19:31:57.559Z",
+  "lastPushAt": "2026-12-03T00:40:55.932Z",
   "ledgerVersion": 1
 }
