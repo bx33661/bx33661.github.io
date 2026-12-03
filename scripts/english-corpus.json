@@ -467,5 +467,12 @@
     "key": "visual-xss-and-csp",
     "slug": "visual-xss-and-csp-en",
     "sourceBodySha256": "ed9cc6cfd58192b064e1b676aea755cd0d01141275c772c6b2b368634000c08f"
+  },
+  {
+    "source": "src/data/notes/claude-code-auto-mode.md",
+    "target": "src/data/notes/claude-code-auto-mode-en.md",
+    "key": "claude-code-auto-mode",
+    "slug": "claude-code-auto-mode-en",
+    "sourceBodySha256": "0ba3a2d8f67469aceda0ab0b469e7eb27ac02b3e8192170f74591d711a9faee5"
   }
 ]
