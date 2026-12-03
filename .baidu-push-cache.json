@@ -1,6 +1,5 @@
 {
   "pushed": [
-    "https://www.bx33661.com/notes/list/",
     "https://www.bx33661.com/blog/visual-xss-and-csp/",
     "https://www.bx33661.com/blog/introducing-pinwhy/",
     "https://www.bx33661.com/blog/wifi-security-notes/",
@@ -42,7 +41,6 @@
     "https://www.bx33661.com/blog/tsclient/"
   ],
   "fingerprints": {
-    "https://www.bx33661.com/notes/list/": "b89cabb3684ed719f167c37ab73d470a1a1a51607eeed0e4181368209a6dc80c",
     "https://www.bx33661.com/blog/visual-xss-and-csp/": "e6a93b816845635f1d15f059c7d610f95d96f52384361bddfc46f2fb7a98d53d",
     "https://www.bx33661.com/blog/introducing-pinwhy/": "4af444a52c0ce056bc8311ae65caef248bafda8030eab927f221d5662b7339fa",
     "https://www.bx33661.com/blog/wifi-security-notes/": "2066418c3464437bb0efda14267411b4bce24141ae2c904ea64decf21ccd0c59",
@@ -83,6 +81,6 @@
     "https://www.bx33661.com/blog/passthehash/": "d0164b8fbaff656a0106f21e5c733d4f633844933caea2b60fa70e1bba10f1a9",
     "https://www.bx33661.com/blog/tsclient/": "1eca89cb7db06e8afc3a8863dd210868de4ca352cb511ed9709952d341473648"
   },
-  "lastPushAt": "2026-12-03T00:40:55.932Z",
+  "lastPushAt": "2026-12-03T09:03:05.750Z",
   "ledgerVersion": 1
 }
