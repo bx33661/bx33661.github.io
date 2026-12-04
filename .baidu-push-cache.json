@@ -38,7 +38,17 @@
     "https://www.bx33661.com/blog/jenkins-credential-crack/",
     "https://www.bx33661.com/blog/mcp1/",
     "https://www.bx33661.com/blog/passthehash/",
-    "https://www.bx33661.com/blog/tsclient/"
+    "https://www.bx33661.com/blog/tsclient/",
+    "https://www.bx33661.com/notes/list/",
+    "https://www.bx33661.com/blog/brute4road/",
+    "https://www.bx33661.com/blog/bxhttpSplit/",
+    "https://www.bx33661.com/blog/bx1go/",
+    "https://www.bx33661.com/blog/bx33661http/",
+    "https://www.bx33661.com/blog/bx33661xpath/",
+    "https://www.bx33661.com/blog/z8x9w23/",
+    "https://www.bx33661.com/blog/OpenHarmonyCTF/",
+    "https://www.bx33661.com/blog/chunqiu-Initial/",
+    "https://www.bx33661.com/blog/k8x10w24/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/blog/visual-xss-and-csp/": "e6a93b816845635f1d15f059c7d610f95d96f52384361bddfc46f2fb7a98d53d",
@@ -79,8 +89,18 @@
     "https://www.bx33661.com/blog/jenkins-credential-crack/": "ac0174187d483405390bb542d06f843cb714f440afac624111b7c440f3395bfb",
     "https://www.bx33661.com/blog/mcp1/": "66d19722aac97a992da2c7415039c8880f803a0dd3199388f351ecae520ab9dd",
     "https://www.bx33661.com/blog/passthehash/": "d0164b8fbaff656a0106f21e5c733d4f633844933caea2b60fa70e1bba10f1a9",
-    "https://www.bx33661.com/blog/tsclient/": "1eca89cb7db06e8afc3a8863dd210868de4ca352cb511ed9709952d341473648"
+    "https://www.bx33661.com/blog/tsclient/": "1eca89cb7db06e8afc3a8863dd210868de4ca352cb511ed9709952d341473648",
+    "https://www.bx33661.com/notes/list/": "9a8275e85a8726dc214f447408b5289963d16e98cb1636dda642e3d6e62e6515",
+    "https://www.bx33661.com/blog/brute4road/": "ab1256b2b0bee46f536d452d0822bfd35b6d6da9c89dad613863987bc818a16d",
+    "https://www.bx33661.com/blog/bxhttpSplit/": "cc07687c8a7fc1ec4515a3d12d3b6d9a3db104784ff6467514edece4a5bc133d",
+    "https://www.bx33661.com/blog/bx1go/": "e0cc24f6fa346d442f7129f3eb7973105a2f530f0297415df961df00d1525423",
+    "https://www.bx33661.com/blog/bx33661http/": "1b955162868a56eaabd90f7dd1079c7acb9b5caf1c30bff08f0bdc7d1fa4ac09",
+    "https://www.bx33661.com/blog/bx33661xpath/": "41f1fbb68f5c9e468098b7e99155d27c795297d10f1380011d228e9efc7a4ffe",
+    "https://www.bx33661.com/blog/z8x9w23/": "0be6a2ce760ed0c433aa16b90fbf7860a4a51946a613b69491e275699614ffc2",
+    "https://www.bx33661.com/blog/OpenHarmonyCTF/": "4ce5a6c74c00a6eeb42ca10d3474f1f5e50284b9da9dd02587a1259de0653ce8",
+    "https://www.bx33661.com/blog/chunqiu-Initial/": "748b413d6d26981f0db6019aecc9ee248fd3cab060879f9da5bf3ba1dfdeccd6",
+    "https://www.bx33661.com/blog/k8x10w24/": "a8c99a5f21cf3feb6da690f4ac302145ab18ff9a75f743287d830c5d60293f5f"
   },
-  "lastPushAt": "2026-12-03T09:03:05.750Z",
+  "lastPushAt": "2026-12-04T03:19:50.801Z",
   "ledgerVersion": 1
 }
