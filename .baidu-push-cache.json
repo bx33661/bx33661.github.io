@@ -1,5 +1,6 @@
 {
   "pushed": [
+    "https://www.bx33661.com/notes/list/",
     "https://www.bx33661.com/blog/visual-xss-and-csp/",
     "https://www.bx33661.com/blog/introducing-pinwhy/",
     "https://www.bx33661.com/blog/wifi-security-notes/",
@@ -39,7 +40,6 @@
     "https://www.bx33661.com/blog/mcp1/",
     "https://www.bx33661.com/blog/passthehash/",
     "https://www.bx33661.com/blog/tsclient/",
-    "https://www.bx33661.com/notes/list/",
     "https://www.bx33661.com/blog/brute4road/",
     "https://www.bx33661.com/blog/bxhttpSplit/",
     "https://www.bx33661.com/blog/bx1go/",
@@ -48,9 +48,20 @@
     "https://www.bx33661.com/blog/z8x9w23/",
     "https://www.bx33661.com/blog/OpenHarmonyCTF/",
     "https://www.bx33661.com/blog/chunqiu-Initial/",
-    "https://www.bx33661.com/blog/k8x10w24/"
+    "https://www.bx33661.com/blog/k8x10w24/",
+    "https://www.bx33661.com/blog/bxvite/",
+    "https://www.bx33661.com/blog/CVE-2024-1561/",
+    "https://www.bx33661.com/blog/k8x9w23/",
+    "https://www.bx33661.com/blog/bxwebpack/",
+    "https://www.bx33661.com/blog/bx33661win1/",
+    "https://www.bx33661.com/blog/k8x9w26/",
+    "https://www.bx33661.com/blog/bxtcp/",
+    "https://www.bx33661.com/blog/k8x9w22/",
+    "https://www.bx33661.com/blog/k8x9w2m7/",
+    "https://www.bx33661.com/blog/metasploit-framework-1/"
   ],
   "fingerprints": {
+    "https://www.bx33661.com/notes/list/": "9a8275e85a8726dc214f447408b5289963d16e98cb1636dda642e3d6e62e6515",
     "https://www.bx33661.com/blog/visual-xss-and-csp/": "e6a93b816845635f1d15f059c7d610f95d96f52384361bddfc46f2fb7a98d53d",
     "https://www.bx33661.com/blog/introducing-pinwhy/": "4af444a52c0ce056bc8311ae65caef248bafda8030eab927f221d5662b7339fa",
     "https://www.bx33661.com/blog/wifi-security-notes/": "2066418c3464437bb0efda14267411b4bce24141ae2c904ea64decf21ccd0c59",
@@ -90,7 +101,6 @@
     "https://www.bx33661.com/blog/mcp1/": "66d19722aac97a992da2c7415039c8880f803a0dd3199388f351ecae520ab9dd",
     "https://www.bx33661.com/blog/passthehash/": "d0164b8fbaff656a0106f21e5c733d4f633844933caea2b60fa70e1bba10f1a9",
     "https://www.bx33661.com/blog/tsclient/": "1eca89cb7db06e8afc3a8863dd210868de4ca352cb511ed9709952d341473648",
-    "https://www.bx33661.com/notes/list/": "9a8275e85a8726dc214f447408b5289963d16e98cb1636dda642e3d6e62e6515",
     "https://www.bx33661.com/blog/brute4road/": "ab1256b2b0bee46f536d452d0822bfd35b6d6da9c89dad613863987bc818a16d",
     "https://www.bx33661.com/blog/bxhttpSplit/": "cc07687c8a7fc1ec4515a3d12d3b6d9a3db104784ff6467514edece4a5bc133d",
     "https://www.bx33661.com/blog/bx1go/": "e0cc24f6fa346d442f7129f3eb7973105a2f530f0297415df961df00d1525423",
@@ -99,8 +109,18 @@
     "https://www.bx33661.com/blog/z8x9w23/": "0be6a2ce760ed0c433aa16b90fbf7860a4a51946a613b69491e275699614ffc2",
     "https://www.bx33661.com/blog/OpenHarmonyCTF/": "4ce5a6c74c00a6eeb42ca10d3474f1f5e50284b9da9dd02587a1259de0653ce8",
     "https://www.bx33661.com/blog/chunqiu-Initial/": "748b413d6d26981f0db6019aecc9ee248fd3cab060879f9da5bf3ba1dfdeccd6",
-    "https://www.bx33661.com/blog/k8x10w24/": "a8c99a5f21cf3feb6da690f4ac302145ab18ff9a75f743287d830c5d60293f5f"
+    "https://www.bx33661.com/blog/k8x10w24/": "a8c99a5f21cf3feb6da690f4ac302145ab18ff9a75f743287d830c5d60293f5f",
+    "https://www.bx33661.com/blog/bxvite/": "f774e94d4274869c0be575114f0bbff8bb81b042604d2177f46eadb3e22d4fef",
+    "https://www.bx33661.com/blog/CVE-2024-1561/": "789a97c1c2eaa3328a490b98aca282ecdca75eb56615745695cfa9efb63dc812",
+    "https://www.bx33661.com/blog/k8x9w23/": "f81564a21c1dbd8a991f837d1c8c63e2f868bb0148a71b5305ca989dc20e7921",
+    "https://www.bx33661.com/blog/bxwebpack/": "1c73ce149fa3189d6eec044955417db3ff0d2352449e168a8af838de9566e5e2",
+    "https://www.bx33661.com/blog/bx33661win1/": "b06e69b4c97fe61f9d9fe3b5fc777a8d85cd8c9b84f40ac249e18f4b38a6e20d",
+    "https://www.bx33661.com/blog/k8x9w26/": "6d909773a6f83924f54fce9fa03b1acbc88ba80da31db9d5405365dce3f0fe76",
+    "https://www.bx33661.com/blog/bxtcp/": "a4b747463826301cc4b46049fd4f333e9bf5e857775859ead1e4792f8cafaa98",
+    "https://www.bx33661.com/blog/k8x9w22/": "6dbbcc18aaf59b6a409de5a31735508d89e89e80e609f03367f16f0f3f2bda6c",
+    "https://www.bx33661.com/blog/k8x9w2m7/": "a2f158a8ae425479e49d52c99e253ea3d662a0553305d45475ec7d86f4036890",
+    "https://www.bx33661.com/blog/metasploit-framework-1/": "ce1fd24ad70881e0e33d0d7183f0b5f6704258c4f53d97ae2665cfb1ef5af1a8"
   },
-  "lastPushAt": "2026-12-04T03:19:50.801Z",
+  "lastPushAt": "2026-12-05T10:54:07.439Z",
   "ledgerVersion": 1
 }
