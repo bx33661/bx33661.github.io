@@ -78,7 +78,17 @@
     "https://www.bx33661.com/en/blog/cybergym-ai-security-agent-benchmark-en/",
     "https://www.bx33661.com/en/blog/threat-modeling-and-trust-boundaries-en/",
     "https://www.bx33661.com/en/blog/wechat-miniapp-security-audit-en/",
-    "https://www.bx33661.com/en/blog/cnvd-2026-20654-lg-nas-rce-en/"
+    "https://www.bx33661.com/en/blog/cnvd-2026-20654-lg-nas-rce-en/",
+    "https://www.bx33661.com/en/blog/oh-my-vul-1-0-en/",
+    "https://www.bx33661.com/en/blog/agent-teams-en/",
+    "https://www.bx33661.com/en/blog/go-net-http-source-analysis-en/",
+    "https://www.bx33661.com/en/blog/wiz-cloud-hunting-games-writeup-en/",
+    "https://www.bx33661.com/en/blog/k8s-goat-walkthrough-en/",
+    "https://www.bx33661.com/en/blog/redis-lua-script-part2-en/",
+    "https://www.bx33661.com/en/blog/redis-core-guide-en/",
+    "https://www.bx33661.com/en/blog/hnuctf-2026-ops-en/",
+    "https://www.bx33661.com/en/blog/dos-at-psitransfer-en/",
+    "https://www.bx33661.com/en/blog/n8n-cve-2025-68613-analysis-en/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "9a8275e85a8726dc214f447408b5289963d16e98cb1636dda642e3d6e62e6515",
@@ -159,8 +169,18 @@
     "https://www.bx33661.com/en/blog/cybergym-ai-security-agent-benchmark-en/": "c81c5aa57a8b85f4783af07b5783233ade7606e41676694a8ab4810c904827c3",
     "https://www.bx33661.com/en/blog/threat-modeling-and-trust-boundaries-en/": "2bfea4aa1af15cc6ba59d2ce4e0af97ecb05512502535d518faabd68264b9d33",
     "https://www.bx33661.com/en/blog/wechat-miniapp-security-audit-en/": "188e0350807b85c622c78377ae75198b1e2a530df054ad847b267276038ad505",
-    "https://www.bx33661.com/en/blog/cnvd-2026-20654-lg-nas-rce-en/": "0170b467ed5b73e42677e27ff1384668479d5c28581d5f5bf9c7393f52834fde"
+    "https://www.bx33661.com/en/blog/cnvd-2026-20654-lg-nas-rce-en/": "0170b467ed5b73e42677e27ff1384668479d5c28581d5f5bf9c7393f52834fde",
+    "https://www.bx33661.com/en/blog/oh-my-vul-1-0-en/": "d0f3173ebef0a278d3da67b17766bb3e9f697e1c1c7bc79f4944e069ccb31eac",
+    "https://www.bx33661.com/en/blog/agent-teams-en/": "6e78b9e5e9758b64e19724d2fe512eb059f8d2c3c6cc22250bc7827c4745a508",
+    "https://www.bx33661.com/en/blog/go-net-http-source-analysis-en/": "c92049da0e0ad26294c6f4f774f8c5bc67b15293f9ee1ddd13022d1f4a3ed80c",
+    "https://www.bx33661.com/en/blog/wiz-cloud-hunting-games-writeup-en/": "01ce43b2e71d244fe5ca270cf42da2a3cee9330c40337b0cff9b569465aa4e69",
+    "https://www.bx33661.com/en/blog/k8s-goat-walkthrough-en/": "137fdf4f91421e7366432774566c32141ed100d0d4aed7f685abcc5640f18c62",
+    "https://www.bx33661.com/en/blog/redis-lua-script-part2-en/": "45cf04f7e17c92e39f415bfdb1a6e9f5364db76d938415a04cf93cccff25b419",
+    "https://www.bx33661.com/en/blog/redis-core-guide-en/": "d656a9d891726fadc8b07c0ba2ccae7636d38fb5a46a206047f3859ccb258f3b",
+    "https://www.bx33661.com/en/blog/hnuctf-2026-ops-en/": "fb46feca0a17466f246277d812a6efe4489d222cdad84b4fab22396047dbc254",
+    "https://www.bx33661.com/en/blog/dos-at-psitransfer-en/": "74373e7b0be8eb83672a4d610cb2f85ae3b9a0c7ba6f1e5557f30aac78b22f1f",
+    "https://www.bx33661.com/en/blog/n8n-cve-2025-68613-analysis-en/": "dcd540689680af3b806fa457e1b00c8264a1eb553c1b7045bbfb0eed9ea812fd"
   },
-  "lastPushAt": "2026-12-07T11:45:14.981Z",
+  "lastPushAt": "2026-12-08T13:25:53.278Z",
   "ledgerVersion": 1
 }
