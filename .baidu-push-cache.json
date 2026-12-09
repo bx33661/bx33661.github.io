@@ -88,7 +88,17 @@
     "https://www.bx33661.com/en/blog/redis-core-guide-en/",
     "https://www.bx33661.com/en/blog/hnuctf-2026-ops-en/",
     "https://www.bx33661.com/en/blog/dos-at-psitransfer-en/",
-    "https://www.bx33661.com/en/blog/n8n-cve-2025-68613-analysis-en/"
+    "https://www.bx33661.com/en/blog/n8n-cve-2025-68613-analysis-en/",
+    "https://www.bx33661.com/en/blog/opencode-vulnerability-analysis-en/",
+    "https://www.bx33661.com/en/blog/codeql-learning-en/",
+    "https://www.bx33661.com/en/blog/ethereum-dex-sepolia-en/",
+    "https://www.bx33661.com/en/blog/llm-attack-hackergame-en/",
+    "https://www.bx33661.com/en/blog/spring-learning-analysis-en/",
+    "https://www.bx33661.com/en/blog/dify-coze-workflow-en/",
+    "https://www.bx33661.com/en/blog/p2p-bittorrent-protocol-deep-dive-en/",
+    "https://www.bx33661.com/en/blog/ntlm-protocol-and-attack-techniques-en/",
+    "https://www.bx33661.com/en/blog/ssji-learning-en/",
+    "https://www.bx33661.com/en/blog/csp-bypass-analysis-en/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "9a8275e85a8726dc214f447408b5289963d16e98cb1636dda642e3d6e62e6515",
@@ -179,8 +189,18 @@
     "https://www.bx33661.com/en/blog/redis-core-guide-en/": "d656a9d891726fadc8b07c0ba2ccae7636d38fb5a46a206047f3859ccb258f3b",
     "https://www.bx33661.com/en/blog/hnuctf-2026-ops-en/": "fb46feca0a17466f246277d812a6efe4489d222cdad84b4fab22396047dbc254",
     "https://www.bx33661.com/en/blog/dos-at-psitransfer-en/": "74373e7b0be8eb83672a4d610cb2f85ae3b9a0c7ba6f1e5557f30aac78b22f1f",
-    "https://www.bx33661.com/en/blog/n8n-cve-2025-68613-analysis-en/": "dcd540689680af3b806fa457e1b00c8264a1eb553c1b7045bbfb0eed9ea812fd"
+    "https://www.bx33661.com/en/blog/n8n-cve-2025-68613-analysis-en/": "dcd540689680af3b806fa457e1b00c8264a1eb553c1b7045bbfb0eed9ea812fd",
+    "https://www.bx33661.com/en/blog/opencode-vulnerability-analysis-en/": "84b4be258d44a2f8c335ac9c8f35f954ab7354f056c38ad5e612e9581d4028f5",
+    "https://www.bx33661.com/en/blog/codeql-learning-en/": "bdcdde0c173680d2af705ca11f27109a7be9c5b820be855b4c516d35f6ff2dfa",
+    "https://www.bx33661.com/en/blog/ethereum-dex-sepolia-en/": "1f89f451388cd5a29c0685dae1c0ee38219aeed66558b8698ed363748e5afc32",
+    "https://www.bx33661.com/en/blog/llm-attack-hackergame-en/": "3b0c3cd8fc2a7c6b84d6e075eb22dece0ec79a196d6b7d3ec4ccb910d3883c3d",
+    "https://www.bx33661.com/en/blog/spring-learning-analysis-en/": "ade8a255ce802643a92ca580e55c61468c2c5f1104837585a1715f97bbbf4d72",
+    "https://www.bx33661.com/en/blog/dify-coze-workflow-en/": "d0fe2182cdf3fa6341bc99fa82f3649764c4f2f7cde51043409c6e811c2f346e",
+    "https://www.bx33661.com/en/blog/p2p-bittorrent-protocol-deep-dive-en/": "653bad5e0910bcbb5656a6d33b88b3859b778ee73d1372cc6285922115f083a7",
+    "https://www.bx33661.com/en/blog/ntlm-protocol-and-attack-techniques-en/": "2ada7129daebb3c3372d273a314430fef2d2b98478b798f931e32dbbbd3b0deb",
+    "https://www.bx33661.com/en/blog/ssji-learning-en/": "fb39fee76aeae8b965dee2d3c220abd3f812f6b3517d411542519b4cfcf4c4d4",
+    "https://www.bx33661.com/en/blog/csp-bypass-analysis-en/": "6d2365d92134dfa6a2edad733094883bac47a6c222d0e5a43823406ae78e17f1"
   },
-  "lastPushAt": "2026-12-08T13:25:53.278Z",
+  "lastPushAt": "2026-12-09T15:03:42.970Z",
   "ledgerVersion": 1
 }
