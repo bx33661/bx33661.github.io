@@ -99,7 +99,17 @@
     "https://www.bx33661.com/en/blog/juice-shop-en/",
     "https://www.bx33661.com/en/blog/jenkins-credential-crack-en/",
     "https://www.bx33661.com/en/blog/passthehash-en/",
-    "https://www.bx33661.com/en/blog/tsclient-en/"
+    "https://www.bx33661.com/en/blog/tsclient-en/",
+    "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/",
+    "https://www.bx33661.com/blog/llm-attack-hackergame/",
+    "https://www.bx33661.com/blog/claude-code/",
+    "https://www.bx33661.com/blog/mcp1/",
+    "https://www.bx33661.com/en/blog/qwen4-blackwell-vllm-deployment-en/",
+    "https://www.bx33661.com/en/blog/visual-xss-and-csp-en/",
+    "https://www.bx33661.com/en/blog/threat-modeling-and-trust-boundaries-en/",
+    "https://www.bx33661.com/en/blog/llm-attack-hackergame-en/",
+    "https://www.bx33661.com/en/blog/claude-code-en/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "9a8275e85a8726dc214f447408b5289963d16e98cb1636dda642e3d6e62e6515",
@@ -201,8 +211,18 @@
     "https://www.bx33661.com/en/blog/juice-shop-en/": "7a68d0b95689fb7a451e443e010e0149e278c4da9e4356b240003dffd3a6f47f",
     "https://www.bx33661.com/en/blog/jenkins-credential-crack-en/": "0fbb8a4cf85e5be659d0e542f0fb8b595b135c1269dfeeb63c1ed379ba1eed50",
     "https://www.bx33661.com/en/blog/passthehash-en/": "d0e39b475b51b3643d0b30f5c3450a5a3c234845dd139ad6da3254eace597996",
-    "https://www.bx33661.com/en/blog/tsclient-en/": "2d544d02eec46e6fd6f4ba4e318fb111f94ff2309461c7e2c4a5b250212a7238"
+    "https://www.bx33661.com/en/blog/tsclient-en/": "2d544d02eec46e6fd6f4ba4e318fb111f94ff2309461c7e2c4a5b250212a7238",
+    "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/": "1740d361abf66dba9a43213c2b7d930380ed8ab1f1cca81c1c6f48d45f540b9f",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/": "9f2649203ca08bcda0dcd57df623cdf3c6a6fe2a9eebcb7c9fe0162e99d3caab",
+    "https://www.bx33661.com/blog/llm-attack-hackergame/": "1039ae9cf988563e176003ed4efae78d1e5b428312179b2cee8ac733a5cd48a0",
+    "https://www.bx33661.com/blog/claude-code/": "8a2a79b9c147bf674e649e0929098f228c3bd69d2395610727f33050710c42a9",
+    "https://www.bx33661.com/blog/mcp1/": "5a17714d21c7726913148cc5a77dbd291860400f1b7c0b190e55c772292b3cef",
+    "https://www.bx33661.com/en/blog/qwen4-blackwell-vllm-deployment-en/": "8b4acfeba983f7b62aeb3b518f2c694e6681ca56d534be4a9f85601f364ef29e",
+    "https://www.bx33661.com/en/blog/visual-xss-and-csp-en/": "23ecfd9813005b36fbabedaaede53ff66d033fe9239d8a488f3b67d95babe219",
+    "https://www.bx33661.com/en/blog/threat-modeling-and-trust-boundaries-en/": "335ba69709035e55a165062f4815554e0ddc182350b8033baddf4b1ca8938270",
+    "https://www.bx33661.com/en/blog/llm-attack-hackergame-en/": "520fdfceacdafe0d4b74b5caf5399592ab0a62a0e6f7d493183a138d385274cd",
+    "https://www.bx33661.com/en/blog/claude-code-en/": "7838ce656eeee2f2e69390be17e4d75f528d5cbc77973bd1cb82d69e2e35db4b"
   },
-  "lastPushAt": "2026-12-11T07:55:07.819Z",
+  "lastPushAt": "2026-12-11T18:22:32.549Z",
   "ledgerVersion": 1
 }
