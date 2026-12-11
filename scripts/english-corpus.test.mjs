@@ -60,7 +60,7 @@ for (const pair of pairs) {
 }
 
 test("English corpus covers every public Chinese blog and note exactly once", () => {
-  assert.equal(pairs.filter((p) => p.source.startsWith("src/content/blog/")).length, 58);
+  assert.equal(pairs.filter((p) => p.source.startsWith("src/content/blog/")).length, 59);
   assert.equal(pairs.filter((p) => p.source.startsWith("src/data/notes/")).length, 10);
   for (const dir of ["src/content/blog", "src/data/notes"]) {
     const source = fs
@@ -79,7 +79,7 @@ test("English corpus covers every public Chinese blog and note exactly once", ()
         .sort(),
     );
   }
-  assert.equal(new Set(pairs.map((p) => p.target)).size, 68);
+  assert.equal(new Set(pairs.map((p) => p.target)).size, 69);
 });
 
 test("Article components share translated server and client copy", () => {

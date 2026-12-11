@@ -474,5 +474,12 @@
     "key": "claude-code-auto-mode",
     "slug": "claude-code-auto-mode-en",
     "sourceBodySha256": "0ba3a2d8f67469aceda0ab0b469e7eb27ac02b3e8192170f74591d711a9faee5"
+  },
+  {
+    "source": "src/content/blog/qwen4-blackwell-vllm-deployment.md",
+    "target": "src/content/blog/qwen4-blackwell-vllm-deployment-en.md",
+    "key": "qwen4-blackwell-vllm-deployment",
+    "slug": "qwen4-blackwell-vllm-deployment-en",
+    "sourceBodySha256": "950f635bbfa35d46b67e62dd965f59cb663d7801b1f212b907fd530c0d397024"
   }
 ]
