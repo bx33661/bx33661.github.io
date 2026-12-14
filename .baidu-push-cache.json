@@ -1,7 +1,6 @@
 {
   "pushed": [
     "https://www.bx33661.com/notes/list/",
-    "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/",
     "https://www.bx33661.com/blog/visual-xss-and-csp/",
     "https://www.bx33661.com/blog/introducing-pinwhy/",
     "https://www.bx33661.com/blog/wifi-security-notes/",
@@ -71,7 +70,6 @@
     "https://www.bx33661.com/notes/java-algorithm-practice/",
     "https://www.bx33661.com/notes/k8x9w55/",
     "https://www.bx33661.com/en/notes/list/",
-    "https://www.bx33661.com/en/blog/qwen4-blackwell-vllm-deployment-en/",
     "https://www.bx33661.com/en/blog/visual-xss-and-csp-en/",
     "https://www.bx33661.com/en/blog/introducing-pinwhy-en/",
     "https://www.bx33661.com/en/blog/wifi-security-notes-en/",
@@ -133,7 +131,6 @@
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "9a8275e85a8726dc214f447408b5289963d16e98cb1636dda642e3d6e62e6515",
-    "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/": "1740d361abf66dba9a43213c2b7d930380ed8ab1f1cca81c1c6f48d45f540b9f",
     "https://www.bx33661.com/blog/visual-xss-and-csp/": "9f2649203ca08bcda0dcd57df623cdf3c6a6fe2a9eebcb7c9fe0162e99d3caab",
     "https://www.bx33661.com/blog/introducing-pinwhy/": "4af444a52c0ce056bc8311ae65caef248bafda8030eab927f221d5662b7339fa",
     "https://www.bx33661.com/blog/wifi-security-notes/": "2066418c3464437bb0efda14267411b4bce24141ae2c904ea64decf21ccd0c59",
@@ -203,7 +200,6 @@
     "https://www.bx33661.com/notes/java-algorithm-practice/": "7e8a3643baef6bf10ac724d2923abf415ca58889dc9f889104429fd717a29b81",
     "https://www.bx33661.com/notes/k8x9w55/": "9fbc81b7e5dff3a70beaf33ebe1edfb7179044e2aeaa79f4879cd96f5362608d",
     "https://www.bx33661.com/en/notes/list/": "f837fe90dbd4e8afa869e4ae4c056840b6cfa5b6a30aad67cdfaf9d14210267a",
-    "https://www.bx33661.com/en/blog/qwen4-blackwell-vllm-deployment-en/": "8b4acfeba983f7b62aeb3b518f2c694e6681ca56d534be4a9f85601f364ef29e",
     "https://www.bx33661.com/en/blog/visual-xss-and-csp-en/": "23ecfd9813005b36fbabedaaede53ff66d033fe9239d8a488f3b67d95babe219",
     "https://www.bx33661.com/en/blog/introducing-pinwhy-en/": "52d9ccbf848740df8058fe15e3a63b76593c880f4ba7b71cd7bc7770dfe1a83f",
     "https://www.bx33661.com/en/blog/wifi-security-notes-en/": "c46e37321271bf8349a1cac45136f9aab49ffaf280c17b5775afef68a7ade214",
@@ -263,6 +259,6 @@
     "https://www.bx33661.com/en/blog/k8x9w2m7-en/": "da3833825e46bff02574f54469c5962a5a0932b8c08984a7a5a44139bb1532c4",
     "https://www.bx33661.com/en/blog/metasploit-framework-1-en/": "09f44f38375febb89154d658e3ff4a1743bdc7923337c456a50ee9b9ff28449f"
   },
-  "lastPushAt": "2026-12-13T16:11:39.108Z",
+  "lastPushAt": "2026-12-14T13:40:20.820Z",
   "ledgerVersion": 1
 }
