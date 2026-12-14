@@ -12,7 +12,7 @@ authors:
 draft: false
 slug: "bx33661dom"
 formerBlogSlug: "bx33661dom"
-category: "前端基础"
+category: "基础与随笔"
 translationKey: "bx33661dom"
 ---
 

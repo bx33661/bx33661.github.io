@@ -12,9 +12,9 @@ authors:
   - "bx"
 draft: false
 slug: "summer-python-security-en"
-category: "Training Notes"
+category: "CS Fundamentals"
 lang: "en"
 translationKey: "summer-python-security"
 ---
 
-This training manuscript duplicates the body of [“The First Python Security Lesson for Beginners: Introduction to SSTI and Deserialization”](/blog/z8x9w23/). The complete course content, examples, and exercises remain in the original article.
+This training manuscript duplicates the body of [“The First Python Security Lesson for Beginners: Introduction to SSTI and Deserialization”](/notes/z8x9w23/). The complete course content, examples, and exercises remain in the original article.

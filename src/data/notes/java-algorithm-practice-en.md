@@ -10,7 +10,7 @@ authors:
   - "bx"
 draft: false
 slug: "java-algorithm-practice-en"
-category: "Algorithm Practice"
+category: "CS Fundamentals"
 lang: "en"
 translationKey: "java-algorithm-practice"
 ---

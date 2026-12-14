@@ -2,7 +2,7 @@
 title: "WeChat 4.0 Miniapp Reverse Engineering: Unpacking, Decompiling, Deobfuscating"
 description: "WeChat 4.0 miniapp reverse-engineering notes: new storage paths, package extraction, decompilation, deobfuscation, and tool usage."
 date: 2025-09-29T00:00:00.000Z
-category: "Personal Notes"
+category: "Tools & Practice"
 tags:
   - "Mini Program"
   - "Deobfuscation"

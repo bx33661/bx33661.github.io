@@ -2,7 +2,7 @@
 title: "数据结构与算法学习笔记"
 description: "常用数据结构与算法学习笔记：复杂度分析、示例代码，以及面向面试的复习提纲与复杂度对照。"
 date: 2025-01-21
-category: "算法学习"
+category: "基础与随笔"
 tags: ["算法", "数据结构", "编程", "面试"]
 authors: ["bx33661"]
 draft: false

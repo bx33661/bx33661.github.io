@@ -122,7 +122,7 @@ if (cyberGym !== null) {
 }
 
 for (const [article, image, folder] of [
-  ["blog/k8x9w2m7/index.html", "01-profile-bypass-flow", "l3hctf-best-profile"],
+  ["notes/k8x9w2m7/index.html", "01-profile-bypass-flow", "l3hctf-best-profile"],
   ["blog/wechat-miniapp-security-audit/index.html", "08-xcode-development-ui", "miniapp-audit"],
   ["blog/wechat-miniapp-security-audit/index.html", "13-endpoints-parameters-analysis", "miniapp-audit"],
 ]) {
@@ -247,10 +247,13 @@ for (const name of fs.readdirSync(path.join(repoRoot, "src/data/notes"))) {
     failures.push(`moved note missing slug: ${name}`);
     continue;
   }
-  requireBuiltFile(`notes/${newSlug}/index.html`);
-  const html = readDistHtml(`blog/${oldSlug}/index.html`);
-  if (html !== null && (!/http-equiv=["']refresh["']/i.test(html) || !html.includes(`/notes/${newSlug}/`)))
-    failures.push(`moved blog URL does not redirect to note: ${oldSlug}`);
+  const isEn = /^lang:\s*["']?en["']?/m.test(source);
+  const localePrefix = isEn ? "en/" : "";
+  const noteTarget = `/${localePrefix}notes/${newSlug}/`;
+  requireBuiltFile(`${localePrefix}notes/${newSlug}/index.html`);
+  const html = readDistHtml(`${localePrefix}blog/${oldSlug}/index.html`);
+  if (html !== null && (!/http-equiv=["']refresh["']/i.test(html) || !html.includes(noteTarget)))
+    failures.push(`moved blog URL does not redirect to note: ${localePrefix}blog/${oldSlug}`);
 }
 
 const blogTagsIndex = readDistHtml("blog/tags/index.html");

@@ -38,7 +38,7 @@ const routeLabelMap = new Map([
 
 const getBreadcrumbLabel = (segment: string, isLast: boolean) => {
   if (isLast && currentTitle) return currentTitle;
-  if (embedded) return segment === "blog" ? t.posts : decodeURIComponent(segment);
+  if (embedded) return segment === "blog" ? t.posts : segment === "notes" ? t.notes : decodeURIComponent(segment);
   return routeLabelMap.get(segment) ?? decodeURIComponent(segment);
 };
 

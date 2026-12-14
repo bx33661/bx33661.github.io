@@ -1,18 +1,54 @@
 ---
+import type { CollectionEntry } from "astro:content";
+import RedirectPage from "@/components/RedirectPage.astro";
 import PostDetails from "@/layouts/PostDetails.astro";
-import { BILINGUAL_ENABLED, SECONDARY_LOCALE, SECONDARY_PREFIX } from "@/i18n";
+import { BILINGUAL_ENABLED, SECONDARY_LOCALE, SECONDARY_PREFIX, localizedPath } from "@/i18n";
 import { getAllPosts, getAllPostSlugs } from "@/lib/data-utils";
+import { getAllNotesWithSlugs } from "@/utils/notes";
+
+interface Props {
+  post?: CollectionEntry<"blog">;
+  redirectTo?: string;
+}
 
 export async function getStaticPaths() {
   if (!BILINGUAL_ENABLED) return [];
-  return (await getAllPostSlugs(SECONDARY_LOCALE)).map(({ slug, post }) => ({
+  const [postSlugs, notes] = await Promise.all([
+    getAllPostSlugs(SECONDARY_LOCALE),
+    getAllNotesWithSlugs(SECONDARY_LOCALE),
+  ]);
+  const posts = postSlugs.map(({ slug, post }) => ({
     params: { locale: SECONDARY_PREFIX, slug },
     props: { post },
   }));
+  const oldSlugs = new Set(postSlugs.map(({ slug }) => slug));
+  const redirects = notes
+    .filter(({ note }) => note.data.formerBlogSlug)
+    .map(({ note, slug }) => ({
+      params: { locale: SECONDARY_PREFIX, slug: note.data.formerBlogSlug! },
+      props: { redirectTo: localizedPath(`/notes/${slug}/`, SECONDARY_LOCALE) },
+    }));
+  for (const redirect of redirects) {
+    if (oldSlugs.has(redirect.params.slug)) {
+      throw new Error(`Moved note conflicts with active ${SECONDARY_LOCALE} blog URL: ${redirect.params.slug}`);
+    }
+    oldSlugs.add(redirect.params.slug);
+  }
+  return [...posts, ...redirects];
 }
 
-const { post } = Astro.props;
-const posts = await getAllPosts(SECONDARY_LOCALE);
+const { post, redirectTo } = Astro.props;
+const posts = redirectTo ? [] : await getAllPosts(SECONDARY_LOCALE);
 ---
 
-<PostDetails {post} {posts} />
+{
+  redirectTo ? (
+    <RedirectPage
+      target={redirectTo}
+      title={SECONDARY_LOCALE === "zh-CN" ? "正在前往笔记" : "Redirecting to note"}
+      lang={SECONDARY_LOCALE}
+    />
+  ) : (
+    post && <PostDetails {post} {posts} />
+  )
+}

@@ -2,7 +2,7 @@
 title: "Data Structures and Algorithms Study Notes"
 description: "Notes on common data structures and algorithms, complexity analysis, example code, interview review, and complexity comparisons."
 date: 2025-01-21T00:00:00.000Z
-category: "Algorithm Study"
+category: "CS Fundamentals"
 tags:
   - "Algorithms"
   - "Data Structures"

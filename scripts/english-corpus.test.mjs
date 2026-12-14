@@ -60,8 +60,8 @@ for (const pair of pairs) {
 }
 
 test("English corpus covers every public Chinese blog and note exactly once", () => {
-  assert.equal(pairs.filter((p) => p.source.startsWith("src/content/blog/")).length, 59);
-  assert.equal(pairs.filter((p) => p.source.startsWith("src/data/notes/")).length, 10);
+  assert.equal(pairs.filter((p) => p.source.startsWith("src/content/blog/")).length, 26);
+  assert.equal(pairs.filter((p) => p.source.startsWith("src/data/notes/")).length, 43);
   for (const dir of ["src/content/blog", "src/data/notes"]) {
     const source = fs
       .readdirSync(new URL(dir, root))

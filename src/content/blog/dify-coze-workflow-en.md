@@ -451,4 +451,4 @@ For the GitHub user lookup, first check the HTTP status, then pass successful re
 
 For WP key-point extraction, verify the results against the source material: does the challenge name match, is the type correct, and do the key points actually appear in the solution process? The example JSON shows the output structure; it does not prove extraction accuracy. The exported DSL preserves node and connection relationships; after migration, recheck model configuration, API credentials, and input variables.
 
-To learn more about the difference between tool calls and workflows, continue with [MCP study and practice](/blog/mcp1/); for handling model input and external tool return values, see [threat modeling and trust boundaries](/blog/threat-modeling-and-trust-boundaries/).
+To learn more about the difference between tool calls and workflows, continue with [MCP study and practice](/notes/mcp1/); for handling model input and external tool return values, see [threat modeling and trust boundaries](/blog/threat-modeling-and-trust-boundaries/).

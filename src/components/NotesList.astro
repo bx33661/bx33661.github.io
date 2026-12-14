@@ -11,6 +11,7 @@ import EntryRow from "@/components/EntryRow.astro";
 import Pagination from "@/components/Pagination.astro";
 import { SITE } from "@/config.ts";
 import { type NoteWithSlug } from "@/utils/notes";
+import { getVisiblePostTags } from "@/utils/tagPath";
 
 interface Props {
   page: Page<NoteWithSlug>;
@@ -29,11 +30,28 @@ const noteEntries = page.data;
 >
   <Header />
   <Breadcrumb />
-  <main id="main-content" class="app-layout pb-6">
+  <main id="main-content" class="notes-archive app-layout pb-6">
     <header class="page-head">
-      <p class="page-kicker">NOTES / ARCHIVE</p>
-      <h1>{t.allNotes}</h1>
-      <p>{t.notesArchiveLead}</p>
+      <div class="page-head-copy">
+        <p class="page-kicker">NOTES / ARCHIVE</p>
+        <h1>{t.allNotes}</h1>
+        <p class="page-description">{t.notesArchiveLead}</p>
+        <p class="page-meta">
+          <span>{t.noteCount(page.total)}</span>
+          {
+            page.lastPage > 1 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{t.pageCount(page.currentPage, page.lastPage)}</span>
+              </>
+            )
+          }
+        </p>
+      </div>
+      <a class="notes-index-back" href={localizedPath("/notes/", locale)}>
+        <span aria-hidden="true">←</span>
+        <span>{t.notesBackToIndex}</span>
+      </a>
     </header>
     {!page.total && <ContentEmpty kind="notes" />}
     <ul class="entry-list">
@@ -45,6 +63,8 @@ const noteEntries = page.data;
             description={note.data.description}
             date={note.data.date}
             category={note.data.category || t.uncategorized}
+            noteTags={getVisiblePostTags(note.data.tags ?? [], 3)}
+            variant="note"
           />
         ))
       }
@@ -55,26 +75,87 @@ const noteEntries = page.data;
 </Layout>
 
 <style>
-  .page-head {
-    margin: 0.4rem 0 1.8rem;
+  main.notes-archive {
+    --notes-muted: color-mix(in srgb, var(--foreground) 68%, var(--background));
+    max-width: 58rem;
   }
+
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin: 2rem 0 1.85rem;
+  }
+
+  .page-head-copy {
+    max-width: 36rem;
+  }
+
   .page-kicker {
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.85rem;
     color: var(--accent);
     font-family: var(--font-cartograph), ui-monospace, monospace;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
   }
+
   h1 {
     margin: 0;
-    font-size: clamp(1.85rem, 3.5vw, 2.35rem);
+    font-size: clamp(2.2rem, 4vw, 3rem);
     font-weight: 700;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+    color: var(--foreground);
   }
-  .page-head > p:last-child {
-    margin: 0.55rem 0 0;
-    color: color-mix(in srgb, var(--foreground) 68%, transparent);
-    line-height: 1.7;
+
+  .page-description {
+    margin: 0.9rem 0 0;
+    color: var(--notes-muted);
+    font-size: 0.98rem;
+    line-height: 1.85;
+  }
+
+  .page-meta {
+    margin: 0.7rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.55rem;
+    font-family: var(--font-cartograph), ui-monospace, monospace;
+    font-size: 0.73rem;
+    color: var(--notes-muted);
+  }
+
+  .notes-index-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.78rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 65%, transparent);
+    color: var(--notes-muted);
+    font-size: 0.78rem;
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .notes-index-back:hover,
+  .notes-index-back:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+    color: var(--accent);
+  }
+
+  @media (max-width: 639px) {
+    .page-head {
+      margin: 1.4rem 0 1.4rem;
+      align-items: flex-start;
+    }
   }
 </style>

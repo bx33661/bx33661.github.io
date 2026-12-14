@@ -11,7 +11,7 @@ authors:
   - "bx"
 draft: false
 slug: "k8x9w55-en"
-category: "Vulnerability Reproduction"
+category: "Web Security"
 lang: "en"
 translationKey: "k8x9w55"
 ---

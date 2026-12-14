@@ -316,8 +316,8 @@ async function checkCancellationAndOnwardLinks(page, { base, prefix, articlePath
   for (const [route, selector, keyboard] of [
     [articlePath, ".post-related a[data-reading-link]", false],
     [articlePath, ".post-nav-link[data-reading-link]", true],
-    ["/blog/redis-core-guide/", ".post-series-chapters a[data-reading-link]", false],
-    ["/blog/redis-core-guide/", ".post-series-nav a[data-reading-link]", true],
+    ["/blog/agent-teams/", ".post-series-chapters a[data-reading-link]", false],
+    ["/blog/agent-teams/", ".post-series-nav a[data-reading-link]", true],
   ]) {
     await page.goto(`${base}${route}`);
     const link = page.locator(selector).first();

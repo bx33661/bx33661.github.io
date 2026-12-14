@@ -4,93 +4,213 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import EntryRow from "@/components/EntryRow.astro";
+import ContentEmpty from "@/components/ContentEmpty.astro";
 import { SITE } from "@/config.ts";
 import { getAllNotesWithSlugs } from "@/utils/notes";
-
+import { getSiteDateParts } from "@/utils/date";
+import { getVisiblePostTags } from "@/utils/tagPath";
 import { localeFromPath, localizedPath } from "@/i18n";
 import { ui } from "@/i18n/ui";
-import ContentEmpty from "@/components/ContentEmpty.astro";
+
 const locale = localeFromPath(Astro.url.pathname);
 const t = ui(locale);
 const notes = await getAllNotesWithSlugs(locale);
 const categories = new Map<string, number>();
-const tags = new Map<string, number>();
+const tags = new Set<string>();
+const years = new Set<number>();
 
 for (const { note } of notes) {
   const category = note.data.category || t.uncategorized;
   categories.set(category, (categories.get(category) || 0) + 1);
+  years.add(getSiteDateParts(note.data.date).year);
   for (const tag of note.data.tags || []) {
-    tags.set(tag, (tags.get(tag) || 0) + 1);
+    tags.add(tag);
   }
 }
 
 const categoryEntries = Array.from(categories.entries()).sort((a, b) => b[1] - a[1]);
+const sortedYears = Array.from(years).sort((a, b) => a - b);
+const yearSpan =
+  sortedYears.length > 1
+    ? `${sortedYears[0]}–${sortedYears[sortedYears.length - 1]}`
+    : sortedYears[0]
+      ? String(sortedYears[0])
+      : "";
+
+const INITIAL_VISIBLE = 12;
+const initialShown = Math.min(notes.length, INITIAL_VISIBLE);
+const remainingCount = Math.max(0, notes.length - INITIAL_VISIBLE);
 ---
 
 <Layout
-  title={`Notes | ${SITE.title}`}
+  title={`${t.notes} | ${SITE.title}`}
   description={t.notesDescription}
   noindex={!notes.length}
   canonicalURL={Astro.url.toString()}
 >
   <Header />
   <Breadcrumb />
-  <main id="main-content" class="app-layout pb-10">
+  <main id="main-content" class="notes-index app-layout pb-12">
     <header class="page-head">
-      <p class="page-kicker">NOTES / INDEX</p>
-      <h1>{t.notes}</h1>
-      <p class="page-description">{t.notesLead}</p>
-      <p class="page-meta">
-        {t.notesCount(notes.length, categories.size, tags.size)}
-      </p>
+      <div class="page-head-copy">
+        <p class="page-kicker">NOTES / INDEX</p>
+        <h1>{t.notes}</h1>
+        <p class="page-description">{t.notesLead}</p>
+      </div>
+      {
+        notes.length > 0 && (
+          <div class="notes-head-side">
+            <div class="notes-ledger" aria-label={t.notesStats}>
+              <span class="ledger-item">
+                <strong>{notes.length}</strong>
+                <span>{t.noteUnit(notes.length)}</span>
+              </span>
+              <span class="ledger-sep" aria-hidden="true">/</span>
+              <span class="ledger-item">
+                <strong>{categories.size}</strong>
+                <span>{t.notesCategoriesUnit}</span>
+              </span>
+              {yearSpan && (
+                <>
+                  <span class="ledger-sep" aria-hidden="true">/</span>
+                  <span class="ledger-span">{yearSpan}</span>
+                </>
+              )}
+            </div>
+            <a class="notes-archive-pill" href={localizedPath("/notes/list/", locale)}>
+              <span>{t.notesArchiveLink}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        )
+      }
     </header>
 
-    <section class="content-section">
-      <h2>{t.categories}</h2>
-      {
-        categoryEntries.length === 0 ? (
-          <p class="text-foreground/70 mt-2">{t.noCategories}</p>
-        ) : (
+    {
+      notes.length > 0 && (
+        <section class="notes-toolbar" aria-label={t.categories}>
           <ul class="category-chips" role="group" aria-label={t.categories}>
             <li>
               <button type="button" class="category-chip" data-category-filter="all" aria-pressed="true">
-                {t.allCategories} <span class="category-chip-count">{notes.length}</span>
+                <span>{t.allCategories}</span>
+                <span class="category-chip-count">{notes.length}</span>
               </button>
             </li>
             {categoryEntries.map(([category, count]) => (
               <li>
                 <button type="button" class="category-chip" data-category-filter={category} aria-pressed="false">
-                  {category} <span class="category-chip-count">{count}</span>
+                  <span>{category}</span>
+                  <span class="category-chip-count">{count}</span>
                 </button>
               </li>
             ))}
           </ul>
-        )
-      }
-    </section>
 
-    <section class="content-section">
-      <div class="section-head">
-        <h2>{t.recentUpdates}</h2>
-        <a href={localizedPath("/notes/list/", locale)}>{t.allNotes} →</a>
-      </div>
+          <div class="notes-filter-row">
+            <div class="notes-search-box">
+              <svg
+                class="notes-search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.85"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                type="search"
+                class="notes-search-input"
+                placeholder={t.notesFilterPlaceholder}
+                aria-label={t.notesFilterPlaceholder}
+                autocomplete="off"
+                spellcheck="false"
+                data-notes-filter-input
+              />
+              <button
+                type="button"
+                class="notes-search-clear"
+                aria-label={t.notesFilterClear}
+                title={t.notesFilterClear}
+                data-notes-filter-clear
+                hidden
+              >
+                ×
+              </button>
+            </div>
+            <p
+              class="notes-count-status"
+              data-notes-count-status
+              data-template-shown={t.notesShowingCount(0, 0).includes("/") ? "zh" : "en"}
+              aria-live="polite"
+            >
+              {t.notesShowingCount(initialShown, notes.length)}
+            </p>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="notes-feed" aria-label={t.recentUpdates}>
       {!notes.length && <ContentEmpty kind="notes" />}
       <ul class="entry-list" data-notes-index-list>
         {
-          notes
-            .slice(0, 10)
-            .map(({ note, slug }) => (
+          notes.map(({ note, slug }, index) => {
+            const category = note.data.category || t.uncategorized;
+            const visibleTags = getVisiblePostTags(
+              (note.data.tags ?? []).filter((tag) => tag.toLowerCase() !== category.toLowerCase()),
+              3,
+            );
+            const searchText = [note.data.title, note.data.description, category, ...(note.data.tags ?? [])]
+              .join(" ")
+              .toLowerCase();
+            return (
               <EntryRow
                 href={localizedPath(`/notes/${slug}/`, locale)}
                 title={note.data.title}
                 description={note.data.description}
                 date={note.data.date}
-                category={note.data.category || t.uncategorized}
-                heading="h3"
+                category={category}
+                noteTags={visibleTags}
+                searchText={searchText}
+                variant="note"
+                heading="h2"
+                hidden={index >= INITIAL_VISIBLE}
               />
-            ))
+            );
+          })
         }
       </ul>
+
+      <div class="notes-empty-filter" data-notes-empty hidden>
+        <p>{t.notesFilterEmpty}</p>
+        <button type="button" class="notes-ghost-btn" data-notes-reset>
+          {t.notesFilterReset}
+        </button>
+      </div>
+
+      {
+        remainingCount > 0 && (
+          <div class="notes-more-bar" data-notes-more-bar>
+            <button
+              type="button"
+              class="notes-ghost-btn"
+              data-notes-toggle-more
+              data-label-more={t.notesShowMore(remainingCount)}
+              data-label-less={t.notesShowLess}
+              aria-expanded="false"
+            >
+              {t.notesShowMore(remainingCount)}
+            </button>
+            <a class="notes-more-link" href={localizedPath("/notes/list/", locale)}>
+              {t.allNotes} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        )
+      }
     </section>
   </main>
   <Footer />
@@ -102,14 +222,57 @@ const categoryEntries = Array.from(categories.entries()).sort((a, b) => b[1] - a
   onAstroPage((signal) => {
     const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-category-filter]")];
     const rows = [...document.querySelectorAll<HTMLElement>("[data-notes-index-list] > .entry-row")];
-    if (!buttons.length || !rows.length) return;
+    if (!rows.length) return;
 
-    const applyFilter = (target: string) => {
+    const input = document.querySelector<HTMLInputElement>("[data-notes-filter-input]");
+    const clearBtn = document.querySelector<HTMLButtonElement>("[data-notes-filter-clear]");
+    const statusEl = document.querySelector<HTMLElement>("[data-notes-count-status]");
+    const emptyEl = document.querySelector<HTMLElement>("[data-notes-empty]");
+    const resetBtn = document.querySelector<HTMLButtonElement>("[data-notes-reset]");
+    const moreBar = document.querySelector<HTMLElement>("[data-notes-more-bar]");
+    const toggleMoreBtn = document.querySelector<HTMLButtonElement>("[data-notes-toggle-more]");
+
+    const INITIAL_VISIBLE = 12;
+    const totalCount = rows.length;
+    const isZhFormat = statusEl?.dataset.templateShown === "zh";
+    let activeCategory = "all";
+    let expanded = false;
+
+    const formatStatus = (shown: number, matched: number) =>
+      isZhFormat ? `显示 ${shown} / ${matched} 篇` : `Showing ${shown} of ${matched}`;
+
+    const applyFilters = () => {
+      const query = (input?.value ?? "").trim().toLowerCase();
+      const filtering = activeCategory !== "all" || query.length > 0;
+
       for (const btn of buttons) {
-        btn.setAttribute("aria-pressed", String(btn.dataset.categoryFilter === target));
+        btn.setAttribute("aria-pressed", String(btn.dataset.categoryFilter === activeCategory));
       }
+
+      if (clearBtn) clearBtn.hidden = query.length === 0;
+
+      let matched = 0;
+      let shown = 0;
       for (const row of rows) {
-        row.hidden = target !== "all" && row.dataset.category !== target;
+        const catMatch = activeCategory === "all" || row.dataset.category === activeCategory;
+        const queryMatch = !query || (row.dataset.search ?? "").includes(query);
+        const matches = catMatch && queryMatch;
+        if (matches) matched++;
+        const visible = matches && (filtering || expanded || matched <= INITIAL_VISIBLE);
+        row.hidden = !visible;
+        if (visible) shown++;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = formatStatus(shown, filtering ? matched : totalCount);
+      }
+      if (emptyEl) emptyEl.hidden = matched > 0;
+      if (moreBar) moreBar.hidden = filtering || totalCount <= INITIAL_VISIBLE;
+      if (toggleMoreBtn) {
+        toggleMoreBtn.setAttribute("aria-expanded", String(expanded));
+        toggleMoreBtn.textContent = expanded
+          ? (toggleMoreBtn.dataset.labelLess ?? "")
+          : (toggleMoreBtn.dataset.labelMore ?? "");
       }
     };
 
@@ -118,117 +281,399 @@ const categoryEntries = Array.from(categories.entries()).sort((a, b) => b[1] - a
         "click",
         () => {
           const next = btn.dataset.categoryFilter ?? "all";
-          const currentActive = btn.getAttribute("aria-pressed") === "true";
-          applyFilter(next !== "all" && currentActive ? "all" : next);
+          activeCategory = next !== "all" && activeCategory === next ? "all" : next;
+          applyFilters();
         },
         { signal },
       );
     }
+
+    input?.addEventListener("input", applyFilters, { signal });
+    input?.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape" && input.value) {
+          input.value = "";
+          applyFilters();
+        }
+      },
+      { signal },
+    );
+
+    clearBtn?.addEventListener(
+      "click",
+      () => {
+        if (input) {
+          input.value = "";
+          input.focus();
+        }
+        applyFilters();
+      },
+      { signal },
+    );
+
+    resetBtn?.addEventListener(
+      "click",
+      () => {
+        activeCategory = "all";
+        if (input) input.value = "";
+        applyFilters();
+      },
+      { signal },
+    );
+
+    toggleMoreBtn?.addEventListener(
+      "click",
+      () => {
+        expanded = !expanded;
+        applyFilters();
+      },
+      { signal },
+    );
   });
 </script>
 
 <style>
+  main.notes-index {
+    --notes-border: color-mix(in srgb, var(--foreground) 14%, var(--background));
+    --notes-muted: color-mix(in srgb, var(--foreground) 68%, var(--background));
+    max-width: 58rem;
+  }
+
   .page-head {
-    padding: 0.4rem 0 1.6rem;
-  }
-  .page-kicker {
-    margin: 0 0 0.45rem;
-    color: var(--accent);
-    font-family: var(--font-cartograph), ui-monospace, monospace;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-  }
-  h1 {
-    margin: 0;
-    font-size: clamp(1.85rem, 3.5vw, 2.35rem);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-  }
-  .page-description {
-    margin: 0.55rem 0 0;
-    color: color-mix(in srgb, var(--foreground) 68%, transparent);
-    line-height: 1.7;
-  }
-  .page-meta {
-    margin: 0.7rem 0 0;
-    color: color-mix(in srgb, var(--foreground) 48%, transparent);
-    font-size: 0.78rem;
-  }
-  .content-section {
-    margin-top: 1.65rem;
-    padding-top: 1.65rem;
-    border-top: 1px solid color-mix(in srgb, var(--border) 28%, transparent);
-  }
-  .content-section h2 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-  }
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.9rem;
-  }
-  .section-head a {
-    color: var(--accent);
-    font-size: 0.78rem;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .section-head a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .category-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem 0.55rem;
-    margin: 0.85rem 0 0;
-    padding: 0;
-    list-style: none;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin: 2rem 0 1.85rem;
   }
-  .category-chip {
+
+  .page-head-copy {
+    max-width: 36rem;
+  }
+
+  .page-kicker {
+    margin: 0 0 0.85rem;
+    color: var(--accent);
+    font-family: var(--font-cartograph), ui-monospace, monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+    color: var(--foreground);
+  }
+
+  .page-description {
+    margin: 0.9rem 0 0;
+    color: var(--notes-muted);
+    font-size: 0.98rem;
+    line-height: 1.85;
+  }
+
+  .notes-head-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .notes-ledger {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem;
+    color: var(--notes-muted);
+    font-size: 0.78rem;
+  }
+
+  .ledger-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+  }
+
+  .ledger-item strong {
+    color: var(--foreground);
+    font-family: var(--font-cartograph), ui-monospace, monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ledger-sep {
+    color: color-mix(in srgb, var(--foreground) 25%, transparent);
+    font-family: var(--font-cartograph), ui-monospace, monospace;
+  }
+
+  .ledger-span {
+    font-family: var(--font-cartograph), ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .notes-archive-pill {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.32rem 0.75rem;
+    padding: 0.28rem 0.7rem;
     border: 1px solid var(--border-subtle);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 70%, transparent);
-    color: var(--foreground);
-    font-size: 0.82rem;
-    font-weight: 500;
-    cursor: pointer;
+    background: color-mix(in srgb, var(--surface) 65%, transparent);
+    color: var(--notes-muted);
+    font-size: 0.76rem;
+    text-decoration: none;
     transition:
-      border-color 0.16s ease,
-      color 0.16s ease,
-      background-color 0.16s ease;
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
   }
-  .category-chip-count {
-    font-family: var(--font-cartograph), monospace;
-    font-size: 0.72rem;
-    color: var(--muted-foreground);
-  }
-  .category-chip:hover,
-  .category-chip:focus-visible {
+
+  .notes-archive-pill:hover,
+  .notes-archive-pill:focus-visible {
     border-color: color-mix(in srgb, var(--accent) 45%, transparent);
     background: color-mix(in srgb, var(--accent) 7%, var(--surface));
     color: var(--accent);
   }
-  .category-chip[aria-pressed="true"] {
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+
+  .notes-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.05rem 0;
+    border-top: 1px solid var(--notes-border);
+    border-bottom: 1px solid var(--notes-border);
+  }
+
+  .category-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .category-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.38rem;
+    padding: 0.36rem 0.82rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    color: var(--foreground);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .category-chip-count {
+    font-family: var(--font-cartograph), ui-monospace, monospace;
+    font-size: 0.71rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--notes-muted);
+  }
+
+  .category-chip:hover,
+  .category-chip:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
     color: var(--accent);
+  }
+
+  .category-chip[aria-pressed="true"],
+  .category-chip[aria-pressed="true"]:hover,
+  .category-chip[aria-pressed="true"]:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--background);
     font-weight: 600;
   }
+
   .category-chip[aria-pressed="true"] .category-chip-count {
+    color: color-mix(in srgb, var(--background) 82%, transparent);
+  }
+
+  .notes-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+  }
+
+  .notes-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 16rem;
+    max-width: 24rem;
+  }
+
+  .notes-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    width: 0.92rem;
+    height: 0.92rem;
+    color: var(--notes-muted);
+    pointer-events: none;
+  }
+
+  .notes-search-input {
+    width: 100%;
+    padding: 0.42rem 2rem 0.42rem 2.2rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    color: var(--foreground);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .notes-search-input::placeholder {
+    color: color-mix(in srgb, var(--foreground) 46%, var(--background));
+  }
+
+  .notes-search-input:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: var(--surface);
+  }
+
+  .notes-search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .notes-search-clear {
+    position: absolute;
+    right: 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--notes-muted);
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .notes-search-clear:hover {
+    background: color-mix(in srgb, var(--foreground) 10%, transparent);
+    color: var(--foreground);
+  }
+
+  .notes-count-status {
+    margin: 0;
+    color: var(--notes-muted);
+    font-family: var(--font-cartograph), ui-monospace, monospace;
+    font-size: 0.73rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .notes-feed {
+    margin-top: 0.35rem;
+  }
+
+  [data-notes-index-list] > :global(.entry-row:first-child) {
+    border-top: none;
+  }
+
+  .notes-empty-filter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--notes-muted);
+    font-size: 0.9rem;
+  }
+
+  .notes-empty-filter p {
+    margin: 0;
+  }
+
+  .notes-more-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-top: 1.6rem;
+  }
+
+  .notes-ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.48rem 1.05rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 74%, transparent);
+    color: var(--foreground);
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .notes-ghost-btn:hover,
+  .notes-ghost-btn:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
     color: var(--accent);
   }
-  :global(html[data-theme="dark"]) .page-meta {
-    color: color-mix(in srgb, var(--foreground) 68%, transparent);
+
+  .notes-more-link {
+    color: var(--notes-muted);
+    font-size: 0.8rem;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .notes-more-link:hover,
+  .notes-more-link:focus-visible {
+    color: var(--accent);
+  }
+
+  @media (max-width: 639px) {
+    .page-head {
+      margin: 1.4rem 0 1.4rem;
+      align-items: flex-start;
+    }
+
+    .notes-head-side {
+      width: 100%;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0;
+    }
+
+    .notes-search-box {
+      max-width: none;
+    }
   }
 </style>

@@ -2,7 +2,7 @@
 title: "Technical Analysis of Claude Code Auto Mode"
 description: "A technical breakdown of Claude Code Auto Mode: layered permission pipeline, reasoning-blind stripping, two-stage classifier, policy boundaries, and AmPermBench."
 date: 2026-12-03
-category: "AI Security Research"
+category: "AI & Agents"
 tags:
   - "AI"
   - "LLM"

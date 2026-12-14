@@ -2,7 +2,7 @@
 title: "JavaScript Features and Promises"
 description: "A deeper study of JavaScript fundamentals, including method chaining, asynchronous programming with Promises, and prototype chains, reinforced with LeetCode exercises."
 date: 2025-09-29T00:00:00.000Z
-category: "Daily Notes"
+category: "CS Fundamentals"
 tags:
   - "JavaScript"
   - "Promise"

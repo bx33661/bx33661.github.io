@@ -163,7 +163,7 @@ export async function checkArticleExperience(page, { base, output, prefix }) {
   }
 
   // Fourth-level subheadings remain under their enclosing TOC chapter.
-  await page.goto(`${base}/blog/claude-code/`, {
+  await page.goto(`${base}/blog/wechat-miniapp-security-audit/`, {
     waitUntil: "domcontentloaded",
   });
   await page.waitForFunction(() => document.querySelector("[data-post-toc] a[aria-current]"));
@@ -182,21 +182,21 @@ export async function checkArticleExperience(page, { base, output, prefix }) {
     return current.length > 0 && current.every((link) => decodeURIComponent(link.hash.slice(1)) === id);
   }, enclosingChapter);
 
-  await page.goto(`${base}/blog/redis-core-guide/`, {
+  await page.goto(`${base}/blog/agent-teams/`, {
     waitUntil: "domcontentloaded",
   });
   const series = page.locator(".post-series");
-  assert.match(await series.innerText(), /Redis 学习与实践/);
-  assert.match(await series.locator('[aria-current="page"]').innerText(), /Redis 与缓存基础/);
+  assert.match(await series.innerText(), /AI Agent 安全与自动化审计/);
+  assert.match(await series.locator('[aria-current="page"]').innerText(), /Claude Code Agent Teams/);
   assert.equal(await series.locator(".post-series-nav a").count(), 1, "first chapter has no previous chapter");
   const related = page.locator(".post-related a");
   assert((await related.count()) > 0, "same-topic recommendation is present");
   const relatedHrefs = await related.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
-  assert(!relatedHrefs.includes("/blog/redis-core-guide/"), "no self recommendation");
+  assert(!relatedHrefs.includes("/blog/agent-teams/"), "no self recommendation");
   await series.locator(".post-series-nav a").click();
-  await page.waitForURL(`${base}/blog/redis-lua-script-part2/`);
-  assert.match(await page.locator('.post-series [aria-current="page"]').innerText(), /Part 2/);
-  assert.equal(await page.locator('.post-series-nav a[href="/blog/redis-core-guide/"]').count(), 1);
+  await page.waitForURL(`${base}/blog/oh-my-vul-1-0/`);
+  assert.match(await page.locator('.post-series [aria-current="page"]').innerText(), /oh-my-vul/);
+  assert.equal(await page.locator('.post-series-nav a[href="/blog/agent-teams/"]').count(), 1);
   await page.locator(".post-series").screenshot({ path: path.join(output, `article-series-${prefix}.png`) });
   assert.equal(
     await page.locator(".progress-container").count(),

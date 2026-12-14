@@ -42,7 +42,8 @@ await withPreviewServer(
     }
 
     const zhIndex = await (await fetch(`${base}/search.json`)).json();
-    assert.equal(zhIndex.length, expectedBlogs);
+    assert.equal(zhIndex.length, expectedTotal);
+    assert.equal(zhIndex.filter((p) => p.href.startsWith("/notes/")).length, expectedNotes);
     assert.ok(zhIndex.every((x) => !x.slug.endsWith("-en")));
     passed.push(
       `${expectedTotal} English search entries / ${expectedBlogs} English RSS items / ${expectedNotes} Notes; all original Chinese routes retained`,
@@ -109,8 +110,20 @@ await withPreviewServer(
       }
       assert.equal(listed.size, expectedBlogs, "All English posts reachable through pagination");
 
-      await page.goto(`${base}/en/notes/list/`, { waitUntil: "domcontentloaded" });
-      assert.equal(await page.locator(".entry-row").count(), expectedNotes);
+      const listedNotes = new Set();
+      let nextNotes = "/en/notes/list/";
+      while (nextNotes) {
+        await page.goto(base + nextNotes, { waitUntil: "domcontentloaded" });
+        for (const href of await page
+          .locator('.entry-row a[href^="/en/notes/"]')
+          .evaluateAll((xs) => xs.map((x) => x.getAttribute("href")))) {
+          listedNotes.add(href);
+        }
+        const nextLink = page.locator('a[aria-label="Goto Next Page"][href]');
+        const href = (await nextLink.count()) ? await nextLink.getAttribute("href") : null;
+        nextNotes = href ? new URL(href, base).pathname : null;
+      }
+      assert.equal(listedNotes.size, expectedNotes, "All English notes reachable through pagination");
       await context.close();
 
       for (const [name, viewport] of VIEWPORTS) {

@@ -2,7 +2,7 @@
 title: "Machine Learning Algorithms — Classification Tasks"
 description: "Implementing a handwritten-digit classification task with scikit-learn, covering data visualization, logistic regression model training, and end-to-end performance evaluation."
 date: 2025-01-15T00:00:00.000Z
-category: "AI Study Notes"
+category: "AI & Agents"
 tags:
   - "Machine Learning"
   - "Classification"

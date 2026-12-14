@@ -11,7 +11,7 @@ authors:
   - "bx"
 draft: false
 slug: "k8burp-en"
-category: "Tool Notes"
+category: "Tools & Practice"
 lang: "en"
 translationKey: "k8burp"
 ---

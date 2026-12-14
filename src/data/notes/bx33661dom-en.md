@@ -11,7 +11,7 @@ authors:
   - "bx"
 draft: false
 slug: "bx33661dom-en"
-category: "Frontend Basics"
+category: "CS Fundamentals"
 lang: "en"
 translationKey: "bx33661dom"
 ---

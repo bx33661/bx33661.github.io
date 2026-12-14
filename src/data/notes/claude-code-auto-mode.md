@@ -2,7 +2,7 @@
 title: "Claude Code Auto 模式技术分析"
 description: "解析 Claude Code Auto 模式的权限裁决流水线、盲推理脱敏、两阶段级联分类器、规则配置边界，以及官方基准与 AmPermBench 压测表现。"
 date: 2026-12-03
-category: "AI 安全研究"
+category: "AI 与智能体"
 tags:
   - "AI"
   - "LLM"

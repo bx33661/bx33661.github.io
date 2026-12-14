@@ -2,7 +2,7 @@
 title: "JavaScript特性&Promise等"
 description: "深入学习JavaScript核心特性，包括链式调用、Promise异步编程、原型链等高级概念，结合LeetCode实践加深理解"
 date: 2025-09-29
-category: "日常随笔"
+category: "基础与随笔"
 tags: ["JavaScript", "Promise", "链式调用", "原型链", "异步编程", "LeetCode"]
 authors: ["bx33661"]
 draft: false

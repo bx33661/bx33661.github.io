@@ -11,7 +11,7 @@ authors:
 draft: false
 slug: "java-algorithm-practice"
 formerBlogSlug: "java-algorithm-practice"
-category: "算法练习"
+category: "基础与随笔"
 translationKey: "java-algorithm-practice"
 ---
 
