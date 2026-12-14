@@ -1,0 +1,1189 @@
+---
+import "@/styles/ai-infra-diagram.css";
+import { localeFromPath, type Locale } from "@/i18n";
+import { aiInfraCopy, BACKEND_ORDER, LAYER_ORDER, type LayerSpec } from "@/i18n/ai-infra";
+
+type Variant = "arch" | "routing" | "backends" | "mechanisms" | "pd" | "batching";
+
+interface Props {
+  variant: Variant;
+  locale?: Locale;
+}
+
+const { variant, locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = aiInfraCopy(locale);
+const defaultLayer = copy.arch.layers.l3;
+const defaultBackend = copy.backends.items.vllm;
+---
+
+{
+  variant === "arch" && (
+    <figure
+      class="ai-infra-fig not-prose"
+      data-ai-diagram="arch"
+      data-locale={locale}
+      data-pagefind-ignore
+      aria-label={copy.arch.ariaLabel}
+    >
+      <div class="ai-fig-head">
+        <span class="ai-fig-title">{copy.arch.title}</span>
+        <button type="button" class="ai-btn-primary" data-ai-sim-btn aria-pressed="false">
+          <span data-ai-sim-icon aria-hidden="true">▶</span>
+          <span data-ai-sim-label>{copy.arch.simStart}</span>
+        </button>
+      </div>
+
+      <div class="ai-arch-grid">
+        <div class="ai-arch-stack">
+          {LAYER_ORDER.map((key) => {
+            const item: LayerSpec = copy.arch.layers[key];
+            return (
+              <>
+                <button
+                  type="button"
+                  class:list={["ai-layer-btn", { "is-active": key === "l3" }]}
+                  data-ai-layer={key}
+                  aria-pressed={key === "l3" ? "true" : "false"}
+                  style={`--l-color: ${item.color};`}
+                >
+                  <div class="ai-layer-top">
+                    <div class="ai-layer-name">
+                      <span class="ai-layer-badge">{item.code}</span>
+                      <span>{item.title}</span>
+                    </div>
+                    <span class:list={["ai-layer-sub", { "ai-layer-sub--accent": key === "l3" }]}>{item.sub}</span>
+                  </div>
+                  <div class="ai-chip-list">
+                    {item.chips.map((chip) => (
+                      <span class="ai-mini-chip">{chip}</span>
+                    ))}
+                  </div>
+                  {item.pipelineBar && <div class="ai-pipeline-bar">{item.pipelineBar}</div>}
+                </button>
+                {key === "l1" && (
+                  <div class="ai-arch-conn" data-ai-conn="conn-1-2">
+                    {copy.arch.conn12}
+                  </div>
+                )}
+                {key === "l2" && (
+                  <div class="ai-arch-conn" data-ai-conn="conn-2-3">
+                    {copy.arch.conn23}
+                  </div>
+                )}
+                {key === "l3" && (
+                  <div class="ai-arch-conn" data-ai-conn="conn-3-4">
+                    {copy.arch.conn34}
+                  </div>
+                )}
+              </>
+            );
+          })}
+        </div>
+
+        <div class="ai-inspector" aria-live="polite">
+          <div>
+            <div class="ai-inspector-head">
+              <div class="ai-layer-name">
+                <span class="ai-layer-badge" data-ai-d-code style={`--l-color: ${defaultLayer.color};`}>
+                  {defaultLayer.code}
+                </span>
+                <span data-ai-d-title>{defaultLayer.title}</span>
+              </div>
+              <span class="ai-layer-sub" data-ai-d-tag>
+                {defaultLayer.tag}
+              </span>
+            </div>
+            <p class="ai-inspector-summary" data-ai-d-summary>
+              {defaultLayer.summary}
+            </p>
+            <div class="ai-inspector-label">{copy.arch.coreDuty}</div>
+            <ul class="ai-inspector-list" data-ai-d-bullets>
+              {defaultLayer.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+            <div class="ai-inspector-label">{copy.arch.examples}</div>
+            <div class="ai-chip-list" data-ai-d-tools>
+              {defaultLayer.tools.map((tool) => (
+                <span class="ai-mini-chip">{tool}</span>
+              ))}
+            </div>
+          </div>
+          <div class="ai-inspector-note" data-ai-d-callout>
+            <strong>{defaultLayer.calloutLabel}</strong>
+            <span>{defaultLayer.calloutText}</span>
+          </div>
+        </div>
+      </div>
+
+      <figcaption class="ai-fig-caption">{copy.arch.caption}</figcaption>
+    </figure>
+  )
+}
+
+{
+  variant === "routing" && (
+    <figure
+      class="ai-infra-fig not-prose"
+      data-ai-diagram="routing"
+      data-locale={locale}
+      data-pagefind-ignore
+      aria-label={copy.routing.ariaLabel}
+    >
+      <div class="ai-fig-head">
+        <span class="ai-fig-title">{copy.routing.title}</span>
+      </div>
+      <div class="ai-svg-panel" tabindex="0" aria-label={copy.routing.scrollAria}>
+        <svg viewBox="0 0 720 206" role="img" aria-label={copy.routing.ariaLabel}>
+          <defs>
+            <marker id="ai-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--ai-c5)" />
+            </marker>
+            <marker id="ai-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--ai-c2)" />
+            </marker>
+          </defs>
+
+          <rect
+            x="10"
+            y="10"
+            width="340"
+            height="186"
+            rx="10"
+            fill="color-mix(in srgb, var(--ai-c5) 7%, transparent)"
+            stroke="color-mix(in srgb, var(--ai-c5) 38%, transparent)"
+            stroke-width="1.4"
+          />
+          <text x="26" y="34" font-size="13.5" font-weight="700" fill="var(--foreground)">
+            {copy.routing.rrTitle}
+          </text>
+
+          <rect x="26" y="54" width="112" height="50" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4" />
+          <text x="82" y="75" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">
+            {copy.routing.rrReqLine1}
+          </text>
+          <text x="82" y="93" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground)">
+            {copy.routing.rrReqLine2}
+          </text>
+
+          <rect x="196" y="48" width="138" height="48" rx="8" fill="var(--surface)" stroke="var(--ai-c2)" stroke-width="1.4" />
+          <text x="265" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">
+            {copy.routing.rrNode1Title}
+          </text>
+          <text x="265" y="86" text-anchor="middle" font-size="11.5" fill="var(--ai-c2)">
+            {copy.routing.rrNode1Sub}
+          </text>
+
+          <rect
+            x="196"
+            y="114"
+            width="138"
+            height="50"
+            rx="8"
+            fill="color-mix(in srgb, var(--ai-c5) 11%, var(--surface))"
+            stroke="var(--ai-c5)"
+            stroke-width="1.5"
+          />
+          <text x="265" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">
+            {copy.routing.rrNode2Title}
+          </text>
+          <text x="265" y="153" text-anchor="middle" font-size="11.5" fill="var(--ai-c5)">
+            {copy.routing.rrNode2Sub}
+          </text>
+
+          <path d="M 138 86 Q 168 118 192 136" fill="none" stroke="var(--ai-c5)" stroke-width="1.8" marker-end="url(#ai-arr-red)" />
+          <text x="26" y="182" font-size="12" fill="var(--muted-foreground)">
+            {copy.routing.rrFoot}
+          </text>
+
+          <rect
+            x="370"
+            y="10"
+            width="340"
+            height="186"
+            rx="10"
+            fill="color-mix(in srgb, var(--ai-c2) 8%, transparent)"
+            stroke="color-mix(in srgb, var(--ai-c2) 40%, transparent)"
+            stroke-width="1.4"
+          />
+          <text x="386" y="34" font-size="13.5" font-weight="700" fill="var(--foreground)">
+            {copy.routing.paTitle}
+          </text>
+
+          <rect x="386" y="54" width="112" height="50" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4" />
+          <text x="442" y="75" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">
+            {copy.routing.paReqLine1}
+          </text>
+          <text x="442" y="93" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground)">
+            {copy.routing.paReqLine2}
+          </text>
+
+          <rect
+            x="556"
+            y="48"
+            width="138"
+            height="52"
+            rx="8"
+            fill="color-mix(in srgb, var(--ai-c2) 16%, var(--surface))"
+            stroke="var(--ai-c2)"
+            stroke-width="1.6"
+          />
+          <text x="625" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">
+            {copy.routing.paNode1Title}
+          </text>
+          <text x="625" y="87" text-anchor="middle" font-size="11.5" fill="var(--ai-c2)">
+            {copy.routing.paNode1Sub}
+          </text>
+
+          <rect x="556" y="116" width="138" height="46" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3" />
+          <text x="625" y="136" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted-foreground)">
+            {copy.routing.paNode2Title}
+          </text>
+          <text x="625" y="153" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground)">
+            {copy.routing.paNode2Sub}
+          </text>
+
+          <path d="M 498 76 L 552 74" fill="none" stroke="var(--ai-c2)" stroke-width="2" marker-end="url(#ai-arr-green)" />
+          <text x="386" y="182" font-size="12" fill="var(--foreground)">
+            {copy.routing.paFoot}
+          </text>
+        </svg>
+      </div>
+      <figcaption class="ai-fig-caption">{copy.routing.caption}</figcaption>
+    </figure>
+  )
+}
+
+{
+  variant === "backends" && (
+    <figure
+      class="ai-infra-fig not-prose"
+      data-ai-diagram="backends"
+      data-locale={locale}
+      data-pagefind-ignore
+      aria-label={copy.backends.ariaLabel}
+    >
+      <div class="ai-fig-head">
+        <span class="ai-fig-title">{copy.backends.title}</span>
+        <div class="ai-seg-group" role="group" aria-label={copy.backends.ariaLabel}>
+          <button type="button" class="ai-seg-btn is-on" data-ai-view-btn="map" aria-pressed="true">
+            {copy.backends.tabMap}
+          </button>
+          <button type="button" class="ai-seg-btn" data-ai-view-btn="matrix" aria-pressed="false">
+            {copy.backends.tabMatrix}
+          </button>
+        </div>
+      </div>
+
+      <div class="ai-arch-grid" data-ai-view="map">
+        <div class="ai-svg-panel ai-svg-panel--quadrant" tabindex="0" aria-label={copy.backends.svgAria}>
+          <svg viewBox="0 0 460 296" role="img" aria-label={copy.backends.svgAria}>
+            <defs>
+              <marker
+                id="ai-arrow-head"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--muted-foreground)" />
+              </marker>
+            </defs>
+            <rect x="44" y="22" width="198" height="236" rx="8" fill="color-mix(in srgb, var(--ai-c2) 8%, transparent)" />
+            <rect x="246" y="22" width="198" height="236" rx="8" fill="color-mix(in srgb, var(--ai-c3) 8%, transparent)" />
+            <line x1="244" y1="22" x2="244" y2="258" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="4 4" />
+            <line x1="44" y1="146" x2="444" y2="146" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 4" opacity="0.55" />
+
+            <text x="143" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--muted-foreground)">
+              {copy.backends.campLocal}
+            </text>
+            <text x="345" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--muted-foreground)">
+              {copy.backends.campProd}
+            </text>
+
+            <line x1="44" y1="258" x2="444" y2="258" stroke="var(--border)" stroke-width="1.5" />
+            <line x1="44" y1="258" x2="44" y2="22" stroke="var(--border)" stroke-width="1.5" />
+
+            <text x="38" y="34" text-anchor="end" font-size="11.5" fill="var(--muted-foreground)">
+              {copy.backends.axisTop}
+            </text>
+            <text x="38" y="254" text-anchor="end" font-size="11.5" fill="var(--muted-foreground)">
+              {copy.backends.axisBottom}
+            </text>
+
+            <text x="48" y="280" text-anchor="start" font-size="11.5" fill="var(--muted-foreground)">
+              {copy.backends.axisLeft}
+            </text>
+            <text x="244" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--foreground)">
+              {copy.backends.axisMid}
+            </text>
+            <text x="442" y="280" text-anchor="end" font-size="11.5" fill="var(--muted-foreground)">
+              {copy.backends.axisRight}
+            </text>
+
+            <path
+              d="M 96 101 Q 92 152 108 197"
+              fill="none"
+              stroke="var(--muted-foreground)"
+              stroke-width="1.4"
+              stroke-dasharray="4 3"
+              marker-end="url(#ai-arrow-head)"
+            />
+            <path
+              d="M 176 151 Q 170 176 154 197"
+              fill="none"
+              stroke="var(--muted-foreground)"
+              stroke-width="1.4"
+              stroke-dasharray="4 3"
+              marker-end="url(#ai-arrow-head)"
+            />
+            <text x="136" y="177" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground)">
+              {copy.backends.underCall}
+            </text>
+
+            <g class="ai-node-group" data-ai-node="lmstudio" role="button" tabindex="0" aria-label="LM Studio">
+              <rect class="ai-node-rect" x="54" y="69" width="108" height="32" rx="16" />
+              <circle cx="70" cy="85" r="4.5" fill="var(--ai-c2)" />
+              <text x="82" y="90" font-size="13" font-weight="600" fill="var(--foreground)">LM Studio</text>
+            </g>
+            <g class="ai-node-group" data-ai-node="ollama" role="button" tabindex="0" aria-label="Ollama">
+              <rect class="ai-node-rect" x="136" y="119" width="90" height="32" rx="16" />
+              <circle cx="152" cy="135" r="4.5" fill="var(--ai-c2)" />
+              <text x="164" y="140" font-size="13" font-weight="600" fill="var(--foreground)">Ollama</text>
+            </g>
+            <g class="ai-node-group" data-ai-node="llamacpp" role="button" tabindex="0" aria-label="llama.cpp">
+              <rect class="ai-node-rect" x="78" y="201" width="108" height="32" rx="16" />
+              <circle cx="94" cy="217" r="4.5" fill="var(--ai-c1)" />
+              <text x="106" y="222" font-size="13" font-weight="600" fill="var(--foreground)">llama.cpp</text>
+            </g>
+            <g class="ai-node-group is-selected" data-ai-node="vllm" role="button" tabindex="0" aria-label="vLLM">
+              <rect class="ai-node-rect" x="268" y="80" width="84" height="32" rx="16" />
+              <circle cx="284" cy="96" r="4.5" fill="var(--ai-c3)" />
+              <text x="296" y="101" font-size="13" font-weight="600" fill="var(--foreground)">vLLM</text>
+            </g>
+            <g class="ai-node-group" data-ai-node="sglang" role="button" tabindex="0" aria-label="SGLang">
+              <rect class="ai-node-rect" x="342" y="128" width="94" height="32" rx="16" />
+              <circle cx="358" cy="144" r="4.5" fill="var(--ai-c4)" />
+              <text x="370" y="149" font-size="13" font-weight="600" fill="var(--foreground)">SGLang</text>
+            </g>
+            <g class="ai-node-group" data-ai-node="trtllm" role="button" tabindex="0" aria-label="TensorRT-LLM">
+              <rect class="ai-node-rect" x="304" y="202" width="132" height="32" rx="16" />
+              <circle cx="320" cy="218" r="4.5" fill="var(--ai-c5)" />
+              <text x="332" y="223" font-size="13" font-weight="600" fill="var(--foreground)">TensorRT-LLM</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="ai-inspector" aria-live="polite">
+          <div>
+            <div class="ai-inspector-head">
+              <div class="ai-layer-name">
+                <span data-ai-p-name>{defaultBackend.name}</span>
+                <span class="ai-layer-badge" data-ai-p-camp style={`--l-color: ${defaultBackend.color};`}>
+                  {defaultBackend.camp}
+                </span>
+              </div>
+              <span class="ai-layer-sub" data-ai-p-license>
+                {defaultBackend.license}
+              </span>
+            </div>
+            <p class="ai-inspector-summary" data-ai-p-oneliner>
+              {defaultBackend.oneLiner}
+            </p>
+            <div data-ai-p-meters>
+              {defaultBackend.meters.map((m) => (
+                <div class="ai-meter-row">
+                  <span class="ai-meter-label">{m.label}</span>
+                  <div class="ai-meter-track">
+                    <div class="ai-meter-fill" style={`width: ${m.val}%; background: ${defaultBackend.color};`} />
+                  </div>
+                  <span class="ai-meter-val">{m.val}</span>
+                </div>
+              ))}
+            </div>
+            <div class="ai-chip-list" data-ai-p-tags style="margin-top: 0.65rem;">
+              {defaultBackend.tags.map((tag) => (
+                <span class="ai-mini-chip">{tag}</span>
+              ))}
+            </div>
+          </div>
+          <div class="ai-inspector-note" data-ai-p-fit>
+            <strong>{copy.backends.fitLabel}</strong>
+            <span>{defaultBackend.fit}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-table-scroll ai-hidden" data-ai-view="matrix" tabindex="0">
+        <table class="ai-matrix-table">
+          <thead>
+            <tr>
+              {copy.backends.matrixHeaders.map((h) => (
+                <th>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {BACKEND_ORDER.map((id) => {
+              const item = copy.backends.items[id];
+              return (
+                <tr data-ai-row={id}>
+                  <td class="ai-matrix-nowrap">
+                    <strong>{item.name}</strong>
+                  </td>
+                  <td class="ai-matrix-nowrap">
+                    <span class="ai-layer-badge" style={`--l-color: ${item.color};`}>
+                      {item.campShort}
+                    </span>
+                  </td>
+                  <td class="ai-matrix-nowrap">{item.coreTech}</td>
+                  <td class="ai-matrix-mono">{item.meters[0].val}/100</td>
+                  <td class="ai-matrix-mono">{item.meters[1].val}/100</td>
+                  <td>{item.shortFit}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <figcaption class="ai-fig-caption">{copy.backends.caption}</figcaption>
+    </figure>
+  )
+}
+
+{
+  variant === "mechanisms" && (
+    <figure
+      class="ai-infra-fig not-prose"
+      data-ai-diagram="mechanisms"
+      data-locale={locale}
+      data-pagefind-ignore
+      aria-label={copy.mechanisms.ariaLabel}
+    >
+      <div class="ai-fig-head">
+        <span class="ai-fig-title">{copy.mechanisms.title}</span>
+        <div class="ai-seg-group" role="group" aria-label={copy.mechanisms.ariaLabel}>
+          <button type="button" class="ai-seg-btn is-on" data-ai-mech-btn="kv" aria-pressed="true">
+            {copy.mechanisms.tabKv}
+          </button>
+          <button type="button" class="ai-seg-btn" data-ai-mech-btn="par" aria-pressed="false">
+            {copy.mechanisms.tabPar}
+          </button>
+        </div>
+      </div>
+
+      <div class="ai-svg-panel" data-ai-mech-view="kv" tabindex="0" aria-label={copy.mechanisms.kvAria}>
+        <svg viewBox="0 0 720 206" role="img" aria-label={copy.mechanisms.kvAria}>
+          <rect x="10" y="10" width="340" height="186" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />
+          <text x="26" y="33" font-size="13.5" font-weight="700" fill="var(--foreground)">
+            {copy.mechanisms.pagedTitle}
+          </text>
+
+          <text x="26" y="57" font-size="11.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.pagedLegacy}
+          </text>
+          <rect x="26" y="65" width="84" height="24" rx="4" fill="color-mix(in srgb, var(--ai-c3) 26%, var(--surface))" stroke="var(--ai-c3)" />
+          <text x="68" y="81" text-anchor="middle" font-size="11" fill="var(--foreground)">
+            {copy.mechanisms.reqAUsed}
+          </text>
+          <rect x="110" y="65" width="110" height="24" rx="4" fill="var(--surface-subtle)" stroke="var(--border)" stroke-dasharray="3 2" />
+          <text x="165" y="81" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.mechanisms.reservedWaste}
+          </text>
+          <rect x="224" y="65" width="56" height="24" rx="4" fill="color-mix(in srgb, var(--ai-c1) 26%, var(--surface))" stroke="var(--ai-c1)" />
+          <text x="252" y="81" text-anchor="middle" font-size="11" fill="var(--foreground)">
+            {copy.mechanisms.reqB}
+          </text>
+          <rect x="280" y="65" width="52" height="24" rx="4" fill="var(--surface-subtle)" stroke="var(--border)" stroke-dasharray="3 2" />
+          <text x="306" y="81" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.mechanisms.wasteShort}
+          </text>
+
+          <text x="26" y="115" font-size="11.5" font-weight="600" fill="var(--accent)">
+            {copy.mechanisms.pagedAlloc}
+          </text>
+          <rect x="26" y="125" width="44" height="28" rx="5" fill="color-mix(in srgb, var(--ai-c3) 24%, var(--surface))" stroke="var(--ai-c3)" />
+          <text x="48" y="143" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">A-0</text>
+          <rect x="74" y="125" width="44" height="28" rx="5" fill="color-mix(in srgb, var(--ai-c1) 24%, var(--surface))" stroke="var(--ai-c1)" />
+          <text x="96" y="143" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">B-0</text>
+          <rect x="122" y="125" width="44" height="28" rx="5" fill="color-mix(in srgb, var(--ai-c3) 24%, var(--surface))" stroke="var(--ai-c3)" />
+          <text x="144" y="143" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">A-1</text>
+          <rect x="170" y="125" width="44" height="28" rx="5" fill="color-mix(in srgb, var(--ai-c2) 24%, var(--surface))" stroke="var(--ai-c2)" />
+          <text x="192" y="143" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">C-0</text>
+          <rect x="218" y="125" width="44" height="28" rx="5" fill="color-mix(in srgb, var(--ai-c1) 24%, var(--surface))" stroke="var(--ai-c1)" />
+          <text x="240" y="143" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">B-1</text>
+          <rect x="266" y="125" width="66" height="28" rx="5" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="3 2" />
+          <text x="299" y="143" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.mechanisms.freePool}
+          </text>
+          <text x="26" y="178" font-size="11.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.pagedFoot}
+          </text>
+
+          <rect x="370" y="10" width="340" height="186" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />
+          <text x="386" y="33" font-size="13.5" font-weight="700" fill="var(--foreground)">
+            {copy.mechanisms.radixTitle}
+          </text>
+
+          <rect x="434" y="46" width="212" height="32" rx="8" fill="color-mix(in srgb, var(--ai-c2) 18%, var(--surface))" stroke="var(--ai-c2)" stroke-width="1.5" />
+          <text x="540" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--foreground)">
+            {copy.mechanisms.radixRoot}
+          </text>
+
+          <line x1="496" y1="78" x2="448" y2="106" stroke="var(--ai-c2)" stroke-width="1.5" />
+          <line x1="584" y1="78" x2="624" y2="106" stroke="var(--ai-c2)" stroke-width="1.5" />
+
+          <rect x="384" y="106" width="128" height="30" rx="7" fill="color-mix(in srgb, var(--ai-c1) 18%, var(--surface))" stroke="var(--ai-c1)" stroke-width="1.4" />
+          <text x="448" y="125" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">
+            {copy.mechanisms.radixUser1}
+          </text>
+
+          <rect x="550" y="106" width="144" height="30" rx="7" fill="color-mix(in srgb, var(--ai-c4) 18%, var(--surface))" stroke="var(--ai-c4)" stroke-width="1.4" />
+          <text x="622" y="125" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">
+            {copy.mechanisms.radixUser2}
+          </text>
+
+          <line x1="448" y1="136" x2="448" y2="154" stroke="var(--ai-c1)" stroke-width="1.5" />
+          <rect x="384" y="154" width="148" height="28" rx="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="458" y="172" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)">
+            {copy.mechanisms.radixUser1Next}
+          </text>
+          <text x="546" y="172" font-size="11.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.radixFoot}
+          </text>
+        </svg>
+      </div>
+
+      <div class="ai-svg-panel ai-hidden" data-ai-mech-view="par" tabindex="0" aria-label={copy.mechanisms.parAria}>
+        <svg viewBox="0 0 720 206" role="img" aria-label={copy.mechanisms.parAria}>
+          <rect x="10" y="10" width="166" height="186" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />
+          <text x="93" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ai-c3)">
+            {copy.mechanisms.tpTitle}
+          </text>
+          <text x="93" y="51" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.mechanisms.tpSub}
+          </text>
+          <rect x="26" y="66" width="62" height="72" rx="6" fill="color-mix(in srgb, var(--ai-c3) 18%, var(--surface))" stroke="var(--ai-c3)" />
+          <text x="57" y="98" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">GPU 0</text>
+          <text x="57" y="116" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.tpLeft}
+          </text>
+          <rect x="98" y="66" width="62" height="72" rx="6" fill="color-mix(in srgb, var(--ai-c3) 18%, var(--surface))" stroke="var(--ai-c3)" />
+          <text x="129" y="98" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">GPU 1</text>
+          <text x="129" y="116" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.tpRight}
+          </text>
+          <text x="93" y="160" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ai-c3)">
+            {copy.mechanisms.tpComm}
+          </text>
+          <text x="93" y="180" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.tpFoot}
+          </text>
+
+          <rect x="188" y="10" width="166" height="186" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />
+          <text x="271" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ai-c1)">
+            {copy.mechanisms.ppTitle}
+          </text>
+          <text x="271" y="51" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.mechanisms.ppSub}
+          </text>
+          <rect x="202" y="66" width="138" height="30" rx="6" fill="color-mix(in srgb, var(--ai-c1) 18%, var(--surface))" stroke="var(--ai-c1)" />
+          <text x="271" y="85" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">
+            {copy.mechanisms.ppG0}
+          </text>
+          <text x="271" y="109" text-anchor="middle" font-size="11.5" fill="var(--ai-c1)">
+            {copy.mechanisms.ppArrow}
+          </text>
+          <rect x="202" y="116" width="138" height="30" rx="6" fill="color-mix(in srgb, var(--ai-c1) 18%, var(--surface))" stroke="var(--ai-c1)" />
+          <text x="271" y="135" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">
+            {copy.mechanisms.ppG1}
+          </text>
+          <text x="271" y="180" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.ppFoot}
+          </text>
+
+          <rect x="366" y="10" width="166" height="186" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />
+          <text x="449" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ai-c4)">
+            {copy.mechanisms.epTitle}
+          </text>
+          <text x="449" y="51" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.mechanisms.epSub}
+          </text>
+          <rect x="382" y="66" width="62" height="72" rx="6" fill="color-mix(in srgb, var(--ai-c4) 18%, var(--surface))" stroke="var(--ai-c4)" />
+          <text x="413" y="96" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">GPU 0</text>
+          <text x="413" y="115" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.epE0}
+          </text>
+          <rect x="454" y="66" width="62" height="72" rx="6" fill="color-mix(in srgb, var(--ai-c4) 18%, var(--surface))" stroke="var(--ai-c4)" />
+          <text x="485" y="96" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">GPU 1</text>
+          <text x="485" y="115" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.epE1}
+          </text>
+          <text x="449" y="160" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ai-c4)">
+            {copy.mechanisms.epComm}
+          </text>
+          <text x="449" y="180" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.epFoot}
+          </text>
+
+          <rect x="544" y="10" width="166" height="186" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />
+          <text x="627" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ai-c2)">
+            {copy.mechanisms.dpTitle}
+          </text>
+          <text x="627" y="51" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.mechanisms.dpSub}
+          </text>
+          <rect x="560" y="66" width="62" height="72" rx="6" fill="color-mix(in srgb, var(--ai-c2) 18%, var(--surface))" stroke="var(--ai-c2)" />
+          <text x="591" y="96" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">
+            {copy.mechanisms.dpR0Title}
+          </text>
+          <text x="591" y="115" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.dpR0Sub}
+          </text>
+          <rect x="632" y="66" width="62" height="72" rx="6" fill="color-mix(in srgb, var(--ai-c2) 18%, var(--surface))" stroke="var(--ai-c2)" />
+          <text x="663" y="96" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">
+            {copy.mechanisms.dpR1Title}
+          </text>
+          <text x="663" y="115" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.dpR1Sub}
+          </text>
+          <text x="627" y="160" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ai-c2)">
+            {copy.mechanisms.dpComm}
+          </text>
+          <text x="627" y="180" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">
+            {copy.mechanisms.dpFoot}
+          </text>
+        </svg>
+      </div>
+
+      <figcaption class="ai-fig-caption">{copy.mechanisms.caption}</figcaption>
+    </figure>
+  )
+}
+
+{
+  variant === "pd" && (
+    <figure
+      class="ai-infra-fig not-prose"
+      data-ai-diagram="pd"
+      data-locale={locale}
+      data-pagefind-ignore
+      aria-label={copy.pd.ariaLabel}
+    >
+      <div class="ai-fig-head">
+        <span class="ai-fig-title">{copy.pd.title}</span>
+      </div>
+      <div class="ai-svg-panel" tabindex="0" aria-label={copy.pd.scrollAria}>
+        <svg viewBox="0 0 720 226" role="img" aria-label={copy.pd.ariaLabel}>
+          <defs>
+            <marker id="ai-pd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent)" />
+            </marker>
+          </defs>
+          <rect
+            x="12"
+            y="12"
+            width="322"
+            height="202"
+            rx="12"
+            fill="color-mix(in srgb, var(--ai-c1) 8%, transparent)"
+            stroke="color-mix(in srgb, var(--ai-c1) 42%, transparent)"
+            stroke-width="1.5"
+          />
+          <text x="28" y="36" font-size="14" font-weight="700" fill="var(--foreground)">
+            {copy.pd.prefillTitle}
+          </text>
+          <text x="28" y="55" font-size="11.5" fill="var(--muted-foreground)">
+            {copy.pd.prefillSub}
+          </text>
+
+          <rect x="28" y="70" width="46" height="28" rx="6" fill="var(--surface)" stroke="var(--ai-c1)" stroke-width="1.4" />
+          <text x="51" y="88" text-anchor="middle" font-size="12" fill="var(--foreground)">T1</text>
+          <rect x="80" y="70" width="46" height="28" rx="6" fill="var(--surface)" stroke="var(--ai-c1)" stroke-width="1.4" />
+          <text x="103" y="88" text-anchor="middle" font-size="12" fill="var(--foreground)">T2</text>
+          <rect x="132" y="70" width="46" height="28" rx="6" fill="var(--surface)" stroke="var(--ai-c1)" stroke-width="1.4" />
+          <text x="155" y="88" text-anchor="middle" font-size="12" fill="var(--foreground)">T3</text>
+          <rect x="184" y="70" width="46" height="28" rx="6" fill="var(--surface)" stroke="var(--ai-c1)" stroke-width="1.4" />
+          <text x="207" y="88" text-anchor="middle" font-size="12" fill="var(--foreground)">...</text>
+          <rect x="236" y="70" width="56" height="28" rx="6" fill="var(--surface)" stroke="var(--ai-c1)" stroke-width="1.4" />
+          <text x="264" y="88" text-anchor="middle" font-size="12" fill="var(--foreground)">T5000</text>
+
+          <text x="172" y="116" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ai-c1)">
+            {copy.pd.prefillArrow}
+          </text>
+
+          <rect x="28" y="128" width="174" height="36" rx="8" fill="var(--surface)" stroke="var(--ai-c3)" stroke-width="1.5" />
+          <text x="115" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">
+            {copy.pd.prefillKv}
+          </text>
+
+          <rect
+            x="212"
+            y="128"
+            width="106"
+            height="36"
+            rx="8"
+            fill="color-mix(in srgb, var(--ai-c2) 16%, var(--surface))"
+            stroke="var(--ai-c2)"
+            stroke-width="1.5"
+          />
+          <text x="265" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">
+            {copy.pd.prefillFirst}
+          </text>
+
+          <text x="28" y="194" font-size="11.5" fill="var(--foreground)">
+            {copy.pd.prefillFoot}
+          </text>
+
+          <line x1="336" y1="146" x2="378" y2="146" stroke="var(--accent)" stroke-width="2" marker-end="url(#ai-pd-arrow)" />
+
+          <rect
+            x="386"
+            y="12"
+            width="322"
+            height="202"
+            rx="12"
+            fill="color-mix(in srgb, var(--ai-c4) 8%, transparent)"
+            stroke="color-mix(in srgb, var(--ai-c4) 45%, transparent)"
+            stroke-width="1.5"
+          />
+          <text x="402" y="36" font-size="14" font-weight="700" fill="var(--foreground)">
+            {copy.pd.decodeTitle}
+          </text>
+          <text x="402" y="55" font-size="11.5" fill="var(--muted-foreground)">
+            {copy.pd.decodeSub}
+          </text>
+
+          <rect x="402" y="70" width="76" height="32" rx="6" fill="var(--surface)" stroke="var(--ai-c4)" stroke-width="1.4" />
+          <text x="440" y="90" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">
+            {copy.pd.step1}
+          </text>
+          <text x="488" y="90" text-anchor="middle" font-size="13" fill="var(--muted-foreground)">→</text>
+
+          <rect x="498" y="70" width="76" height="32" rx="6" fill="var(--surface)" stroke="var(--ai-c4)" stroke-width="1.4" />
+          <text x="536" y="90" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">
+            {copy.pd.step2}
+          </text>
+          <text x="584" y="90" text-anchor="middle" font-size="13" fill="var(--muted-foreground)">→</text>
+
+          <rect x="594" y="70" width="98" height="32" rx="6" fill="var(--surface)" stroke="var(--ai-c4)" stroke-width="1.4" />
+          <text x="643" y="90" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--foreground)">
+            {copy.pd.stepEnd}
+          </text>
+
+          <rect x="402" y="122" width="290" height="44" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="4 3" stroke-width="1.3" />
+          <text x="547" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--foreground)">
+            {copy.pd.decodeBoxTitle}
+          </text>
+          <text x="547" y="157" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.pd.decodeBoxSub}
+          </text>
+
+          <text x="402" y="194" font-size="11.5" fill="var(--foreground)">
+            {copy.pd.decodeFoot}
+          </text>
+        </svg>
+      </div>
+      <figcaption class="ai-fig-caption">{copy.pd.caption}</figcaption>
+    </figure>
+  )
+}
+
+{
+  variant === "batching" && (
+    <figure
+      class="ai-infra-fig not-prose"
+      data-ai-diagram="batching"
+      data-locale={locale}
+      data-pagefind-ignore
+      aria-label={copy.batching.ariaLabel}
+    >
+      <div class="ai-fig-head">
+        <span class="ai-fig-title">{copy.batching.title}</span>
+      </div>
+      <div class="ai-svg-panel" tabindex="0" aria-label={copy.batching.scrollAria}>
+        <svg viewBox="0 0 720 214" role="img" aria-label={copy.batching.ariaLabel}>
+          <rect
+            x="12"
+            y="12"
+            width="334"
+            height="190"
+            rx="12"
+            fill="color-mix(in srgb, var(--ai-c5) 7%, transparent)"
+            stroke="color-mix(in srgb, var(--ai-c5) 38%, transparent)"
+            stroke-width="1.5"
+          />
+          <text x="28" y="36" font-size="14" font-weight="700" fill="var(--foreground)">
+            {copy.batching.b1Title}
+          </text>
+          <text x="28" y="55" font-size="12" fill="var(--muted-foreground)">
+            {copy.batching.b1Sub}
+          </text>
+
+          <rect x="28" y="72" width="136" height="60" rx="8" fill="var(--surface)" stroke="var(--ai-c5)" stroke-width="1.5" />
+          <text x="96" y="97" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">
+            {copy.batching.b1LoadTitle}
+          </text>
+          <text x="96" y="116" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.batching.b1LoadSub}
+          </text>
+
+          <text x="180" y="107" text-anchor="middle" font-size="15" font-weight="700" fill="var(--muted-foreground)">→</text>
+
+          <rect x="196" y="72" width="134" height="60" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="263" y="97" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">
+            {copy.batching.b1OutTitle}
+          </text>
+          <text x="263" y="116" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.batching.b1OutSub}
+          </text>
+
+          <text x="28" y="164" font-size="12" font-weight="600" fill="var(--ai-c5)">
+            {copy.batching.b1Cost}
+          </text>
+          <text x="28" y="185" font-size="11.5" fill="var(--foreground)">
+            {copy.batching.b1Foot}
+          </text>
+
+          <rect
+            x="374"
+            y="12"
+            width="334"
+            height="190"
+            rx="12"
+            fill="color-mix(in srgb, var(--ai-c2) 8%, transparent)"
+            stroke="color-mix(in srgb, var(--ai-c2) 42%, transparent)"
+            stroke-width="1.5"
+          />
+          <text x="390" y="36" font-size="14" font-weight="700" fill="var(--foreground)">
+            {copy.batching.b32Title}
+          </text>
+          <text x="390" y="55" font-size="12" fill="var(--muted-foreground)">
+            {copy.batching.b32Sub}
+          </text>
+
+          <rect x="390" y="72" width="136" height="60" rx="8" fill="var(--surface)" stroke="var(--ai-c2)" stroke-width="1.5" />
+          <text x="458" y="97" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">
+            {copy.batching.b32LoadTitle}
+          </text>
+          <text x="458" y="116" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.batching.b32LoadSub}
+          </text>
+
+          <text x="542" y="107" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ai-c2)">→</text>
+
+          <rect
+            x="558"
+            y="72"
+            width="134"
+            height="60"
+            rx="8"
+            fill="color-mix(in srgb, var(--ai-c2) 15%, var(--surface))"
+            stroke="var(--ai-c2)"
+            stroke-width="1.5"
+          />
+          <text x="625" y="97" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">
+            {copy.batching.b32OutTitle}
+          </text>
+          <text x="625" y="116" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">
+            {copy.batching.b32OutSub}
+          </text>
+
+          <text x="390" y="164" font-size="12" font-weight="600" fill="var(--ai-c2)">
+            {copy.batching.b32Cost}
+          </text>
+          <text x="390" y="185" font-size="11.5" fill="var(--foreground)">
+            {copy.batching.b32Foot}
+          </text>
+        </svg>
+      </div>
+      <figcaption class="ai-fig-caption">{copy.batching.caption}</figcaption>
+    </figure>
+  )
+}
+
+<script>
+  import { aiInfraCopy, type BackendKey, type LayerKey, type SimStep } from "@/i18n/ai-infra";
+
+  const activeCleanups: Array<() => void> = [];
+
+  function cleanupAiInfraDiagrams() {
+    while (activeCleanups.length > 0) {
+      const fn = activeCleanups.pop();
+      fn?.();
+    }
+  }
+
+  function setupArchDiagram(root: HTMLElement) {
+    if (root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const copy = aiInfraCopy(root.dataset.locale ?? "zh-CN").arch;
+    const layerBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ai-layer]"));
+    const conns = Array.from(root.querySelectorAll<HTMLElement>("[data-ai-conn]"));
+    const simBtn = root.querySelector<HTMLButtonElement>("[data-ai-sim-btn]");
+    const simIcon = root.querySelector<HTMLElement>("[data-ai-sim-icon]");
+    const simLabel = root.querySelector<HTMLElement>("[data-ai-sim-label]");
+    const codeEl = root.querySelector<HTMLElement>("[data-ai-d-code]");
+    const titleEl = root.querySelector<HTMLElement>("[data-ai-d-title]");
+    const tagEl = root.querySelector<HTMLElement>("[data-ai-d-tag]");
+    const summaryEl = root.querySelector<HTMLElement>("[data-ai-d-summary]");
+    const bulletsEl = root.querySelector<HTMLElement>("[data-ai-d-bullets]");
+    const toolsEl = root.querySelector<HTMLElement>("[data-ai-d-tools]");
+    const calloutEl = root.querySelector<HTMLElement>("[data-ai-d-callout]");
+
+    let activeLayer: LayerKey = "l3";
+    let simTimer: number | null = null;
+    let simIdx = -1;
+
+    function renderLayer(key: LayerKey, sim: SimStep | null = null) {
+      const d = copy.layers[key];
+      if (codeEl) {
+        codeEl.textContent = d.code;
+        codeEl.style.setProperty("--l-color", d.color);
+      }
+      if (titleEl) titleEl.textContent = d.title;
+      if (tagEl) tagEl.textContent = sim ? sim.step : d.tag;
+      if (summaryEl) summaryEl.textContent = sim ? sim.summary : d.summary;
+      if (bulletsEl) {
+        bulletsEl.replaceChildren(
+          ...d.bullets.map((text) => {
+            const li = document.createElement("li");
+            li.textContent = text;
+            return li;
+          }),
+        );
+      }
+      if (toolsEl) {
+        toolsEl.replaceChildren(
+          ...d.tools.map((tool) => {
+            const span = document.createElement("span");
+            span.className = "ai-mini-chip";
+            span.textContent = tool;
+            return span;
+          }),
+        );
+      }
+      if (calloutEl) {
+        const strong = document.createElement("strong");
+        strong.textContent = sim ? sim.calloutLabel : d.calloutLabel;
+        const span = document.createElement("span");
+        span.textContent = sim ? sim.calloutText : d.calloutText;
+        calloutEl.replaceChildren(strong, span);
+      }
+    }
+
+    function setHighlight(key: LayerKey, connId: string | null = null) {
+      layerBtns.forEach((btn) => {
+        const match = btn.dataset.aiLayer === key;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-pressed", String(match));
+      });
+      conns.forEach((conn) => {
+        conn.classList.toggle("is-lit", conn.dataset.aiConn === connId);
+      });
+    }
+
+    function stopSim() {
+      if (simTimer !== null) {
+        window.clearInterval(simTimer);
+        simTimer = null;
+      }
+      simIdx = -1;
+      if (simBtn) simBtn.setAttribute("aria-pressed", "false");
+      if (simIcon) simIcon.textContent = "▶";
+      if (simLabel) simLabel.textContent = copy.simStart;
+      setHighlight(activeLayer, null);
+      renderLayer(activeLayer);
+    }
+
+    layerBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (simTimer !== null) stopSim();
+        const key = btn.dataset.aiLayer as LayerKey | undefined;
+        if (!key || !(key in copy.layers)) return;
+        activeLayer = key;
+        setHighlight(activeLayer, null);
+        renderLayer(activeLayer);
+      });
+    });
+
+    simBtn?.addEventListener("click", () => {
+      if (simTimer !== null) {
+        stopSim();
+        return;
+      }
+      simBtn.setAttribute("aria-pressed", "true");
+      if (simIcon) simIcon.textContent = "■";
+      if (simLabel) simLabel.textContent = copy.simStop;
+
+      const tick = () => {
+        simIdx = (simIdx + 1) % copy.simSteps.length;
+        const step = copy.simSteps[simIdx];
+        activeLayer = step.layer;
+        setHighlight(step.layer, step.conn);
+        renderLayer(step.layer, step);
+      };
+      tick();
+      simTimer = window.setInterval(tick, 2200);
+    });
+
+    activeCleanups.push(() => {
+      if (simTimer !== null) {
+        window.clearInterval(simTimer);
+        simTimer = null;
+      }
+    });
+  }
+
+  function setupBackendsDiagram(root: HTMLElement) {
+    if (root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const copy = aiInfraCopy(root.dataset.locale ?? "zh-CN").backends;
+    const nodes = Array.from(root.querySelectorAll<SVGGElement>("[data-ai-node]"));
+    const rows = Array.from(root.querySelectorAll<HTMLTableRowElement>("[data-ai-row]"));
+    const viewBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ai-view-btn]"));
+    const mapView = root.querySelector<HTMLElement>('[data-ai-view="map"]');
+    const matrixView = root.querySelector<HTMLElement>('[data-ai-view="matrix"]');
+    const nameEl = root.querySelector<HTMLElement>("[data-ai-p-name]");
+    const campEl = root.querySelector<HTMLElement>("[data-ai-p-camp]");
+    const licenseEl = root.querySelector<HTMLElement>("[data-ai-p-license]");
+    const oneLinerEl = root.querySelector<HTMLElement>("[data-ai-p-oneliner]");
+    const metersEl = root.querySelector<HTMLElement>("[data-ai-p-meters]");
+    const tagsEl = root.querySelector<HTMLElement>("[data-ai-p-tags]");
+    const fitEl = root.querySelector<HTMLElement>("[data-ai-p-fit]");
+
+    function selectBackend(id: BackendKey) {
+      const d = copy.items[id];
+      nodes.forEach((node) => {
+        node.classList.toggle("is-selected", node.dataset.aiNode === id);
+      });
+      if (nameEl) nameEl.textContent = d.name;
+      if (campEl) {
+        campEl.textContent = d.camp;
+        campEl.style.setProperty("--l-color", d.color);
+      }
+      if (licenseEl) licenseEl.textContent = d.license;
+      if (oneLinerEl) oneLinerEl.textContent = d.oneLiner;
+      if (metersEl) {
+        metersEl.replaceChildren(
+          ...d.meters.map((m) => {
+            const row = document.createElement("div");
+            row.className = "ai-meter-row";
+            const label = document.createElement("span");
+            label.className = "ai-meter-label";
+            label.textContent = m.label;
+            const track = document.createElement("div");
+            track.className = "ai-meter-track";
+            const fill = document.createElement("div");
+            fill.className = "ai-meter-fill";
+            fill.style.width = `${m.val}%`;
+            fill.style.background = d.color;
+            track.appendChild(fill);
+            const val = document.createElement("span");
+            val.className = "ai-meter-val";
+            val.textContent = String(m.val);
+            row.append(label, track, val);
+            return row;
+          }),
+        );
+      }
+      if (tagsEl) {
+        tagsEl.replaceChildren(
+          ...d.tags.map((tag) => {
+            const chip = document.createElement("span");
+            chip.className = "ai-mini-chip";
+            chip.textContent = tag;
+            return chip;
+          }),
+        );
+      }
+      if (fitEl) {
+        const strong = document.createElement("strong");
+        strong.textContent = copy.fitLabel;
+        const span = document.createElement("span");
+        span.textContent = d.fit;
+        fitEl.replaceChildren(strong, span);
+      }
+    }
+
+    function setView(mode: "map" | "matrix") {
+      const isMap = mode === "map";
+      mapView?.classList.toggle("ai-hidden", !isMap);
+      matrixView?.classList.toggle("ai-hidden", isMap);
+      viewBtns.forEach((btn) => {
+        const on = btn.dataset.aiViewBtn === mode;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+    }
+
+    nodes.forEach((node) => {
+      const activate = () => {
+        const id = node.dataset.aiNode as BackendKey | undefined;
+        if (id && id in copy.items) selectBackend(id);
+      };
+      node.addEventListener("click", activate);
+      node.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          activate();
+        }
+      });
+    });
+
+    rows.forEach((row) => {
+      row.addEventListener("click", () => {
+        const id = row.dataset.aiRow as BackendKey | undefined;
+        if (id && id in copy.items) {
+          selectBackend(id);
+          setView("map");
+        }
+      });
+    });
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.aiViewBtn === "matrix" ? "matrix" : "map";
+        setView(mode);
+      });
+    });
+  }
+
+  function setupMechanismsDiagram(root: HTMLElement) {
+    if (root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ai-mech-btn]"));
+    const kvView = root.querySelector<HTMLElement>('[data-ai-mech-view="kv"]');
+    const parView = root.querySelector<HTMLElement>('[data-ai-mech-view="par"]');
+
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.aiMechBtn === "par" ? "par" : "kv";
+        kvView?.classList.toggle("ai-hidden", mode !== "kv");
+        parView?.classList.toggle("ai-hidden", mode !== "par");
+        btns.forEach((b) => {
+          const on = b.dataset.aiMechBtn === mode;
+          b.classList.toggle("is-on", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+      });
+    });
+  }
+
+  function initAiInfraDiagrams() {
+    cleanupAiInfraDiagrams();
+    document.querySelectorAll<HTMLElement>('[data-ai-diagram="arch"]').forEach(setupArchDiagram);
+    document.querySelectorAll<HTMLElement>('[data-ai-diagram="backends"]').forEach(setupBackendsDiagram);
+    document.querySelectorAll<HTMLElement>('[data-ai-diagram="mechanisms"]').forEach(setupMechanismsDiagram);
+  }
+
+  document.addEventListener("astro:page-load", initAiInfraDiagrams);
+  document.addEventListener("astro:before-swap", cleanupAiInfraDiagrams);
+  initAiInfraDiagrams();
+</script>

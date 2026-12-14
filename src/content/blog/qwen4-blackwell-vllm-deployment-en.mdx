@@ -1,22 +1,25 @@
 ---
-title: 'Qwen4-35B-A3B-FP8 on Blackwell G4: vLLM Deployment & Benchmarks'
-description: Hands-on notes on serving Qwen4-35B-A3B-FP8 with vLLM on a single RTX PRO 6000 Blackwell GPU, covering concurrency saturation, Prefix Caching, and 274K KV Cache benchmarks.
-date: 2026-12-11T00:00:00.000Z
+title: "Qwen4-35B-A3B-FP8 on Blackwell G4: vLLM Deployment & Benchmarks"
+description: "From the 4-layer LLM inference stack and Prefill/Decode fundamentals to single-GPU Blackwell G4 vLLM deployment of Qwen4-35B-A3B-FP8, concurrency, APC, and 274K benchmarks."
+date: 2026-12-11
+modDatetime: 2026-12-14
 tags:
-  - AI
-  - LLM
-  - AI Infra
-  - vLLM
-  - Qwen
+  - "AI"
+  - "LLM"
+  - "AI Infra"
+  - "vLLM"
+  - "Qwen"
 authors:
-  - bx
+  - "bx"
 draft: false
-slug: qwen4-blackwell-vllm-deployment-en
-lang: en
-translationKey: qwen4-blackwell-vllm-deployment
+slug: "qwen4-blackwell-vllm-deployment-en"
+lang: "en"
+translationKey: "qwen4-blackwell-vllm-deployment"
 ---
 
-This post documents my beginner-friendly journey deploying `Qwen/Qwen4-35B-A3B-FP8` on a Blackwell G4 instance. Note that this is a single-GPU walkthrough—I hope it offers useful references and takeaways for both of us.
+import AiInfraDiagram from "@/components/AiInfraDiagram.astro";
+
+This post documents my beginner-friendly journey deploying `Qwen/Qwen4-35B-A3B-FP8` on a Blackwell G4 instance. Note that this is a single-GPU walkthrough—I hope it offers useful references and takeaways for both of us. I have also folded in my **AI Infra primer notes** (the four-layer LLM inference stack and Prefill vs. Decode fundamentals) upfront so the later deployment logs and benchmark numbers click together naturally.
 
 Model repository: [Qwen/Qwen4-35B-A3B-FP8 (Hugging Face)](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8)
 
@@ -29,6 +32,163 @@ Model repository: [Qwen/Qwen4-35B-A3B-FP8 (Hugging Face)](https://huggingface.co
 To serve this model comfortably on a single card, we chose the G4 runtime on Colab:
 
 > **RTX PRO 6000 Blackwell (94.97 GiB VRAM, SM 12.0, 176 GiB RAM)**
+
+## The Four-Layer LLM Inference Architecture
+
+Before running deployment commands, it helps to break an LLM serving stack down into four layers. That way, when `vLLM`, `FlashInfer`, `CUDA Graph`, `Prefix Caching`, and memory-bandwidth limits show up in the logs and charts below, you immediately see where each piece lives.
+
+<AiInfraDiagram variant="arch" />
+
+### Layer 1: User / Application Layer
+
+This layer faces end users or business workflows directly. **It knows nothing about GPU counts or model parallelism—its sole job is translating business problems into prompts and model outputs into application actions.**
+
+- **Typical forms**:
+  - Conversational products: ChatGPT, Open WebUI, customer support bots
+  - Agent frameworks: Claude Code, LangGraph, Dify, Coze, MCP clients
+  - Business systems: code completion plugins, document summarization, RAG Q&A
+- **Core responsibilities**:
+  1. **Context assembly**: combining System Prompts, conversation history, RAG snippets, and tool definitions (Tools Schema) into standard `messages` JSON.
+  2. **Protocol interaction**: calling **OpenAI-compatible HTTP APIs** (`/v1/chat/completions` or `/v1/responses`), usually over **SSE (Server-Sent Events)** so tokens stream onto the screen like a typewriter.
+  3. **Multi-turn orchestration**: when the model returns `tool_calls`, the application executes the actual tools (querying databases, calling APIs, running code) and feeds results back into the next turn.
+- **Metrics this layer cares about most**: answer quality, end-to-end latency, and tool-calling reliability.
+
+### Layer 2: Gateway & Router Layer
+
+Once you run more than one GPU machine—or combine self-hosted vLLM with cloud APIs like OpenAI or Gemini—the application layer should not hardcode individual GPU IPs. This layer provides a **unified entry point and intelligent routing**.
+
+In practice it splits into two sub-categories: **Business API Gateways** and **Inference Cluster Smart Routers (LLM Routers)**.
+
+#### 1. Business API Gateways (LiteLLM, One API / New API, Kong AI Gateway)
+
+- **Protocol unification**: normalizing OpenAI, Anthropic, Gemini, and local vLLM endpoints behind one consistent API.
+- **Governance & monetization**: API key authentication, token-based billing (rather than per-request billing), rate limiting (RPM / TPM), audit logging, content filtering, and automatic fallback when a primary model goes down.
+
+#### 2. Inference Cluster Smart Routers (SGLang Router, vLLM Production Stack / llm-d, NVIDIA Dynamo Router)
+
+This is where LLM serving differs **sharply** from traditional Web services:
+
+- Standard Nginx **Round-Robin** routing works poorly for LLMs:
+  - Request A might be 20 tokens while Request B is 32K tokens—their compute cost differs by orders of magnitude, so naive round-robin overloads one GPU while another sits idle.
+  - Even more critical is **KV Cache affinity**: if GPU node 1 just computed the KV Cache for a 20K-token document and the user's follow-up turn is round-robined to node 2, node 2 has to recompute all 20K tokens from scratch.
+- Modern LLM routers therefore implement:
+  - **Prefix / Cache-Aware Routing**: steering requests with matching long prefixes back to the node holding that warm KV Cache, slashing Time to First Token (TTFT).
+  - **Load-Aware Scheduling**: balancing traffic using each node's real-time KV Cache utilization and waiting queue depth.
+  - **Prefill / Decode Disaggregated Routing**: in large clusters, routing incoming requests first to dedicated Prefill nodes and transferring the computed KV Cache to dedicated Decode nodes.
+
+<AiInfraDiagram variant="routing" />
+
+### Layer 3: Inference Engine Layer
+
+This layer is the **brain and scheduling hub** of the stack—home to vLLM, SGLang, TensorRT-LLM, and llama.cpp. Inside a serving engine, you typically find five core modules:
+
+```text
+HTTP/gRPC 请求
+   ▼
+[1. API Server & Tokenizer]    把文本切分成 Token ID（数字序列），返程时再解码回文字
+   ▼
+[2. Scheduler 调度器]          核心大脑：决定这一步把哪些请求拼成一个 Batch 送进 GPU
+   ▼
+[3. KV Cache Manager 显存管理]  把显存切成块/页，分配、复用、回收每个请求的上下文缓存
+   ▼
+[4. Model Runner & 并行层]     组装模型输入、调用分布式通信（多卡切分）和底层算子
+   ▼
+[5. Sampler 采样器]            根据 logits + temperature/top_p/JSON语法约束，选出下一个 Token
+```
+
+<AiInfraDiagram variant="backends" />
+
+The **four core engineering problems** this layer solves:
+
+1. **Adapting to two contrasting phases**:
+   - **Prefill**: processes all input tokens in parallel at once; heavily compute-bound and dictates **TTFT (Time to First Token)**.
+   - **Decode**: generates one new token per step while streaming the entire model weights and KV Cache from VRAM on every step; heavily memory-bandwidth-bound and dictates **TPOT (Time Per Output Token)**.
+2. **Continuous Batching**:
+   - Instead of waiting for an entire static batch to finish, the scheduler immediately reclaims a slot the moment any request emits `<EOS>` and inserts a waiting request on the very next iteration, keeping the GPU saturated.
+3. **VRAM & prefix cache management**:
+   - vLLM's **PagedAttention** (modeled after OS virtual memory paging to eliminate VRAM fragmentation);
+   - SGLang's **RadixAttention** (caching shared prefixes in a radix tree so multi-turn chats and agents skip redundant Prefill).
+4. **Distributed parallelism (when one GPU isn't big or fast enough)**:
+   - **TP (Tensor Parallelism)**: slices each layer's weight matrices across GPUs working in lockstep (needs fast NVLink; standard on 8-GPU single nodes).
+   - **PP (Pipeline Parallelism)**: partitions layers sequentially—GPU 0 runs layers 1–20, GPU 1 runs layers 21–40.
+   - **EP (Expert Parallelism)**: distributes different MoE expert sub-networks across GPUs (widely used for DeepSeek-style MoE models).
+   - **DP (Data Parallelism)**: spins up independent full replicas serving separate requests.
+
+<AiInfraDiagram variant="mechanisms" />
+
+### Layer 4: Kernel & Hardware Layer
+
+No matter how clever the upper three layers are, every step eventually lands on silicon as **massive matrix multiplications and attention operations**. This layer determines **how fast a single forward step can physically run**.
+
+#### 1. Frameworks and Custom Kernels
+
+- **PyTorch**: supplies model definitions and tensor abstractions, though eager Python execution carries significant launch overhead.
+- **Hand-tuned high-performance kernel libraries**:
+  - **FlashAttention / FlashInfer**: custom CUDA attention kernels that tile computations inside ultra-fast on-chip **SRAM**, dramatically reducing slow **HBM** reads and writes.
+  - **GEMM & quantized kernels (CUTLASS, Marlin, DeepGEMM, etc.)**: accelerate FP16, FP8, and INT4 matrix multiplications and fuse dequantization + matmul + activation into a single pass (**Operator Fusion**), avoiding intermediate HBM round-trips.
+- **CUDA Graph**: Decode emits just 1 token per step; launching dozens of tiny GPU kernels one by one from the CPU leaves the GPU waiting on CPU dispatch. CUDA Graph records an entire kernel sequence into a static graph so one CPU launch triggers the whole execution chain.
+
+#### 2. Key Physical Hardware Metrics (Reading GPU Specs)
+
+For LLM inference, choosing a GPU comes down to four core hardware specs rather than raw FLOPS alone:
+
+1. **Compute (FLOPS, e.g., Tensor Core FP16/FP8)**: determines how fast **Prefill** digests long inputs.
+2. **VRAM capacity (e.g., 80 GB / 141 GB)**: determines **how large a model fits** and how much headroom remains for concurrent **KV Cache**.
+3. **Memory bandwidth (HBM Bandwidth, e.g., 3.35 TB/s on H100)**: sets the physical ceiling for **Decode** token speed, since generating each token requires reading nearly the entire model weight set from HBM.
+4. **Interconnect (NVLink / InfiniBand / RoCE)**: determines whether multi-GPU TP, MoE All-to-All routing, or cross-node KV Cache transfer becomes a communication bottleneck.
+
+### Putting It Together: The End-to-End Journey of One Request
+
+Suppose you type "Summarize this code for me" into a chat UI:
+
+1. **Application layer**: packages conversation history and your question into OpenAI JSON and sends an HTTP POST with `stream: true`.
+2. **Gateway & router layer**: authenticates the API key, accounts for usage, notices that GPU node #2 already caches the KV Cache from your earlier turns, and routes the request straight there.
+3. **Inference engine layer**: Tokenizer converts text to Token IDs; Scheduler merges it into the running batch; the engine hits the prefix cache for prior turns, runs Prefill only on the new question, and enters the token-by-token Decode loop; Sampler picks each new Token ID and streams decoded text back over SSE.
+4. **Kernel & hardware layer**: on every forward step, FlashInfer, FP8 GEMM, and CUDA Graph stream weights and KV Cache between HBM and Tensor Cores at full hardware speed.
+
+## Prefill & Decode
+
+When an LLM answers a request, execution splits into two phases with opposite hardware profiles: **Prefill** and **Decode**.
+
+Imagine pasting 5,000 tokens of source code and asking for a 100-word summary:
+
+1. **Prefill ("Read the whole prompt + take notes + write token #1")**
+   - The model feeds all **5,000 input tokens into the GPU in parallel in one shot**;
+   - It produces the **first output token** and saves the intermediate attention states computed along the way in VRAM—that is the **KV Cache ("notes")**.
+2. **Decode ("Flip through the notes + emit one token at a time")**
+   - The model enters an autoregressive loop: feed token #1 back in, **consult the KV Cache notes**, compute token #2; feed token #2 back in to compute token #3, and so on;
+   - **Strictly serial—one token per step** until the model emits `<EOS>` or hits the token limit.
+
+> [!TIP]
+> **Everyday analogy**
+>
+> - **Prefill** = A teacher hands you a 20,000-word packet; you speed-read the whole thing at once, jot down margin notes (KV Cache), and write the first word of your answer.
+> - **Decode** = You stop re-reading the original packet; for every single word you write, you glance back over your notes to decide the next word.
+
+<AiInfraDiagram variant="pd" />
+
+### Technical Comparison of the Two Stages
+
+| Dimension | Prefill Stage | Decode Stage |
+| --- | --- | --- |
+| **Tokens per step** | All input tokens (thousands to tens of thousands) **computed in parallel** | Only the **1 newly generated token** per step, in a serial loop |
+| **Matrix math shape** | Large matrix × large matrix (GEMM), compute-dense | Tiny vector × large matrix (GEMV), light arithmetic |
+| **Hardware bottleneck** | **Compute-bound** — limited by GPU FLOPS | **Memory-bandwidth-bound** — limited by HBM transfer speed |
+| **GPU utilization** | Easily saturates Tensor Cores | At concurrency 1, compute cores mostly idle waiting on memory |
+| **User-facing metric** | **TTFT** (Time to First Token: wait time before the first word appears) | **TPOT / TPS** (streaming speed once tokens start flowing) |
+
+### Why Is Decode Bottlenecked by Memory Bandwidth?
+
+This is the single most important intuition in LLM serving:
+
+- Suppose you serve a 70B model (~140 GB in FP16).
+- To generate **just 1 new token** during Decode, the GPU must stream all **140 GB of model weights plus the history KV Cache** from HBM into the compute units—only to multiply a single token's vector!
+- Data movement dwarfs arithmetic time, so extra FLOPS barely help; **higher HBM bandwidth (such as H100's 3.35 TB/s) directly drives faster single-stream generation**.
+- This also explains why serving engines rely on **Batching**: since reading 140 GB of weights is unavoidable, packing **32 users' Decode steps together** lets one 140 GB weight pass produce 32 tokens simultaneously—cutting the per-token memory transfer cost to 1/32 and sending total throughput soaring.
+
+<AiInfraDiagram variant="batching" />
+
+With the four-layer architecture and Prefill/Decode intuition in mind, let's walk straight into our single-GPU Blackwell G4 deployment and empirical benchmarks.
 
 ## Deployment
 

@@ -1,21 +1,24 @@
 ---
-title: Blackwell G4 单卡部署 Qwen4-35B-A3B-FP8：vLLM 实战与推理机制实测
-description: 记录在 Colab RTX PRO 6000 Blackwell 单卡上使用 vLLM 部署 Qwen4-35B-A3B-FP8 的完整流程，并围绕并发饱和拐点、Prefix Caching 命中规律与 274K 大海捞针 KV Cache 水位进行系统实测。
-date: 2026-12-11T00:00:00.000Z
+title: "Blackwell G4 单卡部署 Qwen4-35B-A3B-FP8：vLLM 实战与推理机制实测"
+description: "从 LLM 推理四层架构与 Prefill/Decode 原理出发，记录在 Colab RTX PRO 6000 Blackwell 单卡上使用 vLLM 部署 Qwen4-35B-A3B-FP8 的完整流程，并系统实测并发饱和、Prefix Caching 与 274K KV Cache 水位。"
+date: 2026-12-11
+modDatetime: 2026-12-14
 tags:
-  - AI
-  - LLM
-  - AI Infra
-  - vLLM
-  - Qwen
+  - "AI"
+  - "LLM"
+  - "AI Infra"
+  - "vLLM"
+  - "Qwen"
 authors:
-  - bx
+  - "bx"
 draft: false
-slug: qwen4-blackwell-vllm-deployment
-translationKey: qwen4-blackwell-vllm-deployment
+slug: "qwen4-blackwell-vllm-deployment"
+translationKey: "qwen4-blackwell-vllm-deployment"
 ---
 
-本文主要记录一下我一个初出茅庐的选手在 Blackwell G4 上部署 `Qwen/Qwen4-35B-A3B-FP8` 的历程吧，需要说明的是本次只是单卡流程，希望能给我和你带来帮助和思考。
+import AiInfraDiagram from "@/components/AiInfraDiagram.astro";
+
+本文主要记录一下我一个初出茅庐的选手在 Blackwell G4 上部署 `Qwen/Qwen4-35B-A3B-FP8` 的历程吧，需要说明的是本次只是单卡流程，希望能给我和你带来帮助和思考。这次把前期整理的 **AI Infra 基础笔记**（LLM 推理四层架构、Prefill 与 Decode 原理）也一并补充进来，方便和后文的部署日志与压测数据相互印证。
 
 模型仓库：[Qwen/Qwen4-35B-A3B-FP8 (Hugging Face)](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8)
 
@@ -28,6 +31,163 @@ translationKey: qwen4-blackwell-vllm-deployment
 想要部署这个模型的话，我们最终选择 Colab 里面的 G4 型号：
 
 > **RTX PRO 6000 Blackwell（94.97 GiB VRAM，SM 12.0，176 GiB RAM）**
+
+## LLM 推理四层架构
+
+在正式敲部署命令前，先把大语言模型推理系统的全貌拆成四层来看，这样后面看到 `vLLM`、`FlashInfer`、`CUDA Graph`、`Prefix Caching` 和显存带宽受限时，就能立刻定位每一项机制处在什么位置。
+
+<AiInfraDiagram variant="arch" />
+
+### 第一层：用户 / 应用层（Application Layer）
+
+这一层是直接面向人或业务的程序，**它完全不关心下面有几张 GPU、模型怎么并行，只负责「把业务问题翻译成 Prompt，把模型输出翻译成业务动作」**。
+
+- **典型形态**：
+  - 对话产品：ChatGPT / Open WebUI / 客服机器人
+  - Agent 框架：Claude Code、LangGraph、Dify、Coze、MCP 客户端
+  - 业务系统：代码补全插件、文档摘要、RAG 问答系统
+- **核心职责**：
+  1. **上下文拼装**：把 System Prompt + 历史对话 + RAG 检索片段 + 工具定义（Tools Schema）组装成标准的 `messages` JSON。
+  2. **协议交互**：通过 **OpenAI 兼容 HTTP API**（`/v1/chat/completions` 或 `/v1/responses`）发请求，通常使用 **SSE（Server-Sent Events）** 接收流式返回，这样界面才能像打字机一样逐字吐出。
+  3. **多轮编排**：当模型返回 `tool_calls` 时，由应用层真正去执行工具（查数据库、调接口、跑代码），再把结果塞回下一轮请求。
+- **这一层最关心的指标**：回答质量、端到端响应慢不慢、工具调用稳不稳。
+
+### 第二层：网关 / 路由层（Gateway & Router Layer）
+
+当后端不止一台机器、或者同时接入了多个模型（自建 vLLM + 云端 OpenAI/Gemini）时，应用层不能直接写死某台 GPU 机器的 IP，就需要这一层做**统一入口与智能调度**。
+
+这一层其实可以分为两小类：**业务 API 网关** 和 **推理集群智能路由器（LLM Router）**。
+
+#### 1. 业务 API 网关（如 LiteLLM、One API / New API、Kong AI Gateway）
+
+- **协议统一**：把 OpenAI、Anthropic、Gemini、本地 vLLM 等不同厂商接口，统一成一套标准 API。
+- **治理与商业化**：API Key 鉴权、按 Token 计费（而不是按请求次数）、限流（RPM / TPM）、审计日志、敏感词过滤、故障自动切备（Fallback，比如主模型挂了自动切备用模型）。
+
+#### 2. 推理集群智能路由（如 SGLang Router、vLLM Production Stack / llm-d、NVIDIA Dynamo Router）
+
+这是大模型和传统 Web 服务**差异极大**的地方：
+
+- 传统 Nginx 常用**轮询（Round-Robin）**分发请求，但这对大模型很糟糕：
+  - 请求 A 只有 20 个 token，请求 B 有 32K token，两个请求算力开销差上千倍，简单轮询会导致某台 GPU 队列爆掉、另一台闲死。
+  - 更关键的是 **KV Cache 亲和性**：假设机器 1 刚刚算过一份 2 万字文档的 KV Cache，同一个用户下一句追问如果被轮询发到机器 2，机器 2 就得把这 2 万字从头重算一遍！
+- 所以现代 LLM 路由器会做：
+  - **前缀感知路由（Prefix / Cache-Aware Routing）**：尽量把拥有相同长前缀的请求发到已经缓存了这段 KV Cache 的同一台机器上，大幅降低首字延迟（TTFT）。
+  - **负载感知调度**：根据各节点的显存 KV Cache 使用率、等待队列长度来分发请求。
+  - **PD 分离路由**：在大规模集群里，甚至把请求先路由给专门做读取输入（Prefill）的机器，再把算好的 KV Cache 传给专门做生成（Decode）的机器。
+
+<AiInfraDiagram variant="routing" />
+
+### 第三层：推理后端 / 推理引擎层（Inference Engine Layer）
+
+这是整个栈的**大脑与调度中枢**，vLLM、SGLang、TensorRT-LLM、llama.cpp 就在这一层。把一个推理引擎拆开，内部通常包含五个核心模块：
+
+```text
+HTTP/gRPC 请求
+   ▼
+[1. API Server & Tokenizer]    把文本切分成 Token ID（数字序列），返程时再解码回文字
+   ▼
+[2. Scheduler 调度器]          核心大脑：决定这一步把哪些请求拼成一个 Batch 送进 GPU
+   ▼
+[3. KV Cache Manager 显存管理]  把显存切成块/页，分配、复用、回收每个请求的上下文缓存
+   ▼
+[4. Model Runner & 并行层]     组装模型输入、调用分布式通信（多卡切分）和底层算子
+   ▼
+[5. Sampler 采样器]            根据 logits + temperature/top_p/JSON语法约束，选出下一个 Token
+```
+
+<AiInfraDiagram variant="backends" />
+
+这一层解决的**四大核心难题**：
+
+1. **两阶段特性适配**：
+   - **Prefill（预填充）**：一次性并行读完用户的全部输入，计算量极大（吃算力），决定**首字延迟 TTFT**。
+   - **Decode（解码生成）**：每一步只吐 1 个新 Token，但每一步都要把整个模型权重和历史 KV Cache 从显存搬出来读一遍（吃显存带宽），决定**生成速度 TPOT**。
+2. **连续批处理（Continuous Batching）**：
+   - 不必等一整批请求全部生成完才放新请求进来；只要某个请求吐出结束符（EOS），立刻腾出位置，下一步就插进一个新请求，让 GPU 始终满载。
+3. **显存与缓存管理**：
+   - vLLM 的 **PagedAttention**（像操作系统虚拟内存分页，消除显存碎片）；
+   - SGLang 的 **RadixAttention**（像 Redis 缓存公共前缀，多轮对话和 Agent 不用重复算）。
+4. **分布式并行（单卡装不下或跑不够快时）**：
+   - **TP（张量并行）**：把单层大矩阵切开，多张卡同时协同算同一层（需要 NVLink 高速互联，常用于单机 8 卡）。
+   - **PP（流水线并行）**：把模型按层数切开，卡 1 算 1–20 层，卡 2 算 21–40 层。
+   - **EP（专家并行）**：针对 DeepSeek 这类 MoE 模型，把不同的「专家网络」分散放到不同卡上。
+   - **DP（数据并行）**：直接起多份独立副本，各自服务不同请求。
+
+<AiInfraDiagram variant="mechanisms" />
+
+### 第四层：底层算子与硬件层（Kernel & Hardware Layer）
+
+上面三层再会调度，最终都要落到芯片上做**海量的矩阵乘法和注意力计算**。这一层决定**单步计算到底能跑多快**。
+
+#### 1. 框架与定制算子（Kernels）
+
+- **PyTorch**：提供模型定义和张量抽象，但原生 Python 逐行执行开销太高。
+- **高性能手写算子库**：
+  - **FlashAttention / FlashInfer**：专门重写 Attention 计算的 CUDA Kernel，利用 GPU 芯片内极快但很小的 **SRAM（片上缓存）**做分块计算，极大减少对慢速显存（HBM）的读写次数。
+  - **GEMM / 量化算子（CUTLASS、Marlin、DeepGEMM 等）**：专门加速 FP16、FP8、INT4 权重矩阵乘法，甚至把「反量化 + 矩阵乘 + 激活函数」融合成一个算子（**Operator Fusion，算子融合**），减少中间结果写回显存的开销。
+- **CUDA Graph**：Decode 阶段每步只算 1 个 token，如果每步都靠 CPU 挨个发几十个小指令给 GPU，CPU 发指令的速度都跟不上 GPU。CUDA Graph 把一整串 GPU 指令提前录制成一张「静态图」，运行时 CPU 一条指令触发整张图执行，彻底消除 CPU 启动开销。
+
+#### 2. 物理硬件核心指标（看懂显卡规格的关键）
+
+在推理场景下，选 GPU 主要看四个核心硬指标，而不是只看算力：
+
+1. **算力（FLOPS，如 Tensor Core 的 FP16/FP8 算力）**：决定 **Prefill 阶段**读长文本有多快。
+2. **显存容量（VRAM，如 80GB / 141GB）**：决定**能装下多大的模型**，以及剩下的空间能存多少并发用户的 **KV Cache**。
+3. **显存带宽（HBM Bandwidth，如 H100 的 3.35 TB/s）**：决定 **Decode 阶段**吐字速度的物理上限——因为每吐一个字，几乎要把整个模型权重从显存读一遍进计算单元。
+4. **卡间与机间互联（NVLink / InfiniBand / RoCE）**：决定多卡 TP 并行、MoE 的 All-to-All 通信以及跨机传 KV Cache 会不会卡在通信上。
+
+### 总结：把四层串起来看一次请求的完整旅程
+
+假设你在聊天窗口发了一句「帮我总结这段代码」：
+
+1. **应用层**：把历史记录和你的问题打包成 OpenAI JSON，发 HTTP POST（开启 `stream: true`）。
+2. **网关 / 路由层**：校验 API Key、记账，然后发现「2 号 GPU 机器刚刚缓存过你前面几轮的对话 KV Cache」，于是把请求精准转发给 2 号机器。
+3. **推理引擎层**：Tokenizer 把文字转成 Token ID；调度器把它塞进当前正在跑的 Batch；发现前面历史对话命中了前缀缓存，直接复用，只对新问题做 Prefill，再进入逐字 Decode 循环；采样器每次挑出一个新 Token ID，立刻解码成文字通过 SSE 流推回去。
+4. **底层算子与硬件层**：在每一次前向计算中，调用 FlashInfer / FP8 GEMM / CUDA Graph，在 GPU 的 HBM 和 Tensor Core 之间高速搬运权重与 KV Cache，完成矩阵运算。
+
+## Prefill 与 Decode
+
+大语言模型回答一次请求时，底层其实分成了两个性格完全相反的阶段：**Prefill（预填充）** 和 **Decode（解码）**。
+
+假设发给模型一段 5000 字的代码，让它总结成 100 字：
+
+1. **Prefill（预填充 =「通读题目 + 记笔记 + 吐出第 1 个字」）**
+   - 模型把你发过去的 **5000 个输入 Token 一次性并行喂进 GPU**，整段一起算完；
+   - 算完之后，产出回答的**第 1 个字**，并把阅读这 5000 字过程中算出的中间注意力状态存进显存——这就是 **KV Cache（笔记）**。
+2. **Decode（解码 =「翻笔记 + 一个字一个字往外吐」）**
+   - 接下来模型进入自回归循环：把刚才生成的第 1 个字送回去，**配合翻看 KV Cache 笔记**，算出第 2 个字；再把第 2 个字送回去算出第 3 个字……
+   - **严格串行，一步只能吐 1 个字**，直到吐出结束符（`<EOS>`）或达到长度上限。
+
+> [!TIP]
+> **生活类比**
+>
+> - **Prefill** = 老师发给你一份 2 万字材料，你一口气快速扫完、在页边做好重点笔记（KV Cache），写下答案的第 1 个字。
+> - **Decode** = 你不再重读原文，而是每写一个字就翻一遍笔记，想好下一个字再落笔。
+
+<AiInfraDiagram variant="pd" />
+
+### 两个阶段的核心技术对比（为什么推理引擎这么难做？）
+
+| 对比维度 | Prefill（预填充阶段） | Decode（解码阶段） |
+| --- | --- | --- |
+| **单步处理的 Token 数** | 全部输入 Token（如几千到几万个）**同时并行算** | 每次只处理刚生成的 **1 个新 Token**，串行循环 |
+| **矩阵运算形态** | 大矩阵 × 大矩阵（GEMM），计算极其密集 | 极小向量 × 大矩阵（GEMV），计算量很小 |
+| **硬件瓶颈** | **算力受限（Compute-bound）** — 卡在 GPU 的 FLOPS | **显存带宽受限（Memory-bound）** — 卡在 HBM 搬运速度 |
+| **GPU 利用率** | 很容易把计算核心打满 | 单并发时计算核心大部分时间在「空等搬数据」 |
+| **对应体感指标** | **TTFT**（首字延迟：发完消息等多久蹦出第一个字） | **TPOT / TPS**（吐字速度：蹦出来之后每秒刷多少字） |
+
+### 为什么 Decode 会「卡在显存带宽」？
+
+这是理解 LLM 推理优化最核心的一个直觉：
+
+- 假设跑一个 70B（FP16 约 140GB）的模型。
+- Decode 每吐出 **1 个新字**，GPU 都要把这 **140GB 的模型权重 + 历史 KV Cache** 从显存（HBM）搬到计算单元里读一遍，却只为了算出 1 个字的向量！
+- 搬运数据花的时间远远大于做乘法的时间，所以算力越强没用，**显存带宽越大（比如 H100 的 3.35 TB/s），单条对话吐字才越快**。
+- 这也解释了为什么推理后端一定要搞 **Batching（批处理）**：既然搬一次 140GB 权重躲不掉，那就把 **32 个用户的 Decode 请求凑在一起**，搬一次权重同时给 32 个人各算 1 个字——摊到每个字上的搬运开销瞬间降为 1/32，吞吐直接起飞！
+
+<AiInfraDiagram variant="batching" />
+
+带着上面这套架构和 Prefill / Decode 的直觉，下面我们直接上手 Blackwell G4 单卡部署与实测。
 
 ## 部署
 
