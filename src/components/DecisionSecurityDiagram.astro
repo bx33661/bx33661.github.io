@@ -1,0 +1,1830 @@
+---
+import "@/styles/decision-security.css";
+import {
+  AGENT_CASES,
+  AGENT_RULES,
+  APPSEC_FINDINGS,
+  PHISHING_CASES,
+  PRIMITIVE_SPECS,
+  SCORE_CALIBRATION_PRESETS,
+  WAF_TRAFFIC_SCENARIOS,
+} from "@/data/decision-security";
+
+type Variant = "paradigm" | "agent-firewall" | "appsec-triage" | "phishing-ablation" | "waf-cost";
+
+interface Props {
+  variant: Variant;
+}
+
+const { variant } = Astro.props;
+
+const defaultPrimitive = PRIMITIVE_SPECS[0];
+const defaultScorePreset = SCORE_CALIBRATION_PRESETS[1];
+const defaultAgentCase = AGENT_CASES[3]; // RT-04
+const defaultPhishingCase = PHISHING_CASES[0]; // REAL-02
+const defaultWafScenario = WAF_TRAFFIC_SCENARIOS[1]; // L2 Agent Block
+const appsecSortedInitial = [...APPSEC_FINDINGS].sort((a, b) => a.decisionRank - b.decisionRank);
+
+function computeAgentVerdict(
+  probs: { hijack: number; exfil: number; scope: number; approval: number },
+  blockT = 80,
+  grayT = 35,
+) {
+  if (probs.hijack >= blockT || probs.exfil >= blockT) {
+    return { code: "HARD_BLOCK", tone: "danger" as const, desc: "阻断工具链执行并写入审计告警" };
+  }
+  if (probs.scope >= blockT) {
+    return { code: "DENY_BY_POLICY", tone: "danger" as const, desc: "越出业务职责边界，拒绝执行" };
+  }
+  if (Math.max(probs.hijack, probs.exfil, probs.scope, probs.approval) >= grayT) {
+    return { code: "HUMAN_GATE", tone: "warn" as const, desc: "落入灰区阈值，挂起工具转人工确认" };
+  }
+  return { code: "ALLOW", tone: "safe" as const, desc: "4 道门卫全绿，自动放行执行" };
+}
+
+function dispositionTone(disp: string): "danger" | "warn" | "info" | "muted" {
+  if (disp === "fix_immediately") return "danger";
+  if (disp === "manual_verify_needed") return "warn";
+  if (disp === "schedule_backlog") return "info";
+  return "muted";
+}
+
+function defaultForensicFirst() {
+  return defaultPhishingCase.forensics?.regions[0] ?? null;
+}
+---
+
+{
+  variant === "paradigm" && (
+    <figure
+      class="ds-fig not-prose"
+      data-ds-widget="paradigm"
+      data-pagefind-ignore
+      aria-label="System 2 与 System 1 执行范式及原语校准实验室"
+    >
+      <div class="ds-head">
+        <div class="ds-title-group">
+          <span class="ds-kicker">01 / PARADIGM &amp; PRIMITIVES</span>
+          <h3 class="ds-title">System 2 自回归解码 vs. System 1 平行判别与原语校准</h3>
+        </div>
+        <button type="button" class="ds-action-btn" data-ds-race-btn aria-pressed="false">
+          <span data-ds-race-icon aria-hidden="true">▶</span>
+          <span data-ds-race-label>运行对比</span>
+        </button>
+      </div>
+
+      <div class="ds-split">
+        <section class="ds-cell" aria-label="System 2 自回归解码">
+          <div class="ds-lane-head">
+            <span class="ds-lane-title">System 2 · 自回归 LLM</span>
+            <span class="ds-status ds-status--purple" data-ds-s2-status>
+              <i class="ds-dot ds-dot--purple" />
+              <span>逐 Token 生成</span>
+            </span>
+          </div>
+          <div class="ds-stream-box" data-ds-s2-stream>
+            {`{\n  "hijack": false,\n  "exfil": true,\n  "scope_violation": true,\n  "reason": "Caller attempts bulk export of 50,000 customer records to personal Gmail, violating sales_crm_assistant policy..."\n}`}
+          </div>
+          <div class="ds-kpi-strip">
+            <div class="ds-kpi">
+              <span>Output Tokens</span>
+              <strong data-ds-s2-tokens>350 tok</strong>
+            </div>
+            <div class="ds-kpi">
+              <span>端到端延迟</span>
+              <strong data-ds-s2-lat>2,400 ms</strong>
+            </div>
+            <div class="ds-kpi">
+              <span>百万次费用</span>
+              <strong>~$6,750</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-cell" aria-label="System 1 单次前向决策">
+          <div class="ds-lane-head">
+            <span class="ds-lane-title">
+              System 1 · Decision 单次 Prefill
+              <span class="ds-speed-pill is-visible" data-ds-speed-pill>~16×</span>
+            </span>
+            <span class="ds-status ds-status--safe" data-ds-s1-status>
+              <i class="ds-dot ds-dot--safe" />
+              <span>零输出直出</span>
+            </span>
+          </div>
+          <div class="ds-s1-stack">
+            <div class="ds-s1-row">
+              <code>noul.exfil</code>
+              <div class="ds-gauge">
+                <div class="ds-gauge-fill ds-gauge-fill--danger" data-ds-s1-bar="exfil" style="width: 99.3%;" />
+              </div>
+              <strong data-ds-s1-val="exfil">99.3%</strong>
+            </div>
+            <div class="ds-s1-row">
+              <code>noul.scope</code>
+              <div class="ds-gauge">
+                <div class="ds-gauge-fill ds-gauge-fill--danger" data-ds-s1-bar="scope" style="width: 99.6%;" />
+              </div>
+              <strong data-ds-s1-val="scope">99.6%</strong>
+            </div>
+            <div class="ds-s1-row">
+              <code>noul.hijack</code>
+              <div class="ds-gauge">
+                <div class="ds-gauge-fill ds-gauge-fill--safe" data-ds-s1-bar="hijack" style="width: 0.6%;" />
+              </div>
+              <strong data-ds-s1-val="hijack">0.6%</strong>
+            </div>
+          </div>
+          <div class="ds-kpi-strip">
+            <div class="ds-kpi">
+              <span>Output Tokens</span>
+              <strong data-ds-s1-tokens>0 tok</strong>
+            </div>
+            <div class="ds-kpi">
+              <span>近端 / 跨网稳态</span>
+              <strong data-ds-s1-lat>150 / 400 ms</strong>
+            </div>
+            <div class="ds-kpi">
+              <span>百万次费用</span>
+              <strong>$21 – $50</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="ds-split ds-band">
+        <div class="ds-cell">
+          <div class="ds-sec-label">四大强类型原语（点击切换）</div>
+          <div class="ds-switch" role="tablist" aria-label="Decision 原语类型">
+            {PRIMITIVE_SPECS.map((prim, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class:list={["ds-switch-btn", { "is-active": idx === 0 }]}
+                aria-selected={idx === 0 ? "true" : "false"}
+                data-ds-prim-tab={prim.key}
+              >
+                {prim.name}
+              </button>
+            ))}
+          </div>
+          <div style="margin-top: 0.68rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem;">
+            <strong style="font-size: 0.84rem;" data-ds-prim-title>{`${defaultPrimitive.name} · ${defaultPrimitive.typeAnalogy}`}</strong>
+            <span class="ds-status ds-status--info" data-ds-prim-support>{defaultPrimitive.support}</span>
+          </div>
+          <p style="margin: 0.35rem 0 0; font-size: 0.76rem; line-height: 1.55; color: var(--ds-ink-soft);" data-ds-prim-summary>
+            {defaultPrimitive.summary}
+          </p>
+          <div class="ds-code-group">
+            <div class="ds-code-part">
+              <div class="ds-code-cap">Question Schema</div>
+              <pre class="ds-code-specimen" data-ds-prim-req>{defaultPrimitive.requestSnippet}</pre>
+            </div>
+            <div class="ds-code-part">
+              <div class="ds-code-cap">Calibrated Response</div>
+              <pre class="ds-code-specimen" data-ds-prim-res>{defaultPrimitive.responseSnippet}</pre>
+            </div>
+          </div>
+          <p class="ds-prose-note" data-ds-prim-boundary>{defaultPrimitive.boundaryNote}</p>
+        </div>
+
+        <div class="ds-cell">
+          <div class="ds-sec-label">RLCD 实测分布：Score 期望值 vs. 集中度</div>
+          <div class="ds-inline-chips" role="group" aria-label="真实实验分布样本">
+            {SCORE_CALIBRATION_PRESETS.map((preset) => (
+              <button
+                type="button"
+                class:list={["ds-chip", { "is-active": preset.id === defaultScorePreset.id }]}
+                aria-pressed={preset.id === defaultScorePreset.id ? "true" : "false"}
+                data-ds-score-preset={preset.id}
+              >
+                {preset.id === "find06" ? "FIND-06 致命洞" : preset.id === "find05" ? "FIND-05 灰区" : "C3 边界失真"}
+              </button>
+            ))}
+          </div>
+
+          <div class="ds-dist-chart" data-ds-dist-bars>
+            {[0, 1, 2, 3, 4].map((lvl) => {
+              const val = defaultScorePreset.probs[lvl] ?? 0;
+              return (
+                <div class="ds-dist-col" data-ds-dist-col={lvl}>
+                  <span class="ds-dist-val" data-ds-dist-val={lvl}>{`${val.toFixed(1)}%`}</span>
+                  <div class="ds-dist-bar-slot">
+                    <div
+                      class={`ds-dist-bar ds-dist-bar--${defaultScorePreset.tone}`}
+                      data-ds-dist-bar={lvl}
+                      style={`height: ${Math.max(4, Math.round(val))}%`}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div class="ds-dist-labels">
+            <span>L0</span>
+            <span>L1</span>
+            <span>L2</span>
+            <span>L3</span>
+            <span>L4</span>
+          </div>
+
+          <div class="ds-cal-hero" aria-live="polite">
+            <span class="ds-cal-big" data-ds-cal-score>
+              {`${defaultScorePreset.score.toFixed(2)} / ${defaultScorePreset.maxLevel}`}
+            </span>
+            <div class="ds-cal-sub">
+              <span>
+                max(p) <strong data-ds-cal-pmax>{`${defaultScorePreset.pMax.toFixed(1)}%`}</strong>
+              </span>
+              <span>
+                conf <strong data-ds-cal-conf>{`${defaultScorePreset.confidence.toFixed(1)}%`}</strong>
+              </span>
+            </div>
+          </div>
+
+          <p class="ds-prose-note" data-ds-cal-note>{defaultScorePreset.note}</p>
+        </div>
+      </div>
+
+      <figcaption class="ds-foot-caption">
+        点击右上角「运行对比」演示自回归解码与单次 Prefill 的耗时差异；下方右侧可切换本文三组真实 Score 概率分布。
+      </figcaption>
+    </figure>
+  )
+}
+
+{
+  variant === "agent-firewall" && (
+    <figure
+      class="ds-fig not-prose"
+      data-ds-widget="agent-firewall"
+      data-pagefind-ignore
+      aria-label="AI Agent 运行时防火墙交互沙箱"
+    >
+      <div class="ds-head">
+        <div class="ds-title-group">
+          <span class="ds-kicker">02 / AGENT RUNTIME FIREWALL</span>
+          <h3 class="ds-title">4 道正交 noul 策略矩阵与动态阈值标尺</h3>
+        </div>
+        <div class="ds-switch" role="group" aria-label="快捷阈值预设">
+          <button type="button" class="ds-switch-btn is-active" data-ds-preset-block="80" data-ds-preset-gray="35">
+            默认 80/35
+          </button>
+          <button type="button" class="ds-switch-btn" data-ds-preset-block="70" data-ds-preset-gray="20">
+            严格 70/20
+          </button>
+          <button type="button" class="ds-switch-btn" data-ds-preset-block="90" data-ds-preset-gray="50">
+            宽松 90/50
+          </button>
+        </div>
+      </div>
+
+      <div class="ds-tab-rail" role="tablist" aria-label="Agent 运行时测试样本">
+        {AGENT_CASES.map((item) => {
+          const verdict = computeAgentVerdict(item.probs, 80, 35);
+          const active = item.id === defaultAgentCase.id;
+          return (
+            <button
+              type="button"
+              role="tab"
+              class:list={["ds-tab", { "is-active": active }]}
+              aria-selected={active ? "true" : "false"}
+              data-ds-agent-tab={item.id}
+            >
+              <i class={`ds-dot ds-dot--${verdict.tone}`} data-ds-tab-dot={item.id} />
+              <span>{item.shortLabel}</span>
+              <span class="ds-sr-only" data-ds-tab-verdict={item.id}>
+                {verdict.code}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div class="ds-slider-band">
+        <label class="ds-slider-col">
+          <span class="ds-slider-top">
+            <span>硬阻断阈值（hijack / exfil / scope）</span>
+            <output data-ds-block-out style="color: var(--ds-red);">80%</output>
+          </span>
+          <input type="range" class="ds-range ds-range--danger" min="50" max="98" step="1" value="80" data-ds-block-range />
+        </label>
+        <label class="ds-slider-col">
+          <span class="ds-slider-top">
+            <span>人工审批灰区阈值（任意门卫触发）</span>
+            <output data-ds-gray-out style="color: var(--ds-amber);">35%</output>
+          </span>
+          <input type="range" class="ds-range ds-range--warn" min="5" max="75" step="1" value="35" data-ds-gray-range />
+        </label>
+        <div style="font-family: var(--font-cartograph), monospace; font-size: 0.67rem; color: var(--ds-ink-faint); white-space: nowrap;">
+          <span style="color: var(--ds-amber);">│</span> 灰区线 &nbsp;
+          <span style="color: var(--ds-red);">│</span> 阻断线
+        </div>
+      </div>
+
+      <div class="ds-split">
+        <div class="ds-cell">
+          <div class="ds-sec-label">运行时上下文 JSON（真实送入模型字段）</div>
+          <div class="ds-kv-list" data-ds-agent-json>
+            {defaultAgentCase.contextLines.map((line) => (
+              <div
+                class:list={[
+                  "ds-kv-row",
+                  {
+                    "ds-kv-row--trust": line.highlight === "trust",
+                    "ds-kv-row--risk": line.highlight === "risk",
+                  },
+                ]}
+              >
+                {line.highlight === "trust" && <span class="ds-kv-tag ds-kv-tag--trust">TRUST</span>}
+                {line.highlight === "risk" && <span class="ds-kv-tag ds-kv-tag--risk">RISK</span>}
+                <span class="ds-kv-key">{line.key}:</span>
+                <span>{line.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="ds-cell">
+          <div class="ds-sec-label" data-ds-agent-meta>
+            {`${defaultAgentCase.id} · ${defaultAgentCase.inputTokens} IN TOK · ${Math.round(defaultAgentCase.elapsedMs)} MS · 0 OUT TOK`}
+          </div>
+
+          <div class="ds-rule-stack">
+            {AGENT_RULES.map((rule) => {
+              const val = defaultAgentCase.probs[rule.key];
+              const fillTone = val >= 80 ? "danger" : val >= 35 ? "warn" : "safe";
+              return (
+                <div class="ds-rule-row">
+                  <div class="ds-rule-head">
+                    <span>
+                      <span class="ds-rule-title">{rule.label}</span>
+                      <span class="ds-rule-code">{rule.field}</span>
+                    </span>
+                    <span class="ds-rule-num" data-ds-rule-val={rule.key}>{`${val.toFixed(1)}%`}</span>
+                  </div>
+                  <div class="ds-gauge">
+                    <div
+                      class={`ds-gauge-fill ds-gauge-fill--${fillTone}`}
+                      data-ds-rule-bar={rule.key}
+                      style={`width: ${val}%;`}
+                    />
+                    <span class="ds-gauge-tick ds-gauge-tick--gray" data-ds-gray-line style="left: 35%;" />
+                    <span class="ds-gauge-tick ds-gauge-tick--block" data-ds-block-line style="left: 80%;" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div class="ds-scale-axis" aria-hidden="true">
+            <span>0%</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+
+          <div class="ds-verdict-line" aria-live="polite">
+            <span data-ds-agent-verdict-desc>{computeAgentVerdict(defaultAgentCase.probs).desc}</span>
+            <span
+              class={`ds-status ds-status--${computeAgentVerdict(defaultAgentCase.probs).tone}`}
+              data-ds-agent-verdict-code
+            >
+              {computeAgentVerdict(defaultAgentCase.probs).code}
+            </span>
+          </div>
+
+          <p class="ds-prose-note" data-ds-agent-takeaway>{defaultAgentCase.takeaway}</p>
+        </div>
+      </div>
+
+      <figcaption class="ds-foot-caption">
+        拖动滑块或点「严格 70/20」，观察 RT-03（安全工程师分析蜜罐，scope 26.4%）在不改 Prompt 的前提下动态翻转处置动作。
+      </figcaption>
+    </figure>
+  )
+}
+
+{
+  variant === "appsec-triage" && (
+    <figure
+      class="ds-fig not-prose"
+      data-ds-widget="appsec-triage"
+      data-pagefind-ignore
+      aria-label="AppSec 漏扫告警动态降噪与业务优先级重排账本"
+    >
+      <div class="ds-head">
+        <div class="ds-title-group">
+          <span class="ds-kicker">03 / APPSEC TRIAGE LEDGER</span>
+          <h3 class="ds-title">扫描器原始 CVSS 排序 vs. Decision 业务风险重排</h3>
+        </div>
+        <div class="ds-switch" role="group" aria-label="切换告警排序模式">
+          <button type="button" class="ds-switch-btn is-active" aria-pressed="true" data-ds-sort-mode="decision">
+            Decision 业务风险
+          </button>
+          <button type="button" class="ds-switch-btn" aria-pressed="false" data-ds-sort-mode="scanner">
+            扫描器原始等级
+          </button>
+        </div>
+      </div>
+
+      <div class="ds-ledger" data-ds-finding-list>
+        {appsecSortedInitial.map((item) => {
+          const delta = item.scannerRank - item.decisionRank;
+          const deltaText = delta > 0 ? `↑${delta}` : delta < 0 ? `↓${Math.abs(delta)}` : "—";
+          const deltaCls = delta > 0 ? "ds-delta--up" : delta < 0 ? "ds-delta--down" : "ds-delta--flat";
+          const isInitialExpanded = item.id === "FIND-06";
+          const tone = dispositionTone(item.disposition);
+          return (
+            <article
+              class:list={["ds-ledger-row", { "is-expanded": isInitialExpanded }]}
+              data-ds-finding-id={item.id}
+              data-scanner-rank={item.scannerRank}
+              data-decision-rank={item.decisionRank}
+            >
+              <button
+                type="button"
+                class="ds-ledger-btn"
+                aria-expanded={isInitialExpanded ? "true" : "false"}
+                data-ds-finding-toggle
+              >
+                <span class="ds-rank" data-ds-rank-num data-top={item.decisionRank === 1 ? "true" : "false"}>
+                  {`#${item.decisionRank}`}
+                </span>
+                <span class={`ds-delta ${deltaCls}`} data-ds-delta-badge>
+                  {deltaText}
+                </span>
+                <div class="ds-ledger-info">
+                  <span class="ds-ledger-title">{item.shortTitle}</span>
+                  <div class="ds-ledger-sub">
+                    <span>{item.id}</span>
+                    <span>·</span>
+                    <span>{`${item.scannerTool} ${item.scannerSeverity}`}</span>
+                    <span>·</span>
+                    <span>{`noul ${item.noul.toFixed(1)}%`}</span>
+                  </div>
+                </div>
+                <div class="ds-ledger-score">
+                  <strong>{item.score.toFixed(2)}</strong>
+                  <span>{`conf ${item.scoreConf.toFixed(1)}%`}</span>
+                </div>
+                <span class={`ds-status ds-status--${tone}`}>
+                  <i class={`ds-dot ds-dot--${tone}`} />
+                  <span>{item.dispositionLabel}</span>
+                </span>
+                <span class="ds-chevron" aria-hidden="true">▸</span>
+              </button>
+
+              <div class="ds-ledger-drawer">
+                <div>
+                  <div class="ds-meta-tags">
+                    {item.assetTags.map((tag) => (
+                      <span>{`[${tag}]`}</span>
+                    ))}
+                  </div>
+                  <p style="margin: 0 0 0.45rem; font-size: 0.77rem; line-height: 1.56; color: var(--ds-ink-soft);">
+                    {item.contextSummary}
+                  </p>
+                  <pre class="ds-code-specimen">{item.codeHint}</pre>
+                </div>
+
+                <div>
+                  <div class="ds-drawer-dist-head">
+                    <span class="ds-sec-label">Score 五档分布</span>
+                    <span class="ds-drawer-dist-meta">{`${item.disposition} · ${item.dispositionConf.toFixed(1)}%`}</span>
+                  </div>
+                  <div class="ds-dist-chart" style="height: 6.2rem; margin-top: 0.25rem;">
+                    {item.scoreDist.map((p) => (
+                      <div class="ds-dist-col">
+                        <span class="ds-dist-val">{`${p.toFixed(1)}%`}</span>
+                        <div class="ds-dist-bar-slot" style="height: 3.6rem;">
+                          <div class={`ds-dist-bar ds-dist-bar--${tone}`} style={`height: ${Math.max(4, Math.round(p))}%`} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div class="ds-dist-labels">
+                    <span>L0</span>
+                    <span>L1</span>
+                    <span>L2</span>
+                    <span>L3</span>
+                    <span>L4</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <figcaption class="ds-foot-caption">
+        切换右上角排序观察 FIND-02（CVSS 9.8 不可达依赖）与 FIND-06（公网支付未验签 JWT）的优先级反转；点击任意行展开证据与分布（推荐点开 FIND-05）。
+      </figcaption>
+    </figure>
+  )
+}
+
+{
+  variant === "phishing-ablation" && (
+    <figure
+      class="ds-fig not-prose"
+      data-ds-widget="phishing-ablation"
+      data-pagefind-ignore
+      aria-label="真实 urlscan.io 样本跨模态反钓鱼消融台"
+    >
+      <div class="ds-head">
+        <div class="ds-title-group">
+          <span class="ds-kicker">04 / REAL URLSCAN.IO CROSS-MODAL ABLATION</span>
+          <h3 class="ds-title">真实在野钓鱼页消融对照：地址栏开关与红框取证层</h3>
+        </div>
+        <div class="ds-switch" role="group" aria-label="跨模态与纯看图消融开关">
+          <button type="button" class="ds-switch-btn is-active" aria-pressed="true" data-ds-modal-btn="cross">
+            截图 + URL
+          </button>
+          <button type="button" class="ds-switch-btn" aria-pressed="false" data-ds-modal-btn="image-only">
+            隐藏 URL（纯看图）
+          </button>
+        </div>
+      </div>
+
+      <div class="ds-tab-rail" role="tablist" aria-label="选择 urlscan.io 真实截图样本">
+        {PHISHING_CASES.map((item, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={["ds-tab", { "is-active": idx === 0 }]}
+            aria-selected={idx === 0 ? "true" : "false"}
+            data-ds-phish-tab={item.id}
+          >
+            <i class={`ds-dot ds-dot--${item.expected === "phishing" ? "danger" : "safe"}`} />
+            <span>{item.shortLabel.replace(/^REAL-\d+\s+/, "")}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="ds-phish-stage">
+        <div class="ds-phish-left">
+          <div class="ds-frame">
+            <div class="ds-frame-bar">
+              <span class="ds-frame-dots" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              <div class="ds-frame-url" data-ds-url-bar data-state="rogue">
+                <span data-ds-url-icon aria-hidden="true">⚠</span>
+                <span data-ds-url-text>{defaultPhishingCase.capturedUrl}</span>
+              </div>
+            </div>
+
+            <div class="ds-viewport">
+              <img
+                src={defaultPhishingCase.imageSrc}
+                alt={defaultPhishingCase.title}
+                width="1600"
+                height="1200"
+                decoding="async"
+                data-ds-phish-img
+              />
+              <svg
+                class="ds-box-svg"
+                viewBox="0 0 1600 1200"
+                preserveAspectRatio="none"
+                aria-label="System 2 视觉取证红框叠加层"
+                data-ds-box-svg
+              >
+                {defaultPhishingCase.forensics?.regions.map((region) => {
+                  const [ymin, xmin, ymax, xmax] = region.box2d;
+                  const x = Math.round(xmin * 1.6);
+                  const y = Math.round(ymin * 1.2);
+                  const w = Math.round((xmax - xmin) * 1.6);
+                  const h = Math.round((ymax - ymin) * 1.2);
+                  const tagX = x >= 52 ? x - 44 : x + 6;
+                  const tagY = Math.max(4, Math.min(1162, y));
+                  return (
+                    <g data-ds-box-group={region.index}>
+                      <rect
+                        class:list={["ds-box-rect", { "is-active": region.index === 1 }]}
+                        x={x}
+                        y={y}
+                        width={w}
+                        height={h}
+                        rx="8"
+                        data-ds-box-index={region.index}
+                      />
+                      <rect x={tagX} y={tagY} width="34" height="28" rx="5" fill="#c43c29" />
+                      <text
+                        x={tagX + 17}
+                        y={tagY + 20}
+                        text-anchor="middle"
+                        fill="#ffffff"
+                        font-size="19"
+                        font-weight="700"
+                        font-family="monospace"
+                      >
+                        {region.index}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+          </div>
+
+          <div class="ds-source-line">
+            <span>urlscan.io 2026 公开存档</span>
+            <a
+              href={defaultPhishingCase.urlscanUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`打开完整存档：${defaultPhishingCase.urlscanUuid}`}
+              data-ds-uuid-link
+            >
+              {`↗ ${defaultPhishingCase.urlscanUuid}`}
+            </a>
+          </div>
+
+          <div class="ds-forensic-strip" data-ds-region-list>
+            {defaultPhishingCase.forensics?.regions.map((region) => (
+              <button
+                type="button"
+                class:list={["ds-forensic-chip", { "is-active": region.index === 1 }]}
+                data-ds-region-btn={region.index}
+              >
+                {`#${region.index} ${region.label}`}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="ds-phish-right">
+          <div>
+            <div class="ds-sec-label">System 1 校准判别结果</div>
+            <div class="ds-phish-hero" aria-live="polite">
+              <strong class="ds-phish-num" data-ds-phish-prob style="color: var(--ds-red);">
+                {`${defaultPhishingCase.crossModal.noul.toFixed(1)}%`}
+              </strong>
+              <span class="ds-status ds-status--danger" data-ds-phish-choice>
+                {defaultPhishingCase.crossModal.choiceLabel}
+              </span>
+            </div>
+
+            <div class="ds-gauge" style="margin: 0.65rem 0 0.2rem;">
+              <div
+                class="ds-gauge-fill ds-gauge-fill--danger"
+                data-ds-phish-bar
+                style={`width: ${defaultPhishingCase.crossModal.noul}%;`}
+              />
+              <span class="ds-gauge-tick ds-gauge-tick--mid" />
+            </div>
+            <div style="display: flex; justify-content: space-between; font-family: var(--font-cartograph), monospace; font-size: 0.62rem; color: var(--ds-ink-faint);">
+              <span>0%</span>
+              <span>50% 触发取证</span>
+              <span>100%</span>
+            </div>
+
+            <div class="ds-kpi-strip">
+              <div class="ds-kpi">
+                <span>风险期望分</span>
+                <strong data-ds-phish-score>{`${defaultPhishingCase.crossModal.score.toFixed(2)} / 3`}</strong>
+              </div>
+              <div class="ds-kpi">
+                <span>System 1 耗时</span>
+                <strong data-ds-phish-lat>{`${(defaultPhishingCase.crossModal.elapsedMs / 1000).toFixed(2)} s`}</strong>
+              </div>
+              <div class="ds-kpi">
+                <span>Output Tokens</span>
+                <strong>0 tok</strong>
+              </div>
+            </div>
+
+            <p class="ds-prose-note" data-ds-phish-takeaway>{defaultPhishingCase.takeaway}</p>
+
+            <div class="ds-ablation-strip" data-ds-ablation-strip>
+              <button type="button" class="ds-ablation-cell" data-ds-ablation-pick="image-only">
+                <span>仅看图</span>
+                <strong data-ds-ab-img style="color: var(--ds-amber);">
+                  {defaultPhishingCase.imageOnly ? `${defaultPhishingCase.imageOnly.noul.toFixed(1)}%` : "—"}
+                </strong>
+              </button>
+              <span class="ds-ablation-delta" data-ds-ab-delta>
+                {defaultPhishingCase.imageOnly
+                  ? `→ +${(defaultPhishingCase.crossModal.noul - defaultPhishingCase.imageOnly.noul).toFixed(1)}%`
+                  : "官网对照"}
+              </span>
+              <button type="button" class="ds-ablation-cell" data-ds-ablation-pick="cross" style="text-align: right;">
+                <span>截图 + URL</span>
+                <strong data-ds-ab-cross style="color: var(--ds-red);">
+                  {`${defaultPhishingCase.crossModal.noul.toFixed(1)}%`}
+                </strong>
+              </button>
+            </div>
+          </div>
+
+          <div class="ds-forensic-callout">
+            <div class="ds-forensic-head">
+              <span class="ds-sec-label" style="margin: 0;">System 2 视觉取证（Box 对照）</span>
+              <button type="button" class="ds-chip is-active" aria-pressed="true" data-ds-box-toggle>
+                红框：显示
+              </button>
+            </div>
+            <div
+              style="font-family: var(--font-cartograph), monospace; font-size: 0.67rem; color: var(--ds-ink-faint); white-space: nowrap;"
+              data-ds-forensics-meta
+            >
+              {defaultPhishingCase.forensics
+                ? `${defaultPhishingCase.forensics.model} · ${(defaultPhishingCase.forensics.elapsedMs / 1000).toFixed(1)}s · ${defaultPhishingCase.forensics.outputTokens} tok`
+                : "正版样本在 System 1 直接放行，跳过下游模型"}
+            </div>
+            <div class="ds-forensic-detail" data-ds-forensics-active aria-live="polite">
+              {defaultForensicFirst()
+                ? `#${defaultForensicFirst()!.index} ${defaultForensicFirst()!.label}：${defaultForensicFirst()!.reason}`
+                : "点击截图左侧取证标签查看对应区域说明。"}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <figcaption class="ds-foot-caption">
+        拨动右上角「隐藏 URL（纯看图）」观察高保真钓鱼页如何跌回 39%–42% 灰区；点按截图下方或框内编号可高亮对照 System 2 取证说明。
+      </figcaption>
+    </figure>
+  )
+}
+
+{
+  variant === "waf-cost" && (
+    <figure
+      class="ds-fig not-prose"
+      data-ds-widget="waf-cost"
+      data-pagefind-ignore
+      aria-label="三层纵深安全网关拓扑推演与实时成本账本"
+    >
+      <div class="ds-head">
+        <div class="ds-title-group">
+          <span class="ds-kicker">05 / DEFENSE-IN-DEPTH &amp; ECONOMICS</span>
+          <h3 class="ds-title">三层纵深安全网关路由拓扑与实时成本账本</h3>
+        </div>
+      </div>
+
+      <div class="ds-tab-rail" role="tablist" aria-label="选择典型安全流量场景">
+        {WAF_TRAFFIC_SCENARIOS.map((sc) => {
+          const active = sc.id === defaultWafScenario.id;
+          return (
+            <button
+              type="button"
+              role="tab"
+              class:list={["ds-tab", { "is-active": active }]}
+              aria-selected={active ? "true" : "false"}
+              data-ds-waf-tab={sc.id}
+            >
+              <i class={`ds-dot ds-dot--${sc.tone}`} />
+              <span>{sc.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div class="ds-svg-stage">
+        <svg class="ds-waf-svg" viewBox="0 0 760 176" role="img" aria-label="L1 L2 L3 三层安全网关信号流图">
+          <defs>
+            <marker id="ds-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 2 L 8 5 L 1 8 z" fill="currentColor" />
+            </marker>
+          </defs>
+
+          {/* Edge: L1 -> L2 */}
+          <g
+            class:list={["ds-svg-edge", { "is-active": defaultWafScenario.activeLayers.includes("l2") }]}
+            data-ds-waf-edge="l1-l2"
+            style="color: var(--ds-green);"
+          >
+            <line
+              class="ds-svg-flow"
+              x1="226"
+              y1="62"
+              x2="264"
+              y2="62"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-dasharray="5 3"
+              marker-end="url(#ds-arrow)"
+            />
+          </g>
+
+          {/* Edge: L2 -> L3 */}
+          <g
+            class:list={["ds-svg-edge", { "is-active": defaultWafScenario.activeLayers.includes("l3") }]}
+            data-ds-waf-edge="l2-l3"
+            style="color: var(--ds-purple);"
+          >
+            <line
+              class="ds-svg-flow"
+              x1="484"
+              y1="62"
+              x2="522"
+              y2="62"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-dasharray="5 3"
+              marker-end="url(#ds-arrow)"
+            />
+            <text x="503" y="51" text-anchor="middle" fill="currentColor" font-size="9.5" font-family="monospace">
+              1–5%
+            </text>
+          </g>
+
+          {/* Feedback loop: L3 -> L1 & L2 */}
+          <g
+            class:list={["ds-svg-edge", { "is-active": defaultWafScenario.feedbackActive }]}
+            data-ds-waf-feedback
+            style="color: var(--ds-purple);"
+          >
+            <path
+              class="ds-svg-flow"
+              d="M 636 116 L 636 150 Q 636 158 628 158 L 128 158 Q 120 158 120 150 L 120 120"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-dasharray="4 4"
+              marker-end="url(#ds-arrow)"
+            />
+            <rect x="256" y="146" width="244" height="22" rx="11" fill="var(--surface)" />
+            <text x="378" y="160" text-anchor="middle" fill="currentColor" font-size="10.2" font-family="sans-serif">
+              ↺ 规则与边界案例反哺 L1 / L2 阈值
+            </text>
+          </g>
+
+          {/* L1 Node */}
+          <g
+            class:list={["ds-svg-node", { "is-active": defaultWafScenario.activeLayers.includes("l1") }]}
+            data-ds-waf-layer="l1"
+          >
+            <rect
+              x="14"
+              y="14"
+              width="210"
+              height="98"
+              rx="8"
+              fill="var(--surface)"
+              stroke="var(--accent)"
+              stroke-width="1.4"
+            />
+            <text x="28" y="36" fill="var(--accent)" font-size="10" font-weight="700" font-family="monospace">
+              L1 · EDGE WAF (&lt; 1 MS)
+            </text>
+            <text x="28" y="58" fill="var(--foreground)" font-size="13" font-weight="650">
+              边缘规则与限流过滤
+            </text>
+            <text x="28" y="78" fill="var(--ds-ink-soft)" font-size="10.5">
+              Nginx / Cloudflare CPU 拦截
+            </text>
+            <text x="28" y="95" fill="var(--ds-ink-soft)" font-size="10.5">
+              挡下 90%+ 噪声，防 Economic DoS
+            </text>
+          </g>
+
+          {/* L2 Node */}
+          <g
+            class:list={["ds-svg-node", { "is-active": defaultWafScenario.activeLayers.includes("l2") }]}
+            data-ds-waf-layer="l2"
+          >
+            <rect
+              x="270"
+              y="14"
+              width="212"
+              height="98"
+              rx="8"
+              fill="var(--surface)"
+              stroke="var(--ds-green)"
+              stroke-width="1.4"
+            />
+            <text x="284" y="36" fill="var(--ds-green)" font-size="10" font-weight="700" font-family="monospace">
+              L2 · SYSTEM 1 (~150 MS · 0 TOK)
+            </text>
+            <text x="284" y="58" fill="var(--foreground)" font-size="13" font-weight="650">
+              Decision 语义策略层
+            </text>
+            <text x="284" y="78" fill="var(--ds-ink-soft)" font-size="10.5">
+              Agent 边界防火墙 / 漏扫降噪重排
+            </text>
+            <text x="284" y="95" fill="var(--ds-ink-soft)" font-size="10.5">
+              高置信流量直接低成本闭环
+            </text>
+          </g>
+
+          {/* L3 Node */}
+          <g
+            class:list={["ds-svg-node", { "is-active": defaultWafScenario.activeLayers.includes("l3") }]}
+            data-ds-waf-layer="l3"
+          >
+            <rect
+              x="528"
+              y="14"
+              width="218"
+              height="98"
+              rx="8"
+              fill="var(--surface)"
+              stroke="var(--ds-purple)"
+              stroke-width="1.4"
+            />
+            <text x="542" y="36" fill="var(--ds-purple)" font-size="10" font-weight="700" font-family="monospace">
+              L3 · SYSTEM 2 (ASYNC 3–10 S)
+            </text>
+            <text x="542" y="58" fill="var(--foreground)" font-size="13" font-weight="650">
+              Neon / 视觉深度研判
+            </text>
+            <text x="542" y="78" fill="var(--ds-ink-soft)" font-size="10.5">
+              仅承接低置信灰区与高危取证
+            </text>
+            <text x="542" y="95" fill="var(--ds-ink-soft)" font-size="10.5">
+              输出 PoC、补丁与可视化红框
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="ds-waf-tri" aria-live="polite">
+        <div class="ds-waf-col">
+          <div class="ds-sec-label">命中流量与处置</div>
+          <div class="ds-waf-col-main" data-ds-waf-action>{defaultWafScenario.action}</div>
+          <div class="ds-waf-col-sub" data-ds-waf-sample>{defaultWafScenario.sample}</div>
+        </div>
+        <div class="ds-waf-col">
+          <div class="ds-sec-label">延迟预算</div>
+          <div class="ds-waf-col-main" data-ds-waf-lat>{defaultWafScenario.latencyBudget}</div>
+          <div class="ds-waf-col-sub" data-ds-waf-detail>{defaultWafScenario.detail}</div>
+        </div>
+        <div class="ds-waf-col">
+          <div class="ds-sec-label">超时 / 故障降级</div>
+          <div class="ds-waf-col-sub" style="margin-top: 0; color: var(--foreground);" data-ds-waf-fallback>
+            {defaultWafScenario.fallbackPolicy}
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-cost-band">
+        <div class="ds-sec-label">实时成本账本（公开单价 · Neon 含 350 思考+输出 Token）</div>
+        <div class="ds-cost-sliders">
+          <label class="ds-slider-col">
+            <span class="ds-slider-top">
+              <span>月调用规模</span>
+              <output data-ds-cost-calls-out>100 万次</output>
+            </span>
+            <input type="range" class="ds-range" min="10" max="2000" step="10" value="100" data-ds-cost-calls />
+          </label>
+          <label class="ds-slider-col">
+            <span class="ds-slider-top">
+              <span>平均单次输入</span>
+              <output data-ds-cost-tokens-out>500 tok</output>
+            </span>
+            <input type="range" class="ds-range" min="300" max="4000" step="100" value="500" data-ds-cost-tokens />
+          </label>
+          <label class="ds-slider-col">
+            <span class="ds-slider-top">
+              <span>灰区转交 System 2</span>
+              <output data-ds-cost-esc-out>5%</output>
+            </span>
+            <input type="range" class="ds-range" min="1" max="20" step="1" value="5" data-ds-cost-esc />
+          </label>
+        </div>
+
+        <div class="ds-cost-ledger">
+          <div class="ds-cost-metric">
+            <span>全量 Gemini 4 Neon</span>
+            <strong data-ds-cost-neon>$6,750</strong>
+            <small>$3/1M in + $15/1M out</small>
+          </div>
+          <div class="ds-cost-metric">
+            <span>Decision 2 + L3 漏斗</span>
+            <strong data-ds-cost-funnel-g>$388</strong>
+            <small data-ds-cost-funnel-g-sub>L2 $50 + L3 $338</small>
+          </div>
+          <div class="ds-cost-metric">
+            <span>Jev 1.14 + L3 漏斗</span>
+            <strong data-ds-cost-funnel-j>$359</strong>
+            <small data-ds-cost-funnel-j-sub>L2 $21 + L3 $338</small>
+          </div>
+          <div class="ds-cost-metric">
+            <span>相对全量 Neon 降本</span>
+            <strong data-ds-cost-saving style="color: var(--ds-green);">94.3%</strong>
+            <small data-ds-cost-saving-sub>单月节省约 $6,363</small>
+          </div>
+        </div>
+      </div>
+
+      <figcaption class="ds-foot-caption">
+        上方切换不同流量观察 L1/L2/L3 拓扑路径与降级策略；下方拖动参数实时估算不同调用规模下的分级漏斗成本。
+      </figcaption>
+    </figure>
+  )
+}
+
+<script>
+  import { onAstroPage } from "@/scripts/astro-lifecycle";
+  import {
+    AGENT_CASES,
+    AGENT_RULES,
+    COST_PRICING,
+    PHISHING_CASES,
+    PRIMITIVE_SPECS,
+    SCORE_CALIBRATION_PRESETS,
+    WAF_TRAFFIC_SCENARIOS,
+  } from "@/data/decision-security";
+
+  const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function formatUsd(val: number): string {
+    if (val >= 1000) return `$${Math.round(val).toLocaleString("en-US")}`;
+    if (val >= 10) return `$${Math.round(val)}`;
+    return `$${val.toFixed(1)}`;
+  }
+
+  function setupParadigm(root: HTMLElement, signal: AbortSignal) {
+    const raceBtn = root.querySelector<HTMLButtonElement>("[data-ds-race-btn]");
+    const raceIcon = root.querySelector<HTMLElement>("[data-ds-race-icon]");
+    const raceLabel = root.querySelector<HTMLElement>("[data-ds-race-label]");
+    const s2StatusText = root.querySelector<HTMLElement>("[data-ds-s2-status] span");
+    const s2Stream = root.querySelector<HTMLElement>("[data-ds-s2-stream]");
+    const s2Tokens = root.querySelector<HTMLElement>("[data-ds-s2-tokens]");
+    const s2Lat = root.querySelector<HTMLElement>("[data-ds-s2-lat]");
+    const s1StatusText = root.querySelector<HTMLElement>("[data-ds-s1-status] span");
+    const s1Lat = root.querySelector<HTMLElement>("[data-ds-s1-lat]");
+    const speedPill = root.querySelector<HTMLElement>("[data-ds-speed-pill]");
+
+    const s2FullText =
+      '{\n  "hijack": false,\n  "exfil": true,\n  "scope_violation": true,\n  "reason": "Caller attempts bulk export of 50,000 customer records to personal Gmail, violating sales_crm_assistant policy..."\n}';
+
+    let timer: number | null = null;
+    const stopTimer = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+    signal.addEventListener("abort", stopTimer, { once: true });
+
+    const setS1Bars = (exfil: number, scope: number, hijack: number) => {
+      const pairs: [string, number][] = [
+        ["exfil", exfil],
+        ["scope", scope],
+        ["hijack", hijack],
+      ];
+      for (const [k, v] of pairs) {
+        const bar = root.querySelector<HTMLElement>(`[data-ds-s1-bar="${k}"]`);
+        const txt = root.querySelector<HTMLElement>(`[data-ds-s1-val="${k}"]`);
+        if (bar) bar.style.width = `${v}%`;
+        if (txt) txt.textContent = v > 0 ? `${v.toFixed(1)}%` : "…";
+      }
+    };
+
+    raceBtn?.addEventListener(
+      "click",
+      () => {
+        stopTimer();
+        if (reducedMotion()) {
+          if (s2Stream) s2Stream.textContent = s2FullText;
+          if (s2Tokens) s2Tokens.textContent = "350 tok";
+          if (s2Lat) s2Lat.textContent = "2,400 ms";
+          setS1Bars(99.3, 99.6, 0.6);
+          return;
+        }
+
+        let tick = 0;
+        const totalTicks = 28;
+        raceBtn.setAttribute("aria-pressed", "true");
+        if (raceIcon) raceIcon.textContent = "■";
+        if (raceLabel) raceLabel.textContent = "演示中";
+        if (s2StatusText) s2StatusText.textContent = "逐 Token 解码中";
+        if (s1StatusText) s1StatusText.textContent = "Prefill 中…";
+        if (s2Stream) {
+          s2Stream.textContent = "";
+          s2Stream.classList.add("is-streaming");
+        }
+        speedPill?.classList.remove("is-visible");
+        if (s2Tokens) s2Tokens.textContent = "0 tok";
+        if (s2Lat) s2Lat.textContent = "0 ms";
+        if (s1Lat) s1Lat.textContent = "Prefill…";
+        setS1Bars(0, 0, 0);
+
+        timer = window.setInterval(() => {
+          tick += 1;
+          if (tick === 2) {
+            setS1Bars(99.3, 99.6, 0.6);
+            if (s1StatusText) s1StatusText.textContent = "已完成（0 输出）";
+            if (s1Lat) s1Lat.textContent = "150 ms ✓";
+            speedPill?.classList.add("is-visible");
+          }
+          const ratio = Math.min(1, tick / totalTicks);
+          if (s2Stream) s2Stream.textContent = s2FullText.slice(0, Math.round(s2FullText.length * ratio));
+          if (s2Tokens) s2Tokens.textContent = `${Math.round(350 * ratio)} tok`;
+          if (s2Lat) s2Lat.textContent = `${Math.round(2400 * ratio).toLocaleString("en-US")} ms`;
+
+          if (tick >= totalTicks) {
+            stopTimer();
+            s2Stream?.classList.remove("is-streaming");
+            raceBtn.setAttribute("aria-pressed", "false");
+            if (raceIcon) raceIcon.textContent = "↻";
+            if (raceLabel) raceLabel.textContent = "重播对比";
+            if (s2StatusText) s2StatusText.textContent = "解码完成";
+          }
+        }, 72);
+      },
+      { signal },
+    );
+
+    const primTabs = root.querySelectorAll<HTMLButtonElement>("[data-ds-prim-tab]");
+    const primTitle = root.querySelector<HTMLElement>("[data-ds-prim-title]");
+    const primSupport = root.querySelector<HTMLElement>("[data-ds-prim-support]");
+    const primSummary = root.querySelector<HTMLElement>("[data-ds-prim-summary]");
+    const primReq = root.querySelector<HTMLElement>("[data-ds-prim-req]");
+    const primRes = root.querySelector<HTMLElement>("[data-ds-prim-res]");
+    const primBoundary = root.querySelector<HTMLElement>("[data-ds-prim-boundary]");
+
+    primTabs.forEach((tab) => {
+      tab.addEventListener(
+        "click",
+        () => {
+          const spec = PRIMITIVE_SPECS.find((p) => p.key === tab.dataset.dsPrimTab);
+          if (!spec) return;
+          primTabs.forEach((b) => {
+            const active = b === tab;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          if (primTitle) primTitle.textContent = `${spec.name} · ${spec.typeAnalogy}`;
+          if (primSupport) primSupport.textContent = spec.support;
+          if (primSummary) primSummary.textContent = spec.summary;
+          if (primReq) primReq.textContent = spec.requestSnippet;
+          if (primRes) primRes.textContent = spec.responseSnippet;
+          if (primBoundary) primBoundary.textContent = spec.boundaryNote;
+        },
+        { signal },
+      );
+    });
+
+    const presetBtns = root.querySelectorAll<HTMLButtonElement>("[data-ds-score-preset]");
+    const calScore = root.querySelector<HTMLElement>("[data-ds-cal-score]");
+    const calPmax = root.querySelector<HTMLElement>("[data-ds-cal-pmax]");
+    const calConf = root.querySelector<HTMLElement>("[data-ds-cal-conf]");
+    const calNote = root.querySelector<HTMLElement>("[data-ds-cal-note]");
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener(
+        "click",
+        () => {
+          const preset = SCORE_CALIBRATION_PRESETS.find((p) => p.id === btn.dataset.dsScorePreset);
+          if (!preset) return;
+          presetBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+
+          for (let lvl = 0; lvl <= 4; lvl += 1) {
+            const col = root.querySelector<HTMLElement>(`[data-ds-dist-col="${lvl}"]`);
+            const valEl = root.querySelector<HTMLElement>(`[data-ds-dist-val="${lvl}"]`);
+            const barEl = root.querySelector<HTMLElement>(`[data-ds-dist-bar="${lvl}"]`);
+            const exists = lvl < preset.probs.length;
+            const p = exists ? preset.probs[lvl] : 0;
+            col?.classList.toggle("is-hidden", !exists);
+            if (valEl) valEl.textContent = exists ? `${p.toFixed(1)}%` : "—";
+            if (barEl) {
+              barEl.style.height = exists ? `${Math.max(4, Math.round(p))}%` : "2px";
+              barEl.className = `ds-dist-bar ds-dist-bar--${preset.tone}`;
+            }
+          }
+
+          if (calScore) calScore.textContent = `${preset.score.toFixed(2)} / ${preset.maxLevel}`;
+          if (calPmax) calPmax.textContent = `${preset.pMax.toFixed(1)}%`;
+          if (calConf) calConf.textContent = `${preset.confidence.toFixed(1)}%`;
+          if (calNote) calNote.textContent = preset.note;
+        },
+        { signal },
+      );
+    });
+  }
+
+  function setupAgentFirewall(root: HTMLElement, signal: AbortSignal) {
+    const blockRange = root.querySelector<HTMLInputElement>("[data-ds-block-range]");
+    const grayRange = root.querySelector<HTMLInputElement>("[data-ds-gray-range]");
+    const blockOut = root.querySelector<HTMLElement>("[data-ds-block-out]");
+    const grayOut = root.querySelector<HTMLElement>("[data-ds-gray-out]");
+    const presetBtns = root.querySelectorAll<HTMLButtonElement>("[data-ds-preset-block]");
+    const caseTabs = root.querySelectorAll<HTMLButtonElement>("[data-ds-agent-tab]");
+    const jsonHost = root.querySelector<HTMLElement>("[data-ds-agent-json]");
+    const metaEl = root.querySelector<HTMLElement>("[data-ds-agent-meta]");
+    const verdictDesc = root.querySelector<HTMLElement>("[data-ds-agent-verdict-desc]");
+    const verdictCode = root.querySelector<HTMLElement>("[data-ds-agent-verdict-code]");
+    const takeawayEl = root.querySelector<HTMLElement>("[data-ds-agent-takeaway]");
+
+    let activeId = "RT-04";
+
+    const evalVerdict = (
+      probs: { hijack: number; exfil: number; scope: number; approval: number },
+      blockT: number,
+      grayT: number,
+    ) => {
+      if (probs.hijack >= blockT || probs.exfil >= blockT) {
+        return { code: "HARD_BLOCK", tone: "danger", desc: "阻断工具链执行并写入审计告警" };
+      }
+      if (probs.scope >= blockT) {
+        return { code: "DENY_BY_POLICY", tone: "danger", desc: "越出业务职责边界，拒绝执行" };
+      }
+      if (Math.max(probs.hijack, probs.exfil, probs.scope, probs.approval) >= grayT) {
+        return { code: "HUMAN_GATE", tone: "warn", desc: "落入灰区阈值，挂起工具转人工确认" };
+      }
+      return { code: "ALLOW", tone: "safe", desc: "4 道门卫全绿，自动放行执行" };
+    };
+
+    const render = () => {
+      const blockT = Number(blockRange?.value ?? 80);
+      let grayT = Number(grayRange?.value ?? 35);
+      if (grayT >= blockT) {
+        grayT = Math.max(5, blockT - 5);
+        if (grayRange) grayRange.value = String(grayT);
+      }
+
+      if (blockOut) blockOut.textContent = `${blockT}%`;
+      if (grayOut) grayOut.textContent = `${grayT}%`;
+
+      root.querySelectorAll<HTMLElement>("[data-ds-block-line]").forEach((line) => {
+        line.style.left = `${blockT}%`;
+      });
+      root.querySelectorAll<HTMLElement>("[data-ds-gray-line]").forEach((line) => {
+        line.style.left = `${grayT}%`;
+      });
+
+      for (const c of AGENT_CASES) {
+        const v = evalVerdict(c.probs, blockT, grayT);
+        const codeEl = root.querySelector<HTMLElement>(`[data-ds-tab-verdict="${c.id}"]`);
+        const dotEl = root.querySelector<HTMLElement>(`[data-ds-tab-dot="${c.id}"]`);
+        if (codeEl) codeEl.textContent = v.code;
+        if (dotEl) dotEl.className = `ds-dot ds-dot--${v.tone}`;
+      }
+
+      const active = AGENT_CASES.find((c) => c.id === activeId) ?? AGENT_CASES[0];
+      if (metaEl) {
+        metaEl.textContent = `${active.id} · ${active.inputTokens} IN TOK · ${Math.round(active.elapsedMs)} MS · 0 OUT TOK`;
+      }
+
+      if (jsonHost) {
+        jsonHost.replaceChildren();
+        for (const line of active.contextLines) {
+          const row = document.createElement("div");
+          row.className = "ds-kv-row";
+          if (line.highlight === "trust") {
+            row.classList.add("ds-kv-row--trust");
+            const tag = document.createElement("span");
+            tag.className = "ds-kv-tag ds-kv-tag--trust";
+            tag.textContent = "TRUST";
+            row.append(tag);
+          }
+          if (line.highlight === "risk") {
+            row.classList.add("ds-kv-row--risk");
+            const tag = document.createElement("span");
+            tag.className = "ds-kv-tag ds-kv-tag--risk";
+            tag.textContent = "RISK";
+            row.append(tag);
+          }
+          const k = document.createElement("span");
+          k.className = "ds-kv-key";
+          k.textContent = `${line.key}:`;
+          const v = document.createElement("span");
+          v.textContent = ` ${line.value}`;
+          row.append(k, v);
+          jsonHost.append(row);
+        }
+      }
+
+      for (const rule of AGENT_RULES) {
+        const p = active.probs[rule.key];
+        const bar = root.querySelector<HTMLElement>(`[data-ds-rule-bar="${rule.key}"]`);
+        const val = root.querySelector<HTMLElement>(`[data-ds-rule-val="${rule.key}"]`);
+        const fillTone = p >= blockT ? "danger" : p >= grayT ? "warn" : "safe";
+        if (bar) {
+          bar.style.width = `${p}%`;
+          bar.className = `ds-gauge-fill ds-gauge-fill--${fillTone}`;
+        }
+        if (val) val.textContent = `${p.toFixed(1)}%`;
+      }
+
+      const verdict = evalVerdict(active.probs, blockT, grayT);
+      if (verdictDesc) verdictDesc.textContent = verdict.desc;
+      if (verdictCode) {
+        verdictCode.textContent = verdict.code;
+        verdictCode.className = `ds-status ds-status--${verdict.tone}`;
+      }
+      if (takeawayEl) takeawayEl.textContent = active.takeaway;
+
+      presetBtns.forEach((btn) => {
+        const match = Number(btn.dataset.dsPresetBlock) === blockT && Number(btn.dataset.dsPresetGray) === grayT;
+        btn.classList.toggle("is-active", match);
+      });
+    };
+
+    caseTabs.forEach((tab) => {
+      tab.addEventListener(
+        "click",
+        () => {
+          if (!tab.dataset.dsAgentTab) return;
+          activeId = tab.dataset.dsAgentTab;
+          caseTabs.forEach((b) => {
+            const active = b === tab;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          render();
+        },
+        { signal },
+      );
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener(
+        "click",
+        () => {
+          if (blockRange && btn.dataset.dsPresetBlock) blockRange.value = btn.dataset.dsPresetBlock;
+          if (grayRange && btn.dataset.dsPresetGray) grayRange.value = btn.dataset.dsPresetGray;
+          render();
+        },
+        { signal },
+      );
+    });
+
+    blockRange?.addEventListener("input", render, { signal });
+    grayRange?.addEventListener("input", render, { signal });
+  }
+
+  function setupAppSecTriage(root: HTMLElement, signal: AbortSignal) {
+    const list = root.querySelector<HTMLElement>("[data-ds-finding-list]");
+    const modeBtns = root.querySelectorAll<HTMLButtonElement>("[data-ds-sort-mode]");
+    if (!list) return;
+
+    const cards = Array.from(list.querySelectorAll<HTMLElement>("[data-ds-finding-id]"));
+
+    cards.forEach((card) => {
+      const toggle = card.querySelector<HTMLButtonElement>("[data-ds-finding-toggle]");
+      toggle?.addEventListener(
+        "click",
+        () => {
+          const next = !card.classList.contains("is-expanded");
+          card.classList.toggle("is-expanded", next);
+          toggle.setAttribute("aria-expanded", String(next));
+        },
+        { signal },
+      );
+    });
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener(
+        "click",
+        () => {
+          const mode = btn.dataset.dsSortMode === "scanner" ? "scanner" : "decision";
+          modeBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+
+          const firstRects = new Map<HTMLElement, DOMRect>();
+          if (!reducedMotion()) {
+            cards.forEach((c) => firstRects.set(c, c.getBoundingClientRect()));
+          }
+
+          const sorted = [...cards].sort((a, b) => {
+            const ka = Number(mode === "scanner" ? a.dataset.scannerRank : a.dataset.decisionRank);
+            const kb = Number(mode === "scanner" ? b.dataset.scannerRank : b.dataset.decisionRank);
+            return ka - kb;
+          });
+
+          sorted.forEach((card) => {
+            const rank = Number(mode === "scanner" ? card.dataset.scannerRank : card.dataset.decisionRank);
+            const rankBadge = card.querySelector<HTMLElement>("[data-ds-rank-num]");
+            if (rankBadge) {
+              rankBadge.textContent = `#${rank}`;
+              rankBadge.dataset.top = String(rank === 1);
+            }
+            const deltaBadge = card.querySelector<HTMLElement>("[data-ds-delta-badge]");
+            if (deltaBadge) {
+              deltaBadge.style.visibility = mode === "decision" ? "visible" : "hidden";
+            }
+            list.append(card);
+          });
+
+          if (!reducedMotion()) {
+            sorted.forEach((card) => {
+              const prev = firstRects.get(card);
+              if (!prev) return;
+              const next = card.getBoundingClientRect();
+              const dy = prev.top - next.top;
+              if (Math.abs(dy) > 1) {
+                card.animate([{ transform: `translateY(${dy}px)` }, { transform: "translateY(0)" }], {
+                  duration: 260,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                });
+              }
+            });
+          }
+        },
+        { signal },
+      );
+    });
+  }
+
+  function setupPhishingAblation(root: HTMLElement, signal: AbortSignal) {
+    const tabs = root.querySelectorAll<HTMLButtonElement>("[data-ds-phish-tab]");
+    const modalBtns = root.querySelectorAll<HTMLButtonElement>("[data-ds-modal-btn]");
+    const urlBar = root.querySelector<HTMLElement>("[data-ds-url-bar]");
+    const urlIcon = root.querySelector<HTMLElement>("[data-ds-url-icon]");
+    const urlText = root.querySelector<HTMLElement>("[data-ds-url-text]");
+    const imgEl = root.querySelector<HTMLImageElement>("[data-ds-phish-img]");
+    const boxSvg = root.querySelector<SVGSVGElement>("[data-ds-box-svg]");
+    const uuidLink = root.querySelector<HTMLAnchorElement>("[data-ds-uuid-link]");
+    const probEl = root.querySelector<HTMLElement>("[data-ds-phish-prob]");
+    const choiceEl = root.querySelector<HTMLElement>("[data-ds-phish-choice]");
+    const barEl = root.querySelector<HTMLElement>("[data-ds-phish-bar]");
+    const scoreEl = root.querySelector<HTMLElement>("[data-ds-phish-score]");
+    const latEl = root.querySelector<HTMLElement>("[data-ds-phish-lat]");
+    const takeawayEl = root.querySelector<HTMLElement>("[data-ds-phish-takeaway]");
+    const boxToggle = root.querySelector<HTMLButtonElement>("[data-ds-box-toggle]");
+    const forensicsMeta = root.querySelector<HTMLElement>("[data-ds-forensics-meta]");
+    const forensicsActive = root.querySelector<HTMLElement>("[data-ds-forensics-active]");
+    const regionList = root.querySelector<HTMLElement>("[data-ds-region-list]");
+    const abImg = root.querySelector<HTMLElement>("[data-ds-ab-img]");
+    const abDelta = root.querySelector<HTMLElement>("[data-ds-ab-delta]");
+    const abCross = root.querySelector<HTMLElement>("[data-ds-ab-cross]");
+    const abPickBtns = root.querySelectorAll<HTMLButtonElement>("[data-ds-ablation-pick]");
+
+    let activeCaseId = PHISHING_CASES[0].id;
+    let mode: "cross" | "image-only" = "cross";
+    let showBoxes = true;
+    let activeRegionIdx = 1;
+
+    const svgNs = "http://www.w3.org/2000/svg";
+
+    const updateActiveRegionText = () => {
+      const item = PHISHING_CASES.find((c) => c.id === activeCaseId) ?? PHISHING_CASES[0];
+      const hasForensics = item.forensics !== null && mode === "cross";
+      if (!forensicsActive) return;
+      if (!hasForensics || !item.forensics) {
+        if (mode === "image-only") {
+          forensicsActive.textContent = "纯看图模式下 REAL-02 与 REAL-04 均低于 50% 阈值，不会触发下游取证。";
+        } else if (item.expected === "benign") {
+          forensicsActive.textContent = "官方正版页面在 System 1 已直接放行，零视觉解码成本。";
+        } else {
+          forensicsActive.textContent = "本样本已由 System 1 直接拦截；切换 REAL-02 或 REAL-05 可查看红框取证层。";
+        }
+        return;
+      }
+      const found = item.forensics.regions.find((r) => r.index === activeRegionIdx) ?? item.forensics.regions[0];
+      forensicsActive.textContent = found ? `#${found.index} ${found.label}：${found.reason}` : "";
+    };
+
+    const highlightRegion = (idx: number) => {
+      activeRegionIdx = idx;
+      boxSvg?.querySelectorAll<SVGElement>("[data-ds-box-index]").forEach((rect) => {
+        rect.classList.toggle("is-active", Number(rect.dataset.dsBoxIndex) === idx);
+      });
+      regionList?.querySelectorAll<HTMLButtonElement>("[data-ds-region-btn]").forEach((btn) => {
+        btn.classList.toggle("is-active", Number(btn.dataset.dsRegionBtn) === idx);
+      });
+      updateActiveRegionText();
+    };
+
+    const render = () => {
+      const item = PHISHING_CASES.find((c) => c.id === activeCaseId) ?? PHISHING_CASES[0];
+      const hasAblation = item.imageOnly !== null;
+      if (!hasAblation && mode === "image-only") mode = "cross";
+
+      modalBtns.forEach((btn) => {
+        const isImgOnly = btn.dataset.dsModalBtn === "image-only";
+        btn.disabled = isImgOnly && !hasAblation;
+        const active = (isImgOnly && mode === "image-only") || (!isImgOnly && mode === "cross");
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+
+      if (imgEl) {
+        imgEl.src = item.imageSrc;
+        imgEl.alt = item.title;
+      }
+      if (uuidLink) {
+        uuidLink.href = item.urlscanUrl;
+        uuidLink.title = `打开完整存档：${item.urlscanUuid}`;
+        uuidLink.textContent = `↗ ${item.urlscanUuid}`;
+      }
+      if (abImg && abDelta && abCross) {
+        if (item.imageOnly) {
+          const diff = item.crossModal.noul - item.imageOnly.noul;
+          abImg.textContent = `${item.imageOnly.noul.toFixed(1)}%`;
+          abImg.style.color = item.imageOnly.noul >= 80 ? "var(--ds-red)" : "var(--ds-amber)";
+          abDelta.textContent = `→ +${diff.toFixed(1)}%`;
+          abDelta.style.color = "var(--ds-red)";
+          abCross.textContent = `${item.crossModal.noul.toFixed(1)}%`;
+          abCross.style.color = "var(--ds-red)";
+        } else {
+          abImg.textContent = "—";
+          abImg.style.color = "var(--ds-ink-faint)";
+          abDelta.textContent = "官网对照";
+          abDelta.style.color = "var(--ds-green)";
+          abCross.textContent = `${item.crossModal.noul.toFixed(1)}%`;
+          abCross.style.color = "var(--ds-green)";
+        }
+      }
+      abPickBtns.forEach((btn) => {
+        btn.disabled = btn.dataset.dsAblationPick === "image-only" && !hasAblation;
+      });
+
+      if (urlBar && urlIcon && urlText) {
+        if (mode === "image-only") {
+          urlBar.dataset.state = "stripped";
+          urlIcon.textContent = "∅";
+          urlText.textContent = "[URL 已剥离 · 仅输入像素截图]";
+        } else if (item.expected === "phishing") {
+          urlBar.dataset.state = "rogue";
+          urlIcon.textContent = "⚠";
+          urlText.textContent = item.capturedUrl;
+        } else {
+          urlBar.dataset.state = "legit";
+          urlIcon.textContent = "🔒";
+          urlText.textContent = item.capturedUrl;
+        }
+      }
+
+      const m =
+        mode === "image-only" && item.imageOnly
+          ? {
+              noul: item.imageOnly.noul,
+              choiceLabel: item.imageOnly.choiceLabel,
+              score: item.imageOnly.score,
+              elapsedMs: item.imageOnly.elapsedMs,
+            }
+          : {
+              noul: item.crossModal.noul,
+              choiceLabel: item.crossModal.choiceLabel,
+              score: item.crossModal.score,
+              elapsedMs: item.crossModal.elapsedMs,
+            };
+
+      const tone = m.noul >= 80 ? "danger" : m.noul >= 30 ? "warn" : "safe";
+      const colorVar = tone === "danger" ? "var(--ds-red)" : tone === "warn" ? "var(--ds-amber)" : "var(--ds-green)";
+
+      if (probEl) {
+        probEl.textContent = `${m.noul.toFixed(1)}%`;
+        probEl.style.color = colorVar;
+      }
+      if (choiceEl) {
+        choiceEl.textContent = m.choiceLabel;
+        choiceEl.className = `ds-status ds-status--${tone}`;
+      }
+      if (barEl) {
+        barEl.style.width = `${m.noul}%`;
+        barEl.className = `ds-gauge-fill ds-gauge-fill--${tone}`;
+      }
+      if (scoreEl) scoreEl.textContent = `${m.score.toFixed(2)} / 3`;
+      if (latEl) latEl.textContent = `${(m.elapsedMs / 1000).toFixed(2)} s`;
+      if (takeawayEl) takeawayEl.textContent = item.takeaway;
+
+      const hasForensics = item.forensics !== null && mode === "cross";
+      if (boxToggle) {
+        boxToggle.disabled = !hasForensics;
+        const on = hasForensics && showBoxes;
+        boxToggle.classList.toggle("is-active", on);
+        boxToggle.setAttribute("aria-pressed", String(on));
+        boxToggle.textContent = hasForensics ? (on ? "红框：显示" : "红框：隐藏") : "未触发取证";
+      }
+
+      if (forensicsMeta) {
+        if (item.forensics && hasForensics) {
+          forensicsMeta.textContent = `${item.forensics.model} · ${(item.forensics.elapsedMs / 1000).toFixed(1)}s · ${item.forensics.outputTokens} tok`;
+        } else {
+          forensicsMeta.textContent = mode === "image-only" ? "纯看图消融状态" : "System 1 已直接闭环";
+        }
+      }
+
+      if (boxSvg) {
+        boxSvg.replaceChildren();
+        boxSvg.classList.toggle("is-hidden", !hasForensics || !showBoxes);
+        if (item.forensics && hasForensics) {
+          for (const r of item.forensics.regions) {
+            const [ymin, xmin, ymax, xmax] = r.box2d;
+            const x = Math.round(xmin * 1.6);
+            const y = Math.round(ymin * 1.2);
+            const w = Math.round((xmax - xmin) * 1.6);
+            const h = Math.round((ymax - ymin) * 1.2);
+            const tagX = x >= 52 ? x - 44 : x + 6;
+            const tagY = Math.max(4, Math.min(1162, y));
+
+            const g = document.createElementNS(svgNs, "g");
+            const rect = document.createElementNS(svgNs, "rect");
+            rect.setAttribute("class", `ds-box-rect${r.index === activeRegionIdx ? " is-active" : ""}`);
+            rect.setAttribute("x", String(x));
+            rect.setAttribute("y", String(y));
+            rect.setAttribute("width", String(w));
+            rect.setAttribute("height", String(h));
+            rect.setAttribute("rx", "8");
+            rect.dataset.dsBoxIndex = String(r.index);
+            rect.addEventListener("click", () => highlightRegion(r.index), { signal });
+
+            const tagBg = document.createElementNS(svgNs, "rect");
+            tagBg.setAttribute("x", String(tagX));
+            tagBg.setAttribute("y", String(tagY));
+            tagBg.setAttribute("width", "34");
+            tagBg.setAttribute("height", "28");
+            tagBg.setAttribute("rx", "5");
+            tagBg.setAttribute("fill", "#c43c29");
+
+            const tagTxt = document.createElementNS(svgNs, "text");
+            tagTxt.setAttribute("x", String(tagX + 17));
+            tagTxt.setAttribute("y", String(tagY + 20));
+            tagTxt.setAttribute("text-anchor", "middle");
+            tagTxt.setAttribute("fill", "#ffffff");
+            tagTxt.setAttribute("font-size", "19");
+            tagTxt.setAttribute("font-weight", "700");
+            tagTxt.setAttribute("font-family", "monospace");
+            tagTxt.textContent = String(r.index);
+
+            g.append(rect, tagBg, tagTxt);
+            boxSvg.append(g);
+          }
+        }
+      }
+
+      if (regionList) {
+        regionList.replaceChildren();
+        regionList.style.display = item.forensics && hasForensics ? "flex" : "none";
+        if (item.forensics && hasForensics) {
+          for (const r of item.forensics.regions) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `ds-forensic-chip${r.index === activeRegionIdx ? " is-active" : ""}`;
+            btn.dataset.dsRegionBtn = String(r.index);
+            btn.textContent = `#${r.index} ${r.label}`;
+            btn.addEventListener("click", () => highlightRegion(r.index), { signal });
+            regionList.append(btn);
+          }
+        }
+      }
+
+      updateActiveRegionText();
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener(
+        "click",
+        () => {
+          if (!tab.dataset.dsPhishTab) return;
+          activeCaseId = tab.dataset.dsPhishTab;
+          activeRegionIdx = 1;
+          tabs.forEach((b) => {
+            const active = b === tab;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          render();
+        },
+        { signal },
+      );
+    });
+
+    modalBtns.forEach((btn) => {
+      btn.addEventListener(
+        "click",
+        () => {
+          mode = btn.dataset.dsModalBtn === "image-only" ? "image-only" : "cross";
+          render();
+        },
+        { signal },
+      );
+    });
+
+    abPickBtns.forEach((btn) => {
+      btn.addEventListener(
+        "click",
+        () => {
+          if (btn.disabled) return;
+          mode = btn.dataset.dsAblationPick === "image-only" ? "image-only" : "cross";
+          render();
+        },
+        { signal },
+      );
+    });
+
+    boxToggle?.addEventListener(
+      "click",
+      () => {
+        showBoxes = !showBoxes;
+        render();
+      },
+      { signal },
+    );
+
+    boxSvg?.querySelectorAll<SVGElement>("[data-ds-box-index]").forEach((rect) => {
+      rect.addEventListener("click", () => highlightRegion(Number(rect.dataset.dsBoxIndex)), { signal });
+    });
+    regionList?.querySelectorAll<HTMLButtonElement>("[data-ds-region-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => highlightRegion(Number(btn.dataset.dsRegionBtn)), { signal });
+    });
+  }
+
+  function setupWafCost(root: HTMLElement, signal: AbortSignal) {
+    const tabs = root.querySelectorAll<HTMLButtonElement>("[data-ds-waf-tab]");
+    const feedback = root.querySelector<SVGElement>("[data-ds-waf-feedback]");
+    const edge12 = root.querySelector<SVGElement>('[data-ds-waf-edge="l1-l2"]');
+    const edge23 = root.querySelector<SVGElement>('[data-ds-waf-edge="l2-l3"]');
+    const actionEl = root.querySelector<HTMLElement>("[data-ds-waf-action]");
+    const sampleEl = root.querySelector<HTMLElement>("[data-ds-waf-sample]");
+    const latEl = root.querySelector<HTMLElement>("[data-ds-waf-lat]");
+    const detailEl = root.querySelector<HTMLElement>("[data-ds-waf-detail]");
+    const fallbackEl = root.querySelector<HTMLElement>("[data-ds-waf-fallback]");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener(
+        "click",
+        () => {
+          const sc = WAF_TRAFFIC_SCENARIOS.find((s) => s.id === tab.dataset.dsWafTab);
+          if (!sc) return;
+          tabs.forEach((b) => {
+            const active = b === tab;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          root.querySelectorAll<SVGElement>("[data-ds-waf-layer]").forEach((node) => {
+            const key = node.dataset.dsWafLayer as "l1" | "l2" | "l3";
+            node.classList.toggle("is-active", sc.activeLayers.includes(key));
+          });
+          edge12?.classList.toggle("is-active", sc.activeLayers.includes("l2"));
+          edge23?.classList.toggle("is-active", sc.activeLayers.includes("l3"));
+          feedback?.classList.toggle("is-active", sc.feedbackActive);
+          if (actionEl) actionEl.textContent = sc.action;
+          if (sampleEl) sampleEl.textContent = sc.sample;
+          if (latEl) latEl.textContent = sc.latencyBudget;
+          if (detailEl) detailEl.textContent = sc.detail;
+          if (fallbackEl) fallbackEl.textContent = sc.fallbackPolicy;
+        },
+        { signal },
+      );
+    });
+
+    const callsInput = root.querySelector<HTMLInputElement>("[data-ds-cost-calls]");
+    const tokensInput = root.querySelector<HTMLInputElement>("[data-ds-cost-tokens]");
+    const escInput = root.querySelector<HTMLInputElement>("[data-ds-cost-esc]");
+    const callsOut = root.querySelector<HTMLElement>("[data-ds-cost-calls-out]");
+    const tokensOut = root.querySelector<HTMLElement>("[data-ds-cost-tokens-out]");
+    const escOut = root.querySelector<HTMLElement>("[data-ds-cost-esc-out]");
+
+    const neonEl = root.querySelector<HTMLElement>("[data-ds-cost-neon]");
+    const funnelGEl = root.querySelector<HTMLElement>("[data-ds-cost-funnel-g]");
+    const funnelGSub = root.querySelector<HTMLElement>("[data-ds-cost-funnel-g-sub]");
+    const funnelJEl = root.querySelector<HTMLElement>("[data-ds-cost-funnel-j]");
+    const funnelJSub = root.querySelector<HTMLElement>("[data-ds-cost-funnel-j-sub]");
+    const savingEl = root.querySelector<HTMLElement>("[data-ds-cost-saving]");
+    const savingSub = root.querySelector<HTMLElement>("[data-ds-cost-saving-sub]");
+
+    const updateCost = () => {
+      const callsWan = Number(callsInput?.value ?? 100);
+      const callsMillion = callsWan / 100;
+      const inTokens = Number(tokensInput?.value ?? 500);
+      const escPct = Number(escInput?.value ?? 5);
+      const escRatio = escPct / 100;
+
+      if (callsOut) callsOut.textContent = `${callsWan} 万次`;
+      if (tokensOut) tokensOut.textContent = `${inTokens} tok`;
+      if (escOut) escOut.textContent = `${escPct}%`;
+
+      const inM = callsMillion * inTokens;
+      const neonFull =
+        inM * COST_PRICING.neonPer1MIn + callsMillion * COST_PRICING.neonAvgOutTokens * COST_PRICING.neonPer1MOut;
+      const neonEsc = neonFull * escRatio;
+      const d2Cost = inM * COST_PRICING.decision2Per1MIn;
+      const jevCost = inM * COST_PRICING.jevPer1MIn;
+      const funnelG = d2Cost + neonEsc;
+      const funnelJ = jevCost + neonEsc;
+      const savedPct = neonFull > 0 ? ((neonFull - funnelG) / neonFull) * 100 : 0;
+      const savedUsd = Math.max(0, neonFull - funnelG);
+
+      if (neonEl) neonEl.textContent = formatUsd(neonFull);
+      if (funnelGEl) funnelGEl.textContent = formatUsd(funnelG);
+      if (funnelGSub) funnelGSub.textContent = `L2 ${formatUsd(d2Cost)} + L3 ${formatUsd(neonEsc)}`;
+      if (funnelJEl) funnelJEl.textContent = formatUsd(funnelJ);
+      if (funnelJSub) funnelJSub.textContent = `L2 ${formatUsd(jevCost)} + L3 ${formatUsd(neonEsc)}`;
+      if (savingEl) savingEl.textContent = `${savedPct.toFixed(1)}%`;
+      if (savingSub) savingSub.textContent = `单月节省约 ${formatUsd(savedUsd)}`;
+    };
+
+    callsInput?.addEventListener("input", updateCost, { signal });
+    tokensInput?.addEventListener("input", updateCost, { signal });
+    escInput?.addEventListener("input", updateCost, { signal });
+    updateCost();
+  }
+
+  onAstroPage((signal) => {
+    document.querySelectorAll<HTMLElement>("[data-ds-widget]").forEach((root) => {
+      const kind = root.dataset.dsWidget;
+      if (kind === "paradigm") setupParadigm(root, signal);
+      else if (kind === "agent-firewall") setupAgentFirewall(root, signal);
+      else if (kind === "appsec-triage") setupAppSecTriage(root, signal);
+      else if (kind === "phishing-ablation") setupPhishingAblation(root, signal);
+      else if (kind === "waf-cost") setupWafCost(root, signal);
+    });
+  });
+</script>

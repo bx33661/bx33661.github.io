@@ -481,5 +481,12 @@
     "key": "qwen4-blackwell-vllm-deployment",
     "slug": "qwen4-blackwell-vllm-deployment-en",
     "sourceBodySha256": "a5f5c3b84e6471c68aec7fc0d7f8d82164a773158f3475c0e30f80c894c1fe9e"
+  },
+  {
+    "source": "src/content/blog/jev-gemini-decision-security.mdx",
+    "target": "src/content/blog/jev-gemini-decision-security-en.mdx",
+    "key": "jev-gemini-decision-security",
+    "slug": "jev-gemini-decision-security-en",
+    "sourceBodySha256": "84808a987225c4b4ad7f24314b203ca9e207f741d46de7d08e6095b478d51b82"
   }
 ]

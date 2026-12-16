@@ -11,6 +11,7 @@ export const articleSeries: readonly ArticleSeries[] = [
       "wechat-miniapp-security-audit",
       "threat-modeling-and-trust-boundaries",
       "cybergym-ai-security-agent-benchmark",
+      "jev-gemini-decision-security",
     ],
   },
   {
@@ -29,6 +30,7 @@ export const articleSeries: readonly ArticleSeries[] = [
       "wechat-miniapp-security-audit-en",
       "threat-modeling-and-trust-boundaries-en",
       "cybergym-ai-security-agent-benchmark-en",
+      "jev-gemini-decision-security-en",
     ],
   },
   {
