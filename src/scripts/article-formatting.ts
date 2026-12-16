@@ -16,7 +16,7 @@ const CALLOUT_LABELS = {
 } as const;
 
 /** Raw HTML/JSX content gets the same regions as server-rendered Markdown, plus bidirectional i18n labels. */
-export function setupArticleFormatting(article: HTMLElement) {
+export function setupArticleFormatting(article: HTMLElement, signal?: AbortSignal) {
   const isEnglish = document.documentElement.lang === "en";
   const labels = {
     table: isEnglish ? "Table; scroll horizontally" : "表格，可横向滚动",
@@ -68,4 +68,32 @@ export function setupArticleFormatting(article: HTMLElement) {
   article.querySelectorAll<HTMLElement>(".katex").forEach((math) => {
     if (!math.closest(".katex-display")) wrap(math, "article-inline-math", labels.inlineMath, true);
   });
+
+  const tableRegions = [...article.querySelectorAll<HTMLElement>(".article-table-scroll")];
+  if (tableRegions.length) {
+    const syncRegion = (region: HTMLElement) => {
+      const maxScroll = region.scrollWidth - region.clientWidth;
+      if (maxScroll <= 2) {
+        delete region.dataset.scrollLeft;
+        delete region.dataset.scrollRight;
+        return;
+      }
+      if (region.scrollLeft > 2) region.dataset.scrollLeft = "true";
+      else delete region.dataset.scrollLeft;
+      if (region.scrollLeft < maxScroll - 2) region.dataset.scrollRight = "true";
+      else delete region.dataset.scrollRight;
+    };
+
+    const syncAll = () => tableRegions.forEach(syncRegion);
+    for (const region of tableRegions) {
+      region.addEventListener("scroll", () => syncRegion(region), { passive: true, signal });
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(syncAll);
+      tableRegions.forEach((region) => observer.observe(region));
+      signal?.addEventListener("abort", () => observer.disconnect(), { once: true });
+    }
+    window.addEventListener("resize", syncAll, { passive: true, signal });
+    syncAll();
+  }
 }

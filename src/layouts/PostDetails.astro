@@ -151,35 +151,46 @@ const nextPost =
       >
         {title}
       </h1>
-      <p class="post-description">{description}</p>
-      <div class="post-meta">
-        <span>{author}</span>
-        <span aria-hidden="true">·</span>
-        <span class="post-date"
-          >{t.published} <time datetime={dates.published.toISOString()}>{dateLabel(dates.published)}</time></span
-        >
-        {
-          dates.updated && (
-            <span class="post-date post-date-updated">
-              {t.updated} <time datetime={dates.updated.toISOString()}>{dateLabel(dates.updated)}</time>
-            </span>
-          )
-        }
-        <span aria-hidden="true">·</span>
-        {
-          readingWords > 0 && (
-            <>
-              <span class="post-word-count">{t.wordCount(readingWords)}</span>
-              <span aria-hidden="true">·</span>
-            </>
-          )
-        }
-        <span class="post-reading-time">{t.readingTime(readingMinutes)}</span>
-        {
-          translationHref && (
-            <>
-              <span aria-hidden="true">·</span>
-              <a href={translationHref} data-article-translation class="post-translation-link" data-pagefind-ignore>
+      <div class="post-hero-split">
+        <div class="post-meta">
+          <span class="post-date">
+            <span class="post-meta-label">{t.published}</span>
+            <time datetime={dates.published.toISOString()}>{dateLabel(dates.published)}</time>
+          </span>
+          {
+            dates.updated && (
+              <span class="post-date post-date-updated">
+                <span class="post-meta-label">{t.updated}</span>
+                <time datetime={dates.updated.toISOString()}>{dateLabel(dates.updated)}</time>
+              </span>
+            )
+          }
+          <span class="post-meta-reading">
+            {readingWords > 0 && <span class="post-word-count">{t.wordCount(readingWords)}</span>}
+            {readingWords > 0 && <span aria-hidden="true">·</span>}
+            <span class="post-reading-time">{t.readingTime(readingMinutes)}</span>
+          </span>
+        </div>
+        <p class="post-description">{description}</p>
+      </div>
+      <div class="post-header-bar" data-pagefind-ignore>
+        <div class="post-header-byline">
+          <span class="post-author-name">{author}</span>
+          {
+            tags.length > 0 && (
+              <>
+                <span class="post-byline-sep" aria-hidden="true">/</span>
+                <a href={getLocalizedTagPath(tags[0], locale)} class="post-primary-topic">
+                  {tags[0]}
+                </a>
+              </>
+            )
+          }
+        </div>
+        <div class="post-header-actions">
+          {
+            translationHref && (
+              <a href={translationHref} data-article-translation class="post-translation-link">
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
@@ -196,59 +207,32 @@ const nextPost =
                 <span>{t.readInOtherLocale}</span>
                 <span aria-hidden="true">↗</span>
               </a>
-            </>
-          )
-        }
-      </div>
-      <div class="post-header-bar" data-pagefind-ignore>
-        <div class="post-header-tags">
-          {
-            tags.slice(0, VISIBLE_TAG_LIMIT).map((tag: string) => (
-              <a href={getLocalizedTagPath(tag, locale)} class="post-tag-badge">
-                <span aria-hidden="true">#</span>
-                {tag}
-              </a>
-            ))
-          }
-          {
-            tags.slice(VISIBLE_TAG_LIMIT).map((tag: string) => (
-              <a href={getLocalizedTagPath(tag, locale)} class="post-tag-badge" hidden data-extra-tag>
-                <span aria-hidden="true">#</span>
-                {tag}
-              </a>
-            ))
-          }
-          {
-            tags.length > VISIBLE_TAG_LIMIT && (
-              <button type="button" class="post-tag-more" data-tags-expand aria-expanded="false">
-                {t.moreTags(tags.length)}
-              </button>
             )
           }
-        </div>
-        <button
-          type="button"
-          class="post-copy-md-btn"
-          data-copy-article-md
-          data-label-default={t.copyMarkdown}
-          data-label-copied={t.copiedCheck}
-          title={t.copyArticleMarkdown}
-          aria-label={t.copyArticleMarkdown}
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+          <button
+            type="button"
+            class="post-copy-md-btn"
+            data-copy-article-md
+            data-label-default={t.copyMarkdown}
+            data-label-copied={t.copiedCheck}
+            title={t.copyArticleMarkdown}
+            aria-label={t.copyArticleMarkdown}
           >
-            <rect x="9" y="9" width="13" height="13" rx="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-          <span data-copy-md-text>{t.copyMarkdown}</span>
-        </button>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span data-copy-md-text>{t.copyMarkdown}</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -329,6 +313,7 @@ const nextPost =
           <Content />
         </article>
       </div>
+      <PostToc headings={tocHeadings} variant="sidebar" readingMinutes={readingMinutes} />
     </div>
     <script type="application/json" id="article-markdown-source" data-pagefind-ignore is:inline set:html={markdownPayload} />
 
@@ -344,18 +329,35 @@ const nextPost =
     <!-- Tags & Share row -->
     <div class="mt-6 mb-8 flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-between">
       <!-- Tags -->
-      <div class="flex flex-wrap justify-center gap-2 sm:justify-start">
-        {
-          tags.map((tag: string) => (
-            <a
-              href={getLocalizedTagPath(tag, locale)}
-              class="border-border-subtle bg-surface/75 font-cartograph hover:border-accent/40 hover:bg-accent/5 hover:text-accent inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-all duration-200"
-            >
-              <span class="opacity-45">#</span>
-              {tag}
-            </a>
-          ))
-        }
+      <div class="flex flex-col items-center gap-2 sm:items-start">
+        <span class="font-cartograph text-muted-foreground text-[10px] tracking-wider uppercase select-none">
+          {t.topics}
+        </span>
+        <div class="flex flex-wrap justify-center gap-2 sm:justify-start">
+          {
+            tags.slice(0, VISIBLE_TAG_LIMIT).map((tag: string) => (
+              <a href={getLocalizedTagPath(tag, locale)} class="post-tag-badge post-footer-tag">
+                <span aria-hidden="true">#</span>
+                {tag}
+              </a>
+            ))
+          }
+          {
+            tags.slice(VISIBLE_TAG_LIMIT).map((tag: string) => (
+              <a href={getLocalizedTagPath(tag, locale)} class="post-tag-badge post-footer-tag" hidden data-extra-tag>
+                <span aria-hidden="true">#</span>
+                {tag}
+              </a>
+            ))
+          }
+          {
+            tags.length > VISIBLE_TAG_LIMIT && (
+              <button type="button" class="post-tag-more" data-tags-expand aria-expanded="false">
+                {t.moreTags(tags.length)}
+              </button>
+            )
+          }
+        </div>
       </div>
 
       <!-- Share links -->

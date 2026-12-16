@@ -2,6 +2,7 @@ export type ArticleSummary = {
   id: string;
   slug: string;
   title: string;
+  description?: string;
   href: string;
   tags: string[];
   publishedAt: Date;

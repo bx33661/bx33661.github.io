@@ -59,38 +59,26 @@ const noteCategory = note.data.category || t.uncategorized;
         <span aria-hidden="true"></span>{t.noteWriting}
       </p>
       <h1 class="post-title" data-pagefind-meta="title">{note.data.title}</h1>
-      <p class="post-description" data-note-summary>{note.data.description}</p>
-      <div class="post-meta">
-        <span>{author}</span>
-        <span aria-hidden="true">·</span>
-        <span>{noteCategory}</span>
-        <span aria-hidden="true">·</span>
-        <span class="post-date"
-          ><time datetime={note.data.date.toISOString()}>{formatSiteDate(note.data.date, locale)}</time></span
-        >
-        <span aria-hidden="true">·</span>
-        {
-          readingWords > 0 && (
-            <>
-              <span class="post-word-count">{t.wordCount(readingWords)}</span>
-              <span aria-hidden="true">·</span>
-            </>
-          )
-        }
-        <span class="post-reading-time">{t.readingTime(readingMinutes)}</span>
+      <div class="post-hero-split">
+        <div class="post-meta">
+          <span class="post-date">
+            <time datetime={note.data.date.toISOString()}>{formatSiteDate(note.data.date, locale)}</time>
+          </span>
+          <span class="post-meta-reading">
+            {readingWords > 0 && <span class="post-word-count">{t.wordCount(readingWords)}</span>}
+            {readingWords > 0 && <span aria-hidden="true">·</span>}
+            <span class="post-reading-time">{t.readingTime(readingMinutes)}</span>
+          </span>
+        </div>
+        <p class="post-description" data-note-summary>{note.data.description}</p>
       </div>
-      {
-        note.data.tags && note.data.tags.length > 0 && (
-          <div class="post-header-tags">
-            {note.data.tags.map((tag: string) => (
-              <span class="post-tag-badge">
-                <span aria-hidden="true">#</span>
-                {tag}
-              </span>
-            ))}
-          </div>
-        )
-      }
+      <div class="post-header-bar" data-pagefind-ignore>
+        <div class="post-header-byline">
+          <span class="post-author-name">{author}</span>
+          <span class="post-byline-sep" aria-hidden="true">/</span>
+          <span class="post-primary-topic is-static">{noteCategory}</span>
+        </div>
+      </div>
     </header>
 
     <div class="post-reading">
@@ -103,6 +91,7 @@ const noteCategory = note.data.category || t.uncategorized;
           <Content />
         </article>
       </div>
+      <PostToc headings={tocHeadings} variant="sidebar" readingMinutes={readingMinutes} />
     </div>
 
     <div class="mt-10 flex items-center gap-3" aria-hidden="true">
@@ -110,6 +99,24 @@ const noteCategory = note.data.category || t.uncategorized;
       <span class="font-cartograph text-accent/25 text-[10px] tracking-widest uppercase select-none">// {t.end}</span>
       <div class="via-border/30 to-accent/20 h-px flex-1 bg-linear-to-r from-transparent"></div>
     </div>
+
+    {
+      note.data.tags && note.data.tags.length > 0 && (
+        <div class="mt-6 mb-2 flex flex-col gap-2" data-pagefind-ignore>
+          <span class="font-cartograph text-muted-foreground text-[10px] tracking-wider uppercase select-none">
+            {t.topics}
+          </span>
+          <div class="flex flex-wrap gap-2">
+            {note.data.tags.map((tag: string) => (
+              <span class="post-tag-badge post-footer-tag">
+                <span aria-hidden="true">#</span>
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      )
+    }
 
     <div class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2" data-pagefind-ignore>
       {

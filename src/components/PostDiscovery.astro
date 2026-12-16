@@ -5,7 +5,8 @@ const locale = localeFromPath(Astro.url.pathname);
 const t = ui(locale);
 import type { CollectionEntry } from "astro:content";
 import { articleSeries } from "@/data/article-series";
-import { getArticleSeries, getRelatedArticles, type ArticleSummary } from "@/utils/article-discovery";
+import { getArticleDates, getArticleSeries, getRelatedArticles, type ArticleSummary } from "@/utils/article-discovery";
+import { formatSiteDate } from "@/utils/date";
 import { resolveLegacyPostSlug } from "@/utils/legacySlug";
 import { getPath } from "@/utils/getPath";
 
@@ -18,6 +19,7 @@ const summarize = (entry: CollectionEntry<"blog">): ArticleSummary => ({
   id: entry.id,
   slug: resolveLegacyPostSlug(entry),
   title: entry.data.title,
+  description: entry.data.description,
   href: localizedPath(getPath(entry.id, entry.filePath, true, resolveLegacyPostSlug(entry)), locale),
   tags: entry.data.tags,
   publishedAt: entry.data.pubDatetime,
@@ -81,15 +83,28 @@ const series = getArticleSeries(current, summaries, articleSeries);
           <span>{t.sameTopic}</span>
         </>
       </div>
-      <ul>
-        {related.map((item) => (
-          <li>
-            <a href={item.href} data-reading-link>
-              <span data-reading-title>{item.title}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </li>
-        ))}
+      <ul class="post-related-grid">
+        {related.map((item) => {
+          const latest = getArticleDates(item.publishedAt, item.updatedAt).latest;
+          const primaryTag = item.tags.find((tag) => !["others", "其他"].includes(tag.trim().toLowerCase()));
+          return (
+            <li>
+              <a href={item.href} data-reading-link class="post-related-card">
+                <span class="post-related-meta">
+                  <time datetime={latest.toISOString()}>{formatSiteDate(latest, locale)}</time>
+                  {primaryTag && <span class="post-related-tag">#{primaryTag}</span>}
+                </span>
+                <span data-reading-title class="post-related-title">
+                  {item.title}
+                </span>
+                {item.description && <span class="post-related-desc">{item.description}</span>}
+                <span class="post-related-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
   )

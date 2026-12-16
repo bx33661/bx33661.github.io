@@ -468,7 +468,7 @@ export function mountPostEnhancements(signal: AbortSignal) {
   if (!article) return;
   setupProgressBar(article, signal);
   setupHeaderUtilities(signal);
-  setupArticleFormatting(article);
+  setupArticleFormatting(article, signal);
   attachHeadingLinks(article, signal);
   attachCopyButtons(article, signal);
   setupFootnotePopovers(article, signal);

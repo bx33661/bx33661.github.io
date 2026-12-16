@@ -167,6 +167,30 @@ html[data-theme="dark"] .post-page #article .article-callout[data-callout="cauti
   border-radius: 0;
   scrollbar-width: thin;
 }
+.post-page #article .article-table-scroll[data-scroll-right="true"]:not([data-scroll-left="true"]) {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.75rem), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.75rem), transparent 100%);
+}
+.post-page #article .article-table-scroll[data-scroll-left="true"]:not([data-scroll-right="true"]) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.75rem, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 2.75rem, #000 100%);
+}
+.post-page #article .article-table-scroll[data-scroll-left="true"][data-scroll-right="true"] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 2.25rem,
+    #000 calc(100% - 2.25rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 2.25rem,
+    #000 calc(100% - 2.25rem),
+    transparent 100%
+  );
+}
 .post-page #article :is(.article-table-scroll, .article-math-block, .article-inline-math):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

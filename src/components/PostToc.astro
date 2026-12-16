@@ -41,12 +41,25 @@ const { headings, variant, readingMinutes, enableCopyMarkdown = false, _listOnly
     ) : variant === "sidebar" ? (
       <aside class="post-toc-sidebar" aria-label={t.tocQuick} data-reading-minutes={readingMinutes}>
         <div class="post-toc-head">
-          <p>{t.toc}</p>
+          <p class="post-toc-label">
+            <svg
+              class="post-toc-icon"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M2.5 4h11M2.5 8h7.5M2.5 12h9.5" />
+            </svg>
+            <span>{t.toc}</span>
+          </p>
           <span
             class="post-toc-progress-label"
             data-toc-progress-label
-            data-idle-label={t.tocProgressIdle}
-            data-done-label={t.tocProgressDone}
+            data-idle-label="0%"
+            data-done-label="100%"
           >
             0%
           </span>
@@ -110,8 +123,7 @@ const { headings, variant, readingMinutes, enableCopyMarkdown = false, _listOnly
     font-weight: 600;
     cursor: pointer;
   }
-  summary span,
-  .post-toc-sidebar p {
+  summary span {
     font-size: 0.72rem;
     font-weight: 400;
   }
@@ -149,38 +161,54 @@ const { headings, variant, readingMinutes, enableCopyMarkdown = false, _listOnly
   a:focus-visible {
     color: var(--accent);
   }
+
+  /* ─── Desktop Sidebar TOC: Direction A (Single-Track Editorial Rail) ─── */
   .post-toc-sidebar {
     display: none;
   }
   .post-toc-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.55rem;
   }
-  .post-toc-sidebar p {
+  .post-toc-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     margin: 0;
+    color: color-mix(in srgb, var(--foreground) 68%, transparent);
+    font-family: var(--font-cartograph), ui-monospace, monospace;
+    font-size: 0.7rem;
     font-weight: 650;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .post-toc-icon {
+    width: 0.82rem;
+    height: 0.82rem;
+    color: var(--accent);
+    opacity: 0.85;
+    flex: none;
   }
   .post-toc-progress-label {
     font-family: var(--font-cartograph), ui-monospace, monospace;
     font-size: 0.68rem;
     font-variant-numeric: tabular-nums;
-    color: var(--muted-foreground);
+    color: color-mix(in srgb, var(--foreground) 50%, transparent);
     white-space: nowrap;
   }
   .post-toc-progress-label[data-state="done"] {
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 650;
   }
   .post-toc-meter {
-    height: 2px;
+    height: 1.5px;
     width: 100%;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.85rem;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--foreground) 10%, transparent);
+    background: color-mix(in srgb, var(--foreground) 9%, transparent);
     overflow: hidden;
   }
   .post-toc-meter > span {
@@ -193,24 +221,88 @@ const { headings, variant, readingMinutes, enableCopyMarkdown = false, _listOnly
     transform-origin: left;
     transition: transform 120ms linear;
   }
+  .post-toc-sidebar nav {
+    max-height: calc(100vh - 12rem);
+    padding-bottom: 1.4rem;
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--foreground) 11%, transparent);
+    scrollbar-color: color-mix(in srgb, var(--foreground) 16%, transparent) transparent;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+  }
+  :global(html[data-theme="dark"]) .post-toc-sidebar nav {
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--foreground) 14%, transparent);
+  }
   .post-toc-sidebar ol {
-    padding: 0.1rem 0;
+    padding: 0.05rem 0;
+  }
+  .post-toc-sidebar li {
+    margin: 0.06rem 0;
+  }
+  .post-toc-sidebar li.nested {
+    padding-left: 0;
+  }
+  .post-toc-sidebar li + li:not(.nested) {
+    margin-top: 0.55rem;
   }
   .post-toc-sidebar a {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    text-wrap: pretty;
+    border-radius: 0 0.4rem 0.4rem 0;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease;
+  }
+  .post-toc-sidebar li:not(.nested) a {
+    padding: 0.28rem 0.55rem 0.28rem 0.95rem;
+    color: color-mix(in srgb, var(--foreground) 76%, transparent);
+    font-size: 0.795rem;
+    font-weight: 560;
+    line-height: 1.46;
+  }
+  .post-toc-sidebar li.nested a {
+    padding: 0.22rem 0.55rem 0.22rem 1.55rem;
+    color: color-mix(in srgb, var(--foreground) 54%, transparent);
+    font-size: 0.74rem;
+    font-weight: 430;
+    line-height: 1.45;
+    opacity: 1;
+  }
+  :global(html[data-theme="dark"]) .post-toc-sidebar li:not(.nested) a {
+    color: color-mix(in srgb, var(--foreground) 82%, transparent);
+  }
+  :global(html[data-theme="dark"]) .post-toc-sidebar li.nested a {
+    color: color-mix(in srgb, var(--foreground) 58%, transparent);
+  }
+  .post-toc-sidebar li a:hover,
+  .post-toc-sidebar li a:focus-visible,
+  :global(html[data-theme="dark"]) .post-toc-sidebar li a:hover,
+  :global(html[data-theme="dark"]) .post-toc-sidebar li a:focus-visible {
+    color: var(--foreground);
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+  .post-toc-sidebar li a[aria-current="location"],
+  :global(html[data-theme="dark"]) .post-toc-sidebar li a[aria-current="location"] {
+    color: var(--accent);
+    font-weight: 620;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 10%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 1.5%, transparent) 100%
+    );
   }
   .post-toc-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: 0.85rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+    margin-top: 0.75rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
   }
-  .post-toc-actions:empty {
+  .post-toc-actions:empty,
+  .post-toc-actions:not(:has(> :not([hidden]))) {
     display: none;
   }
 </style>

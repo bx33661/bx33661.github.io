@@ -135,18 +135,10 @@ export function setupArticleToc(signal: AbortSignal) {
     }
     if (progressLabel) {
       if (rounded >= 98) {
-        progressLabel.textContent = doneText;
+        progressLabel.textContent = progressLabel.dataset.doneLabel || "100%";
         progressLabel.dataset.state = "done";
-      } else if (rounded <= 2) {
-        progressLabel.textContent =
-          totalMinutes > 1
-            ? isEnglish
-              ? `${totalMinutes}m`
-              : `约 ${totalMinutes} 分钟`
-            : progressLabel.dataset.idleLabel || "0%";
-        delete progressLabel.dataset.state;
       } else {
-        progressLabel.textContent = statusText;
+        progressLabel.textContent = `${rounded}%`;
         delete progressLabel.dataset.state;
       }
     }
@@ -177,8 +169,9 @@ export function setupArticleToc(signal: AbortSignal) {
     for (const nav of document.querySelectorAll<HTMLElement>("[data-post-toc]")) {
       const current = nav.querySelector<HTMLElement>('a[aria-current="location"]');
       if (!current || !nav.getClientRects().length) continue;
-      nav.style.setProperty("--toc-marker-y", `${current.offsetTop}px`);
-      nav.style.setProperty("--toc-marker-h", `${current.offsetHeight}px`);
+      const inset = current.offsetHeight > 22 ? 3 : 1;
+      nav.style.setProperty("--toc-marker-y", `${current.offsetTop + inset}px`);
+      nav.style.setProperty("--toc-marker-h", `${Math.max(12, current.offsetHeight - inset * 2)}px`);
       nav.dataset.tocActive = "true";
     }
   };
