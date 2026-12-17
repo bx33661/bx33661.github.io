@@ -10,6 +10,9 @@ import securityToolbarIntegration from "./src/plugins/security-toolbar";
 export default defineConfig({
   site: process.env.SITE || SITE.website,
   base: process.env.BASE_URL || SITE.base || "/",
+  experimental: {
+    parallelPrerender: true,
+  },
   prefetch: {
     defaultStrategy: "hover",
   },
