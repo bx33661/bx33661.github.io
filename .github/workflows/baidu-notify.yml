@@ -16,11 +16,11 @@ jobs:
       BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
       BAIDU_PUSH_LIMIT: "10"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 20
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - name: Preserve durable ledger before one-time migration
@@ -34,7 +34,7 @@ jobs:
           node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('.baidu-ledger-base.json')); fs.appendFileSync(process.env.GITHUB_OUTPUT, 'migrate='+(c.ledgerVersion !== 1)+'\n');"
       - name: Recover receipts from the former daily cache once
         if: steps.ledger.outputs.migrate == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .baidu-push-cache.json
           key: baidu-daily-migration-${{ github.run_id }}
