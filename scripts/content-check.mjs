@@ -119,7 +119,9 @@ function checkFrontmatterImages(data, filePath, relPath, warnings) {
   }
 }
 
-function checkFile(filePath, errors, warnings, slugRegistry) {
+const TRANSLATION_PLACEHOLDER_PATTERN = /\bTODO_TRANSLATE\b|@@UNCHANGED_CODE_BLOCK_|ZXQ\d+P\d+QXZ/;
+
+function checkFile(filePath, errors, warnings, slugRegistry, translationRegistry) {
   const raw = fs.readFileSync(filePath, "utf8");
   const collection = resolveCollection(filePath);
   if (!collection) return;
@@ -181,6 +183,12 @@ function checkFile(filePath, errors, warnings, slugRegistry) {
       }
     }
 
+    const isDraft =
+      data.draft !== undefined && data.draft !== false && !/^(false|0|no)$/i.test(String(data.draft).trim());
+    if (!isDraft && TRANSLATION_PLACEHOLDER_PATTERN.test(proseBody)) {
+      errors.push(`${relPath}: unfinished translation placeholder found in prose`);
+    }
+
     for (const match of proseBody.matchAll(/<img\b[^>]*\bsrc\s*=\s*(['"])([^'"]+)\1/gi)) {
       const imagePath = stripQuotes(match[2]);
       const resolvedImage = resolveLocalImagePath(imagePath, filePath);
@@ -195,7 +203,9 @@ function checkFile(filePath, errors, warnings, slugRegistry) {
     checkFrontmatterImages(data, filePath, relPath, warnings);
   }
 
-  if (data.draft !== undefined && data.draft !== false && !/^(false|0|no)$/i.test(String(data.draft).trim())) {
+  const isDraft =
+    data.draft !== undefined && data.draft !== false && !/^(false|0|no)$/i.test(String(data.draft).trim());
+  if (isDraft) {
     warnings.push(`${relPath}: draft is not false, page may be hidden in production`);
   }
 
@@ -208,6 +218,20 @@ function checkFile(filePath, errors, warnings, slugRegistry) {
     } else {
       slugRegistry.set(key, relPath);
     }
+
+    const translationKey = stripQuotes(data.translationKey);
+    if (!isDraft && translationKey) {
+      const lang = stripQuotes(data.lang) || "zh-CN";
+      const tKey = `${collection}:${lang}:${translationKey}`;
+      const existingPair = translationRegistry.get(tKey);
+      if (existingPair && existingPair !== relPath) {
+        errors.push(
+          `${relPath}: duplicate translationKey "${translationKey}" for lang "${lang}" (already used by ${existingPair})`,
+        );
+      } else {
+        translationRegistry.set(tKey, relPath);
+      }
+    }
   }
 }
 
@@ -216,6 +240,7 @@ function main() {
   const errors = [];
   const warnings = [];
   const slugRegistry = new Map();
+  const translationRegistry = new Map();
   const scannedCounts = {};
 
   for (const collection of COLLECTIONS) {
@@ -227,7 +252,7 @@ function main() {
     const files = walkMarkdownFiles(collectionDir);
     scannedCounts[collection] = files.length;
     for (const filePath of files) {
-      checkFile(filePath, errors, warnings, slugRegistry);
+      checkFile(filePath, errors, warnings, slugRegistry, translationRegistry);
     }
   }
 

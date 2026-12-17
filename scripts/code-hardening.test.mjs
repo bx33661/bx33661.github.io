@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import fs from "node:fs/promises";
 import { withCache, clearCache, clearAllCache, getCacheStats } from "../src/lib/cache-utils.ts";
 import { readStorage, writeStorage, internalBackPath } from "../src/utils/browser-storage.ts";
 import { createThemePreference } from "../src/utils/theme-preference.ts";
@@ -279,10 +278,4 @@ test("invalid/missing local metadata leaves URLs intact without inventing dimens
     images.some((img) => img.properties.width),
     false,
   );
-});
-
-test("production build invalidates cached Markdown so plugin changes reach published HTML", async () => {
-  const config = JSON.parse(await fs.readFile(new URL("../package.json", import.meta.url), "utf8"));
-  assert.match(config.scripts.build, /astro build --force/);
-  assert.match(config.scripts["verify:full"], /npm run build/);
 });

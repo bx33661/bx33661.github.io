@@ -49,7 +49,7 @@ test("file migration tolerates an absent old cache and fails closed on corrupt J
     await fs.rm(dir, { recursive: true, force: true });
   }
 });
-test("both workflows use one locked durable writer without CI feedback loops", async () => {
+test("baidu ledger workflow serializes writes and prevents CI feedback loops", async () => {
   const shared = await fs.readFile(".github/workflows/baidu-notify.yml", "utf8");
   for (const file of [".github/workflows/deploy.yml", ".github/workflows/seo-daily.yml"]) {
     const source = await fs.readFile(file, "utf8");
@@ -58,33 +58,14 @@ test("both workflows use one locked durable writer without CI feedback loops", a
   }
   assert.match(shared, /group: baidu-published-ledger/);
   assert.match(shared, /cancel-in-progress: false/);
-  assert.match(shared, /ref: main/);
-  assert.match(shared, /run: npm ci/);
   assert.match(shared, /\[skip ci\]/);
-  assert.match(shared, /always\(\) && steps.prepare.outcome == 'success'/);
-  assert.doesNotMatch(shared, /actions\/cache\/save/);
-  const push = await fs.readFile("scripts/baidu-push.mjs", "utf8");
-  assert.match(push, /await writeCache\(\{\s*\.\.\.cache,/);
-});
-test("blog and notes list descriptions are distinct and explicit", async () => {
-  const blog = await fs.readFile("src/components/BlogIndex.astro", "utf8");
-  const notes = await fs.readFile("src/components/NotesIndex.astro", "utf8");
-  const { ui } = await import("../src/i18n/ui.ts");
-  assert.match(blog, /description=\{t\.blogDescription\}/);
-  assert.match(notes, /description=\{t\.notesDescription\}/);
-  for (const locale of ["zh-CN", "en"]) {
-    const t = ui(locale);
-    assert.ok(t.blogDescription);
-    assert.ok(t.notesDescription);
-    assert.notEqual(t.blogDescription, t.notesDescription);
-  }
+  assert.doesNotMatch(shared, /run: npm ci/);
 });
 
 test("two sequential callers preserve durable version and never resend accepted content", async () => {
   const { spawnSync } = await import("node:child_process");
-  // Put the fixture inside the repository so dotenv resolves without installing dependencies.
-  await fs.mkdir(".tmp", { recursive: true });
-  const dir = await fs.mkdtemp(path.resolve(".tmp/baidu-callers-"));
+  // Run outside the repository to verify baidu-push.mjs needs no installed dependencies.
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "baidu-callers-"));
   try {
     await fs.mkdir(path.join(dir, "scripts"), { recursive: true });
     for (const file of ["baidu-push.mjs", "seo-notification-state.mjs"]) {

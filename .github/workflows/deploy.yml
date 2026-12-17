@@ -1,13 +1,10 @@
 name: Deploy to GitHub Pages
 
 on:
-  # 在推送到 main 分支时触发
   push:
     branches: [main]
-  # PR 检查（仅构建，不部署）
   pull_request:
     branches: [main]
-  # 允许手动运行工作流
   workflow_dispatch:
 
 # 仅在顶层保留只读权限；部署和百度推送各自声明所需的最小写权限
@@ -21,18 +18,21 @@ concurrency:
 
 jobs:
   build:
-    name: Build
+    name: Verify & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
+      pull-requests: read
     env:
       SITE: ${{ vars.SITE }}
       BASE_URL: ${{ vars.BASE_URL }}
-      PUBLIC_GOOGLE_ANALYTICS_ID: ${{ vars.PUBLIC_GOOGLE_ANALYTICS_ID }}
       PUBLIC_ENABLE_ANALYTICS: ${{ vars.PUBLIC_ENABLE_ANALYTICS }}
-      PUBLIC_GTM_ID: ${{ vars.PUBLIC_GTM_ID }}
-      PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
-      PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
+      PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
+      PUBLIC_UMAMI_SCRIPT_URL: ${{ vars.PUBLIC_UMAMI_SCRIPT_URL }}
+      PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
+      PUBLIC_PLAUSIBLE_DOMAIN: ${{ vars.PUBLIC_PLAUSIBLE_DOMAIN }}
+      PUBLIC_PLAUSIBLE_SCRIPT_URL: ${{ vars.PUBLIC_PLAUSIBLE_SCRIPT_URL }}
       PUBLIC_ENABLE_COMMENTS: ${{ vars.PUBLIC_ENABLE_COMMENTS }}
       PUBLIC_ENABLE_SEARCH: ${{ vars.PUBLIC_ENABLE_SEARCH }}
       PUBLIC_GISCUS_REPO: ${{ vars.PUBLIC_GISCUS_REPO }}
@@ -49,37 +49,60 @@ jobs:
           node-version-file: ".nvmrc"
           cache: "npm"
 
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v5
-
       - name: Install dependencies
         run: npm ci
 
-      - name: Install browser for visual checks
-        run: npx playwright install --with-deps chromium
+      - name: Quick checks (lint, typecheck, unit tests, content)
+        run: npm run verify:quick
 
-      - name: Full verification (includes build and dist checks)
-        run: npm run verify:full
-
-      - name: Rebuild production bundle when live comments or analytics are enabled
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (vars.PUBLIC_ENABLE_COMMENTS == 'true' || vars.PUBLIC_ENABLE_ANALYTICS == 'true')
+      - name: Build production bundle and verify dist
         run: npm run build && npm run smoke:dist
 
+      - name: Detect browser check scope
+        id: scope
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_BEFORE: ${{ github.event.before }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/should-run-visual.mjs
+
+      - name: Ensure Chromium is available
+        if: steps.scope.outputs.run_visual == 'true'
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "Using preinstalled Google Chrome: $(/usr/bin/google-chrome --version)"
+          else
+            npx playwright install --with-deps --only-shell chromium
+          fi
+
+      - name: Run browser verification on built dist
+        if: steps.scope.outputs.run_visual == 'true'
+        run: npm run verify:visual
+
       - name: Upload visual diagnostics on failure
-        if: failure()
+        if: failure() && steps.scope.outputs.run_visual == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: visual-diagnostics
           path: .visual-artifacts/
           if-no-files-found: ignore
 
-      - name: Upload artifact
+      - name: Setup Pages
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
-      - name: Upload dist for baidu push
+      - name: Upload dist for IndexNow
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -92,13 +115,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     name: Deploy
     permissions:
       contents: read
       pages: write
       id-token: write
-    # 只在推送到 main 分支时部署，PR 时跳过
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
@@ -107,7 +130,7 @@ jobs:
   baidu-push:
     name: Push URLs to Baidu
     needs: deploy
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     permissions:
       contents: write
     uses: ./.github/workflows/baidu-notify.yml
@@ -117,7 +140,8 @@ jobs:
     name: Notify search engines via IndexNow
     needs: deploy
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 10
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     permissions:
       contents: read
     steps:

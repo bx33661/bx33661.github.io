@@ -10,14 +10,45 @@ export const VIEWPORTS = [
 
 export const THEMES = ["light", "dark"];
 
-const MAC_CHROME_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME_CANDIDATES =
+  process.platform === "darwin"
+    ? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+    : process.platform === "linux"
+      ? ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"]
+      : [];
+
+export function findSystemChrome() {
+  if (process.env.PLAYWRIGHT_CHROME_PATH && fs.existsSync(process.env.PLAYWRIGHT_CHROME_PATH)) {
+    return process.env.PLAYWRIGHT_CHROME_PATH;
+  }
+  return CHROME_CANDIDATES.find((candidate) => fs.existsSync(candidate));
+}
 
 export async function launchBrowser(options = {}) {
-  const executablePath = process.platform === "darwin" && fs.existsSync(MAC_CHROME_PATH) ? MAC_CHROME_PATH : undefined;
+  const executablePath = findSystemChrome();
+  const ciArgs = process.platform === "linux" && process.env.CI ? ["--disable-dev-shm-usage"] : [];
   return chromium.launch({
     headless: true,
     ...(executablePath ? { executablePath } : {}),
+    ...(ciArgs.length ? { args: [...ciArgs, ...(options.args ?? [])] } : {}),
     ...options,
+  });
+}
+
+/** Block non-same-origin requests so browser tests stay deterministic and never hit external APIs/analytics. */
+export async function blockExternalRequests(context, base) {
+  const allowedOrigin = new URL(base).origin;
+  await context.route("**/*", (route) => {
+    const url = route.request().url();
+    if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith("about:")) {
+      return route.continue();
+    }
+    try {
+      if (new URL(url).origin === allowedOrigin) return route.continue();
+    } catch {
+      return route.abort();
+    }
+    return route.abort();
   });
 }
 

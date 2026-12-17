@@ -15,7 +15,6 @@
  *   BAIDU_PUSH_TOKEN - token from https://ziyuan.baidu.com/linksubmit/index
  */
 
-import "dotenv/config";
 import {
   readNotificationState,
   notificationDelta,
@@ -31,6 +30,11 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
+try {
+  process.loadEnvFile?.(path.join(ROOT, ".env"));
+} catch (err) {
+  if (err?.code !== "ENOENT") throw err;
+}
 const DIST_PATH = path.join(ROOT, "dist");
 const CACHE_PATH = path.join(ROOT, ".baidu-push-cache.json");
 const BAIDU_API = "http://data.zz.baidu.com/urls";

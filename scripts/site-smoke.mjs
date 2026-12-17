@@ -1,338 +1,352 @@
 import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
+import { SITE } from "../src/config.ts";
+import { FRIEND_GROUPS } from "../src/config/friends.ts";
 import { banner, c, formatDuration, section, statusLine, table } from "./lib/cli-ui.mjs";
 
 const startedAt = performance.now();
 const repoRoot = process.cwd();
 const distDir = path.join(repoRoot, "dist");
 const failures = [];
-const htmlCache = new Map();
+const fileCache = new Map();
 
 if (!fs.existsSync(distDir)) {
   console.error(statusLine("error", "Missing build directory", "dist/ not found. Run npm run build first."));
   process.exit(1);
 }
 
-const requireBuiltFile = (relativePath) => {
-  const fullPath = path.join(distDir, relativePath);
-  if (!fs.existsSync(fullPath)) failures.push(`missing built file: dist/${relativePath}`);
+function requireBuiltFile(relativePath) {
+  const normalized = relativePath.replace(/^\/+/, "");
+  const fullPath = path.join(distDir, normalized);
+  if (!fs.existsSync(fullPath)) failures.push(`missing built file: dist/${normalized}`);
   return fullPath;
-};
+}
 
-const readDistHtml = (relativePath) => {
-  if (htmlCache.has(relativePath)) return htmlCache.get(relativePath);
-  const fullPath = requireBuiltFile(relativePath);
+function readDistText(relativePath) {
+  const normalized = relativePath.replace(/^\/+/, "");
+  if (fileCache.has(normalized)) return fileCache.get(normalized);
+  const fullPath = requireBuiltFile(normalized);
   if (!fs.existsSync(fullPath)) {
-    htmlCache.set(relativePath, null);
+    fileCache.set(normalized, null);
     return null;
   }
   const content = fs.readFileSync(fullPath, "utf8");
-  htmlCache.set(relativePath, content);
+  fileCache.set(normalized, content);
   return content;
-};
+}
 
-const assertMarkers = (content, markers, failurePrefix) => {
-  const normalized = content.replaceAll("&#39;", "'").replaceAll("&#x27;", "'");
-  for (const marker of markers) {
-    if (!normalized.includes(marker)) failures.push(`${failurePrefix}: ${marker}`);
-  }
-};
+function listEntryDirs(relDir, { ignore = new Set() } = {}) {
+  const fullDir = path.join(distDir, relDir);
+  if (!fs.existsSync(fullDir)) return [];
+  return fs
+    .readdirSync(fullDir, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        !/^\d+$/.test(entry.name) &&
+        !ignore.has(entry.name) &&
+        fs.existsSync(path.join(fullDir, entry.name, "index.html")),
+    )
+    .map((entry) => entry.name)
+    .sort();
+}
 
-for (const file of [
+const bilingual = Boolean(SITE.i18n?.bilingual);
+const secondaryPrefix = SITE.i18n?.defaultLocale === "en" ? "zh" : "en";
+
+// 1. Core routes, SEO artifacts, feeds, headers & configured brand assets
+const requiredFiles = [
   "index.html",
+  "404.html",
+  "offline/index.html",
+  "about/index.html",
+  "blog/index.html",
+  "notes/index.html",
+  "notes/list/index.html",
+  "friends/index.html",
+  "projects/index.html",
   "galleries/index.html",
+  "archives/index.html",
+  "search/index.html",
+  "search.json",
+  "pagefind/pagefind.js",
   "album/index.html",
   "tags/index.html",
   "blog/tags/index.html",
+  "rss.xml",
   "sitemap.xml",
+  "sitemap-index.xml",
   "image-sitemap.xml",
+  "robots.txt",
+  "site.webmanifest",
   "_headers",
   "_redirects",
-  "blog/cybergym-ai-security-agent-benchmark/02-dataset-metadata.png",
-  "pagefind/pagefind.js",
-]) {
+  "og.png",
+  SITE.brandLogo,
+  SITE.faviconSvg,
+  SITE.faviconPng,
+  SITE.appleTouchIcon,
+  SITE.ogImage,
+];
+
+if (bilingual) {
+  requiredFiles.push(
+    `${secondaryPrefix}/index.html`,
+    `${secondaryPrefix}/blog/index.html`,
+    `${secondaryPrefix}/notes/index.html`,
+    `${secondaryPrefix}/notes/list/index.html`,
+    `${secondaryPrefix}/archives/index.html`,
+    `${secondaryPrefix}/search/index.html`,
+    `${secondaryPrefix}/search.json`,
+    `${secondaryPrefix}/rss.xml`,
+  );
+}
+
+for (const file of requiredFiles.filter(Boolean)) {
   requireBuiltFile(file);
 }
 
-const home = readDistHtml("index.html");
+// 2. Homepage core assets & primary entry links
+const home = readDistText("index.html");
 if (home !== null) {
-  if (!home.includes("--font-sans-native:") || !home.includes("--font-mono-native:"))
+  if (!home.includes("--font-sans-native:") || !home.includes("--font-mono-native:")) {
     failures.push("homepage missing locally served Astro Fonts API families");
-  if (!/rel="preload" href="\/_astro\/fonts\/[^"]+\.woff2" as="font"/.test(home))
+  }
+  if (!/rel="preload" href="\/_astro\/fonts\/[^"]+\.woff2" as="font"/.test(home)) {
     failures.push("homepage missing local first-screen font preload");
-  if (/rel="preload"[^>]*href="\/touxiang-512\.png"/.test(home))
-    failures.push("homepage preloads an unused 512px avatar");
-  assertMarkers(
-    home,
-    [
-      "Hey, I'm",
-      "Welcome to my blog!",
-      "the field of Computer Science",
-      "This is my little corner of the internet",
-      "I don't expect every post",
-      "I hope this blog becomes a space",
-      "Feel free to look around!",
-      "Let's explore the stars and beyond together.",
-      "Focus",
-      'lang="en"',
-      'aria-labelledby="focus-title"',
-    ],
-    "personal homepage missing",
-  );
-  for (const href of ["/blog/", "/notes/", "https://github.com/bx33661"]) {
-    if (!home.includes(`href="${href}"`)) failures.push(`personal homepage missing entry: ${href}`);
   }
-  const homeMain = home.match(/<main[\s\S]*?<\/main>/)?.[0] ?? "";
-  for (const removed of [
-    "Zhang Boxiang",
-    "张博翔",
-    "Research interests",
-    "Selected work",
-    "Honors &amp; awards",
-    "Recent updates",
-    "2023",
-    "2027",
-    "mailto:",
-    "research-proof",
-    "awards-list",
-    "18768921736",
-    "bx33661@qq.com",
-    "Education",
-    "Hainan University",
-    "University of Chinese Academy of Sciences",
-    "UCAS",
-    "HNU",
-    "Bachelor's studies",
-    "Master's studies",
-    "/schools/",
+  for (const href of ["/blog/", "/notes/"]) {
+    if (!home.includes(`href="${href}"`)) {
+      failures.push(`homepage missing primary navigation entry: ${href}`);
+    }
+  }
+}
+
+// 3. Built articles & notes contract (discovered dynamically, skipping redirect stubs)
+const zhBlogDirs = listEntryDirs("blog", { ignore: new Set(["tags"]) });
+const realZhPost = zhBlogDirs.find((slug) => {
+  const html = readDistText(`blog/${slug}/index.html`);
+  return html !== null && !/http-equiv=["']refresh["']/i.test(html);
+});
+if (!realZhPost) {
+  failures.push("no built article pages found under dist/blog/*/index.html");
+} else {
+  const sampleHtml = readDistText(`blog/${realZhPost}/index.html`);
+  if (sampleHtml !== null) {
+    if (!/<meta\b[^>]*name="description"\s+content="[^"]+"/i.test(sampleHtml)) {
+      failures.push(`built post missing meta description: blog/${realZhPost}`);
+    }
+    if (!/<meta\b[^>]*property="og:description"\s+content="[^"]+"/i.test(sampleHtml)) {
+      failures.push(`built post missing og:description: blog/${realZhPost}`);
+    }
+    if (!sampleHtml.includes('"@type":"BlogPosting"')) {
+      failures.push(`built post missing BlogPosting JSON-LD: blog/${realZhPost}`);
+    }
+    if (!sampleHtml.includes("data-pagefind-body")) {
+      failures.push(`built post missing data-pagefind-body: blog/${realZhPost}`);
+    }
+  }
+}
+
+const zhNotes = listEntryDirs("notes", { ignore: new Set(["list"]) });
+if (zhNotes.length === 0) {
+  failures.push("no built note pages found under dist/notes/*/index.html");
+} else {
+  const sampleNote = readDistText(`notes/${zhNotes[0]}/index.html`);
+  if (sampleNote !== null && !sampleNote.includes("data-note-summary")) {
+    failures.push(`built note missing visible summary (data-note-summary): notes/${zhNotes[0]}`);
+  }
+}
+
+// 4. Bilingual output & search index isolation
+if (bilingual) {
+  const enBlogDirs = listEntryDirs(`${secondaryPrefix}/blog`);
+  const realEnPost = enBlogDirs.find((slug) => {
+    const html = readDistText(`${secondaryPrefix}/blog/${slug}/index.html`);
+    return html !== null && !/http-equiv=["']refresh["']/i.test(html);
+  });
+  if (realEnPost) {
+    const sampleEn = readDistText(`${secondaryPrefix}/blog/${realEnPost}/index.html`);
+    if (sampleEn !== null) {
+      if (!/<html\b[^>]*lang="en"/i.test(sampleEn)) {
+        failures.push(`English post missing lang="en": ${secondaryPrefix}/blog/${realEnPost}`);
+      }
+      if (/<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(sampleEn)) {
+        failures.push(`published English post marked noindex: ${secondaryPrefix}/blog/${realEnPost}`);
+      }
+    }
+  }
+
+  for (const [label, relPath, expectPrefix] of [
+    ["default search.json", "search.json", false],
+    [`${secondaryPrefix}/search.json`, `${secondaryPrefix}/search.json`, true],
   ]) {
-    if (homeMain.includes(removed)) failures.push(`personal homepage retains removed content: ${removed}`);
+    const raw = readDistText(relPath);
+    if (raw !== null) {
+      try {
+        const items = JSON.parse(raw);
+        if (!Array.isArray(items) || items.length === 0) {
+          failures.push(`${label} is empty or not an array`);
+        } else {
+          const prefix = `/${secondaryPrefix}/`;
+          const bad = items.find((item) =>
+            expectPrefix ? !String(item.href || "").startsWith(prefix) : String(item.href || "").startsWith(prefix),
+          );
+          if (bad) failures.push(`${label} leaked cross-locale entry: ${bad.href}`);
+        }
+      } catch (err) {
+        failures.push(`${label} is invalid JSON: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
   }
-  if (!home.includes("bx · Cybersecurity, LLMs &amp; Personal Notes"))
-    failures.push("personal homepage missing updated title");
-}
 
-const cyberGym = readDistHtml("blog/cybergym-ai-security-agent-benchmark/index.html");
-if (cyberGym !== null) {
-  if (!/<picture><source[^>]+cybergym-dataset-metadata[^>]+\.webp/.test(cyberGym))
-    failures.push("CyberGym article missing native responsive WebP source");
-  if (!/<img[^>]+cybergym-dataset-metadata[^>]+loading="lazy"/.test(cyberGym))
-    failures.push("CyberGym article missing lazy fallback image");
-}
-
-for (const [article, image, folder] of [
-  ["notes/k8x9w2m7/index.html", "01-profile-bypass-flow", "l3hctf-best-profile"],
-  ["blog/wechat-miniapp-security-audit/index.html", "08-xcode-development-ui", "miniapp-audit"],
-  ["blog/wechat-miniapp-security-audit/index.html", "13-endpoints-parameters-analysis", "miniapp-audit"],
-]) {
-  const html = readDistHtml(article);
-  if (html !== null) {
-    if (!html.includes(`${image}-800.webp 800w`) || !html.includes(`${image}-1600.webp 1600w`))
-      failures.push(`${article} missing responsive variants for ${image}`);
-    if (!new RegExp(`<img[^>]*${image}\\.png[^>]*loading="(eager|lazy)"`).test(html))
-      failures.push(`${article} missing image loading policy for ${image}`);
-  }
-  for (const width of [800, 1600]) requireBuiltFile(`blog/${folder}/${image}-${width}.webp`);
-}
-
-for (const [file, requiredMarkers, prefix, forbidden] of [
-  [
-    "friends/index.html",
-    [
-      "fp-featured-intro",
-      "friend-blogs",
-      "friend-hnusec",
-      "friend-organizations",
-      "fp-exchange",
-      "fc-tag-row",
-      "self-banner",
-    ],
-    "friends page missing",
-    [],
-  ],
-  [
-    "projects/index.html",
-    ["pj-intro", "project-list", "Wireshark-MCP", "pinwhy", "WxLocated", "bx33661.github.io"],
-    "projects page missing",
-    [],
-  ],
-  [
-    "search/index.html",
-    ["SEARCH / INDEX", "search-surface", "pagefind-search", "search-dialog", "modal-pagefind-search"],
-    "search page missing",
-    [
-      ["sp-orb", "search still renders decorative effects"],
-      ["sm-border-spin", "search still renders decorative effects"],
-    ],
-  ],
-  [
-    "archives/index.html",
-    ["ARCHIVES / CHRONOLOGY", "year-index", "month-entries"],
-    "archive page missing",
-    [["arc-orb", "archive page still renders old decorative hero"]],
-  ],
-  [
-    "galleries/index.html",
-    ["gallery-fullscreen-container", "gallery-container", "查看原图", "峡谷双桥", "经幡穹顶"],
-    "gallery page missing",
-    [["photo-grid", "gallery page still renders replacement photo grid"]],
-  ],
-  [
-    "about/index.html",
-    ["Hey, I'm", "the field of Computer Science", 'aria-labelledby="focus-title"'],
-    "about alias missing",
-    [
-      ["Hainan University", "about page still shows removed school info"],
-      ["University of Chinese Academy of Sciences", "about page still shows removed school info"],
-    ],
-  ],
-  [
-    "blog/wechat-miniapp-security-audit/index.html",
-    ["本文目录", "本文概览", "等 6 个标签", "分享", 'href="https://github.com/bx33661/WxLocated"'],
-    "post detail missing",
-    [
-      ["// contenido", "post detail still contains mixed-language UI labels"],
-      ["Compartir", "post detail still contains mixed-language UI labels"],
-    ],
-  ],
-  [
-    "blog/tags/ctf/index.html",
-    ["主题：", "与「CTF」相关的文章", 'href="/blog/#topics"'],
-    "tag detail page missing localized filtering context",
-    [],
-  ],
-]) {
-  const html = readDistHtml(file);
-  if (html === null) continue;
-  assertMarkers(html, requiredMarkers, prefix);
-  for (const [token, message] of forbidden) {
-    if (html.includes(token)) failures.push(message);
+  const enRss = readDistText(`${secondaryPrefix}/rss.xml`);
+  if (enRss !== null) {
+    if (!/<language>en<\/language>/.test(enRss))
+      failures.push(`${secondaryPrefix}/rss.xml missing <language>en</language>`);
+    if (enRss.includes(`/${secondaryPrefix}/notes/`)) failures.push(`${secondaryPrefix}/rss.xml leaked notes entries`);
   }
 }
 
-const friends = readDistHtml("friends/index.html");
+const rss = readDistText("rss.xml");
+if (rss !== null && !rss.includes("<item>")) {
+  failures.push("rss.xml has no <item> entries");
+}
+
+// 5. Friends count matches FRIEND_GROUPS dynamically
+const friends = readDistText("friends/index.html");
 if (friends !== null) {
+  const expectedFriends = FRIEND_GROUPS.reduce((sum, group) => sum + group.items.length, 0);
   const friendLinks = friends.match(/class="fc(?:\s|")/g) ?? [];
-  if (friendLinks.length !== 20) failures.push(`friends page should preserve 20 links, found ${friendLinks.length}`);
-}
-
-for (const [relativePath, expected] of [
-  ["blog/index.html", "POSTS / ARCHIVE"],
-  ["notes/index.html", "NOTES / INDEX"],
-  ["notes/list/index.html", "NOTES / ARCHIVE"],
-]) {
-  const content = readDistHtml(relativePath);
-  if (content === null) continue;
-  if (!content.includes(expected) || !content.includes("entry-row"))
-    failures.push(`${relativePath} missing unified editorial list`);
-  if (content.includes("card-glow")) failures.push(`${relativePath} still renders article cards`);
-}
-
-const blog = readDistHtml("blog/index.html");
-if (blog !== null) {
-  if (!blog.includes('id="topics"') || !blog.includes("按主题浏览"))
-    failures.push("blog index missing compact topic navigation");
-  if (!/href="\/blog\/tags\/[^"/]+\/"/.test(blog)) failures.push("blog topic navigation missing tag detail links");
-  if (/class="nav-link[^" ]*"[^>]*>Tags</.test(blog)) failures.push("Tags still appears in primary navigation");
-}
-
-for (const name of fs.readdirSync(path.join(repoRoot, "src/data/notes"))) {
-  if (!/\.mdx?$/.test(name)) continue;
-  const source = fs.readFileSync(path.join(repoRoot, "src/data/notes", name), "utf8");
-  const oldSlug = source.match(/^formerBlogSlug:\s*["']?([^\s"']+)["']?/m)?.[1];
-  if (!oldSlug) continue;
-  const newSlug = source.match(/^slug:\s*["']?([^\s"']+)["']?/m)?.[1];
-  if (!newSlug) {
-    failures.push(`moved note missing slug: ${name}`);
-    continue;
+  if (friendLinks.length !== expectedFriends) {
+    failures.push(`friends page rendered ${friendLinks.length} links, expected ${expectedFriends} from FRIEND_GROUPS`);
   }
-  const isEn = /^lang:\s*["']?en["']?/m.test(source);
-  const localePrefix = isEn ? "en/" : "";
-  const noteTarget = `/${localePrefix}notes/${newSlug}/`;
-  requireBuiltFile(`${localePrefix}notes/${newSlug}/index.html`);
-  const html = readDistHtml(`${localePrefix}blog/${oldSlug}/index.html`);
-  if (html !== null && (!/http-equiv=["']refresh["']/i.test(html) || !html.includes(noteTarget)))
-    failures.push(`moved blog URL does not redirect to note: ${localePrefix}blog/${oldSlug}`);
 }
 
-const blogTagsIndex = readDistHtml("blog/tags/index.html");
-if (blogTagsIndex !== null && (!blogTagsIndex.includes("/blog/#topics") || blogTagsIndex.includes("tag-cloud")))
-  failures.push("old tag overview does not redirect to blog topics");
+// 6. Galleries detail pages & optimized images
+const galleriesIndex = readDistText("galleries/index.html");
+if (galleriesIndex !== null && !/href="\/galleries\/[^"/]+\//.test(galleriesIndex)) {
+  failures.push("galleries index does not contain any gallery detail links");
+}
+const galleryDirs = listEntryDirs("galleries");
+if (galleryDirs.length === 0) {
+  failures.push("no gallery detail pages generated under dist/galleries");
+} else {
+  const sampleGallery = readDistText(`galleries/${galleryDirs[0]}/index.html`);
+  if (sampleGallery !== null) {
+    if (!sampleGallery.includes("data-lightbox-trigger")) {
+      failures.push(`gallery detail page missing lightbox triggers: galleries/${galleryDirs[0]}`);
+    }
+    if (!sampleGallery.includes("/_astro/")) {
+      failures.push(`gallery detail page does not reference optimized Astro images: galleries/${galleryDirs[0]}`);
+    }
+  }
+}
 
-if (fs.existsSync(path.join(distDir, "fonts/crt"))) failures.push("removed CRT fonts are still present in dist");
-if (fs.existsSync(path.join(distDir, "schools"))) failures.push("removed school emblems are still present in dist");
-// /projects/ is a single showcase page; the retired per-project docs library (/projects/<slug>/) must stay gone.
+// 7. URL compatibility & legacy redirects
+const notesDir = path.join(repoRoot, "src/data/notes");
+if (fs.existsSync(notesDir)) {
+  for (const name of fs.readdirSync(notesDir)) {
+    if (!/\.mdx?$/.test(name)) continue;
+    const source = fs.readFileSync(path.join(notesDir, name), "utf8");
+    const oldSlug = source.match(/^formerBlogSlug:\s*["']?([^\s"']+)["']?/m)?.[1];
+    if (!oldSlug) continue;
+    const newSlug = source.match(/^slug:\s*["']?([^\s"']+)["']?/m)?.[1];
+    if (!newSlug) {
+      failures.push(`moved note missing slug: ${name}`);
+      continue;
+    }
+    const isEn = /^lang:\s*["']?en["']?/m.test(source);
+    const localePrefix = isEn ? `${secondaryPrefix}/` : "";
+    const noteTarget = `/${localePrefix}notes/${newSlug}/`;
+    requireBuiltFile(`${localePrefix}notes/${newSlug}/index.html`);
+    const redirectHtml = readDistText(`${localePrefix}blog/${oldSlug}/index.html`);
+    if (
+      redirectHtml !== null &&
+      (!/http-equiv=["']refresh["']/i.test(redirectHtml) || !redirectHtml.includes(noteTarget))
+    ) {
+      failures.push(`moved blog URL does not redirect to note: ${localePrefix}blog/${oldSlug}`);
+    }
+  }
+}
+
+const albumIndex = readDistText("album/index.html");
+if (albumIndex !== null && !/\/galleries\/?/.test(albumIndex)) {
+  failures.push("album index does not redirect to /galleries");
+}
+for (const tagRedirect of ["tags/index.html", "blog/tags/index.html"]) {
+  const html = readDistText(tagRedirect);
+  if (html !== null && !html.includes("/blog/#topics")) {
+    failures.push(`${tagRedirect} does not redirect to /blog/#topics`);
+  }
+}
+const legacyTagDirs = listEntryDirs("tags");
+if (legacyTagDirs.length === 0) {
+  failures.push("no legacy tag redirect pages under dist/tags");
+} else {
+  const sampleTag = readDistText(`tags/${legacyTagDirs[0]}/index.html`);
+  if (sampleTag !== null && (!/http-equiv=["']refresh["']/i.test(sampleTag) || !sampleTag.includes("/blog/tags/"))) {
+    failures.push(`legacy tag redirect missing refresh to /blog/tags: tags/${legacyTagDirs[0]}`);
+  }
+}
+
 const projectsDist = path.join(distDir, "projects");
 if (fs.existsSync(projectsDist)) {
   const extra = fs.readdirSync(projectsDist).filter((name) => name !== "index.html");
-  if (extra.length) failures.push(`retired /projects/<slug>/ docs routes still present in dist: ${extra.join(", ")}`);
-}
-
-const sitemap = readDistHtml("sitemap.xml");
-if (sitemap !== null && /\/projects\/[^<\s]+/.test(sitemap))
-  failures.push("sitemap still lists retired /projects/<slug>/ docs pages");
-
-const albumIndex = readDistHtml("album/index.html");
-if (albumIndex !== null && !/\/galleries\/?/.test(albumIndex))
-  failures.push("album index does not redirect to /galleries");
-
-const tagsIndex = readDistHtml("tags/index.html");
-if (tagsIndex !== null && !tagsIndex.includes("/blog/#topics"))
-  failures.push("legacy tags index does not redirect to blog topics");
-
-const tagsDir = path.join(distDir, "tags");
-if (fs.existsSync(tagsDir)) {
-  const tagDirs = fs.readdirSync(tagsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-  if (tagDirs.length === 0) failures.push("no legacy tag redirect pages under dist/tags");
-  else {
-    const sample = path.join("tags", tagDirs[0].name, "index.html");
-    const sampleContent = readDistHtml(sample);
-    if (
-      sampleContent !== null &&
-      (!/http-equiv=["']refresh["']/i.test(sampleContent) || !/\/blog\/tags\//.test(sampleContent))
-    )
-      failures.push(`legacy tag redirect missing refresh to /blog/tags: ${path.join(distDir, sample)}`);
+  if (extra.length) {
+    failures.push(`unexpected sub-routes under dist/projects: ${extra.join(", ")}`);
   }
 }
 
-const headers = readDistHtml("_headers");
-if (headers !== null && (!/giscus\.app/.test(headers) || !/frame-src/.test(headers)))
+// 8. Sitemap, robots, noindex & CSP headers
+const sitemap = readDistText("sitemap.xml");
+if (sitemap !== null) {
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  if (locs.length === 0) failures.push("sitemap.xml contains no <loc> entries");
+  if (locs.some((url) => /\/(about|search|offline)\/$/.test(url))) {
+    failures.push("sitemap.xml includes noncanonical/excluded URL (/about/, /search/, or /offline/)");
+  }
+  if (locs.some((url) => /\/projects\/[^/]+\/?$/.test(url))) {
+    failures.push("sitemap.xml includes retired /projects/<slug>/ route");
+  }
+  if (bilingual && !locs.some((url) => url.endsWith(`/${secondaryPrefix}/`))) {
+    failures.push(`sitemap.xml missing /${secondaryPrefix}/ locale entry`);
+  }
+}
+
+const robots = readDistText("robots.txt");
+if (robots !== null) {
+  if (/Disallow:\s*\/search\/?/i.test(robots))
+    failures.push("robots.txt blocks /search/ (should rely on meta noindex)");
+  if (!/Disallow:\s*\/offline\/?/i.test(robots)) failures.push("robots.txt missing Disallow: /offline/");
+  if (!/^Sitemap:/m.test(robots)) failures.push("robots.txt missing Sitemap directive");
+}
+
+for (const searchPath of ["search/index.html", ...(bilingual ? [`${secondaryPrefix}/search/index.html`] : [])]) {
+  const searchHtml = readDistText(searchPath);
+  if (searchHtml !== null && !/<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(searchHtml)) {
+    failures.push(`${searchPath} missing meta robots noindex`);
+  }
+}
+
+const headers = readDistText("_headers");
+if (headers !== null && (!/giscus\.app/.test(headers) || !/frame-src/.test(headers))) {
   failures.push("dist/_headers CSP missing giscus.app / frame-src allowlist");
-
-const galleriesIndex = readDistHtml("galleries/index.html");
-if (galleriesIndex !== null && !/href="\/galleries\/[^"/]+\//.test(galleriesIndex))
-  failures.push("galleries index does not contain any gallery detail links");
-
-const galleriesDir = path.join(distDir, "galleries");
-if (fs.existsSync(galleriesDir)) {
-  const galleryDirs = fs.readdirSync(galleriesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-  if (galleryDirs.length === 0) {
-    failures.push("no gallery detail pages generated under dist/galleries");
-  } else {
-    const sample = path.join("galleries", galleryDirs[0].name, "index.html");
-    const detailContent = readDistHtml(sample);
-    if (detailContent !== null) {
-      if (!/data-lightbox-trigger/.test(detailContent))
-        failures.push(`gallery detail page missing lightbox triggers: ${path.join(distDir, sample)}`);
-      if (!/\/_astro\//.test(detailContent))
-        failures.push(`gallery detail page does not reference optimized Astro images: ${path.join(distDir, sample)}`);
-    }
-  }
-} else {
-  failures.push("dist/galleries directory missing");
 }
 
 const elapsed = formatDuration(performance.now() - startedAt);
-console.log(banner("Dist Smoke Check", "Verifying built HTML, sitemaps, feeds, search & headers"));
+console.log(banner("Dist Smoke Check", "Verifying built routes, redirects, i18n, SEO, Pagefind & headers"));
 console.log(section("Summary"));
 console.log(
   table([
-    [c.cyan("HTML cached"), String(htmlCache.size)],
+    [c.cyan("Blog / Notes"), `${zhBlogDirs.length} blog dirs · ${zhNotes.length} notes`],
+    [c.cyan("Files Checked"), String(fileCache.size)],
     [c.cyan("Failures"), failures.length === 0 ? c.green("0") : c.red(String(failures.length))],
     [c.cyan("Elapsed"), elapsed],
   ]),
 );
+
 if (failures.length > 0) {
   console.log(section("Failures"));
   for (const failure of failures) console.error(statusLine("error", "Fail", failure));

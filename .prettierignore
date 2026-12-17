@@ -11,4 +11,3 @@ package-lock.json
 src/shaders/**
 src/content/blog/**
 src/data/notes/**
-scripts/english-corpus.json

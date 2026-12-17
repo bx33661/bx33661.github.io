@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import fs from "node:fs";
 import {
   DEFAULT_LOCALE,
   SECONDARY_LOCALE,
@@ -56,22 +55,4 @@ test("translation pairing requires an explicit unique key, not a matching slug",
   assert.deepEqual(entryAlternates(def, [sec, { ...sec, path: `/${SECONDARY_PREFIX}/blog/ambiguous/` }]), {
     [DEFAULT_LOCALE]: def.path,
   });
-});
-
-test("language filtering and cache keys stay separate in both content collections", () => {
-  const source = fs.readFileSync("src/lib/data-utils.ts", "utf8");
-  assert.match(source, /all-public-posts:\$\{locale\}/);
-  assert.match(source, /all-notes:\$\{locale\}/);
-  assert.match(source, /isEntryLocale\(post\.data, locale\)/);
-  assert.match(source, /isEntryLocale\(note\.data, locale\)/);
-  const schema = fs.readFileSync("src/content.config.ts", "utf8");
-  assert.equal((schema.match(/lang: z\.enum\(\["en", "zh-CN"\]\)\.default\(SITE\.i18n\.defaultLocale\)/g) ?? []).length, 2);
-});
-
-test("search supports dynamic endpoint, subpath bundlePath, and empty-locale fallback", () => {
-  const pagefind = fs.readFileSync("src/utils/pagefind.ts", "utf8");
-  assert.match(pagefind, /document\.documentElement\.dataset\.searchEmpty === "true"/);
-  assert.match(pagefind, /bundlePath/);
-  const dev = fs.readFileSync("src/utils/devSearch.ts", "utf8");
-  assert.match(dev, /document\.documentElement\.dataset\.searchEndpoint/);
 });

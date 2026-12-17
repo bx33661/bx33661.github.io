@@ -12,8 +12,8 @@
 
 为避免本地校验与 CI 浏览器测试请求外网统计接口：
 
-1. `npm run verify:quick` 与 `npm run verify:full` 会强制设置 `PUBLIC_ENABLE_ANALYTICS=false` 与 `PUBLIC_ENABLE_COMMENTS=false`。
-2. 在 GitHub Actions（[`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)）的 `main` 分支部署流程中，若仓库变量 `vars.PUBLIC_ENABLE_ANALYTICS == 'true'` 或 `vars.PUBLIC_ENABLE_COMMENTS == 'true'`，将在 `verify:full` 通过后执行一次正式环境重编（`npm run build && npm run smoke:dist`），确保线上产物应用生产环境变量。
+1. 本地 `npm run verify:full` 会设置 `PUBLIC_ENABLE_ANALYTICS=false` 与 `PUBLIC_ENABLE_COMMENTS=false`。
+2. 在 GitHub Actions（[`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)）中，`build` Job 携带生产环境变量执行单次 `npm run build && npm run smoke:dist`；当变更涉及 UI、代码或 `.mdx` 时，直接对这份生产 `dist/` 运行 `npm run verify:visual`，并在 Playwright 层拦截所有非同源请求（`blockExternalRequests`），既保证验证的是最终上线产物，又不会向外部统计或评论接口发包。
 
 ## 若需接入第三方统计脚本
 
