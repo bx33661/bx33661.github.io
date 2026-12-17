@@ -1,10 +1,30 @@
 {
   "pushed": [
-    "https://www.bx33661.com/notes/list/"
+    "https://www.bx33661.com/notes/list/",
+    "https://www.bx33661.com/blog/jev-gemini-decision-security/",
+    "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/",
+    "https://www.bx33661.com/blog/introducing-pinwhy/",
+    "https://www.bx33661.com/blog/wifi-security-notes/",
+    "https://www.bx33661.com/blog/websocket-handshake-message-replay/",
+    "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/",
+    "https://www.bx33661.com/blog/cybergym-ai-security-agent-benchmark/",
+    "https://www.bx33661.com/blog/threat-modeling-and-trust-boundaries/",
+    "https://www.bx33661.com/blog/wechat-miniapp-security-audit/"
   ],
   "fingerprints": {
-    "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34"
+    "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
+    "https://www.bx33661.com/blog/jev-gemini-decision-security/": "00739bca1c7154a00e6268d833307701747f58eea68d9fb21bc6741ccd0dd6ea",
+    "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/": "f329b0479aba8e64499475d2ca5edcd4b944de4ec260a2e03f104e40c775b28b",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/": "f2955e95865e298c75da56172ad4a3a09c37b32d61f52d9e2d6266e6e10a502c",
+    "https://www.bx33661.com/blog/introducing-pinwhy/": "fe060558540218adcdcbdde73fcc96c7f3779f78e19ec92670019d9fdccf4f2f",
+    "https://www.bx33661.com/blog/wifi-security-notes/": "db7c16bd2dc24eb1b73d75a1746f60b68913c5e0071fe452b1850752f4a7afea",
+    "https://www.bx33661.com/blog/websocket-handshake-message-replay/": "36a3a3a131e18ce5303f28cb93ce3492889c7fb0f72aaf7cd9ea8f74c09205c4",
+    "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/": "62795b7e0c96be860689f016ae052c5cf9e633f48effdcb36f07f5d457d301fe",
+    "https://www.bx33661.com/blog/cybergym-ai-security-agent-benchmark/": "958898ed94fe14705ad58abe150e017cd2b642d482cd3d0c5213bb6ba753a14f",
+    "https://www.bx33661.com/blog/threat-modeling-and-trust-boundaries/": "0a8cf734406682176e0ad337e83a14cd1c98403b10f9ec032f580813858bffad",
+    "https://www.bx33661.com/blog/wechat-miniapp-security-audit/": "c4412e0de4d32fd6af5270c3f92a7752f40636b99ec7a845e82e126d1d3b1cbc"
   },
-  "lastPushAt": "2026-12-16T14:52:44.512Z",
+  "lastPushAt": "2026-12-17T04:10:47.949Z",
   "ledgerVersion": 1
 }
