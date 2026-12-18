@@ -1,0 +1,222 @@
+---
+import { localeFromPath } from "@/i18n";
+import "@/styles/visual-tree.css";
+
+interface Props {
+  section: "legend" | "act-tree" | "act-bagging" | "act-boosting" | "workbenches" | "boot";
+}
+
+const { section } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+---
+
+{
+  section === "legend" && (
+    <div class="vt-legend not-prose" data-locale={locale} aria-label="视觉语义图例">
+      <span class="vt-legend-tag">图例</span>
+      <span class="vt-legend-item"><i class="vt-swatch" /> 一瓶红酒</span>
+      <span class="vt-legend-item"><i class="vt-swatch tri" /> 化验和分数对不上</span>
+      <span class="vt-legend-item"><i class="vt-swatch blue" /> 当前预测</span>
+      <span class="vt-legend-item"><i class="vt-swatch amber" /> 还没猜中的部分</span>
+      <span class="vt-legend-item"><i class="vt-swatch green" /> 专家之间的散布</span>
+    </div>
+  )
+}
+
+{
+  section === "act-tree" && (
+    <div class="vx-scrolly-act vt-scrolly-act not-prose" data-vt-act="tree" data-locale={locale}>
+      <div class="vt-stage">
+        <div class="vt-stage-card">
+          <header class="vt-stage-head">
+            <span class="vt-kicker">单棵深树</span>
+            <span class="vt-metric" id="vt-metric-tree">74 瓶</span>
+          </header>
+          <div class="vt-canvas-viewport" data-pagefind-ignore>
+            <canvas id="vt-canvas-tree" class="vt-canvas" width="760" height="500" aria-label="红酒样例与单棵深树"></canvas>
+            <div class="vt-tip"></div>
+          </div>
+          <p class="vt-caption" id="vt-caption-tree">每一点是一瓶红酒。三角是化验和分数对不上的瓶子。</p>
+        </div>
+      </div>
+      <div class="vt-prose">
+        <div class="vt-step active" data-step="0">
+          <div class="vt-step-index">01 · 样例</div>
+          <h3>先把瓶子摆到图上</h3>
+          <p>横轴是酒精度，纵轴是品酒师给的分数。空心点是普通瓶子，三角是三类对不上的瓶子：酒精度已经很高分数却低，酒精度很低分数却高，挥发性酸很高分数也高。</p>
+          <p>点一个三角，能看到这瓶在原表里的行号、酒精度、挥发性酸和品质分。手机上直接点，不靠悬停。</p>
+        </div>
+        <div class="vt-step" data-step="1">
+          <div class="vt-step-index">02 · 记住少数</div>
+          <h3>深树会把少数瓶子记进叶子</h3>
+          <p>一条可以长深的回归树，会把「酒精度 ≥ 12、品质 ≤ 5」的那几瓶单独装进叶子。蓝线是这些样例附近的平均预测，在那一段被拉到它们的分数上。</p>
+        </div>
+        <div class="vt-step" data-step="2">
+          <div class="vt-step-index">03 · 抽走再看</div>
+          <h3>抽走这几瓶，预测会跳</h3>
+          <p>把图上这 8 瓶从拟合里拿掉，再画一条线。琥珀色竖线是同一瓶在拿掉前后的预测差。旁边的高酒精度瓶子分数更高，所以预测往上跳。</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  section === "act-bagging" && (
+    <div class="vx-scrolly-act vt-scrolly-act vt-flip not-prose" data-vt-act="bag" data-locale={locale}>
+      <div class="vt-stage">
+        <div class="vt-stage-card">
+          <header class="vt-stage-head">
+            <span class="vt-kicker">平行投票</span>
+            <span class="vt-metric" id="vt-metric-bag">1 人</span>
+          </header>
+          <div class="vt-canvas-viewport" data-pagefind-ignore>
+            <canvas id="vt-canvas-bag" class="vt-canvas" width="760" height="500" aria-label="多位专家的投票散布"></canvas>
+            <div class="vt-tip"></div>
+          </div>
+          <p class="vt-caption" id="vt-caption-bag">一位专家只看三项化验。绿带是他一个人的误差。</p>
+        </div>
+      </div>
+      <div class="vt-prose">
+        <div class="vt-step active" data-step="0">
+          <div class="vt-step-index">01 · 一个人</div>
+          <h3>200 个独立专家，先看一位</h3>
+          <p>Bagging 把同一张表复印很多份。每位专家有放回地抽瓶子，并且只看 11 项化验里的 3 项。一个人的时候，预测离真正的分数还远，绿带很宽。</p>
+        </div>
+        <div class="vt-step" data-step="1">
+          <div class="vt-step-index">02 · 八个人</div>
+          <h3>八条线开始互相岔开</h3>
+          <p>浅色的是八位专家各自的预测，蓝线是他们的平均。谁抽到了几乎帮不上忙的列，谁的线就偏开。平均还站不稳。</p>
+        </div>
+        <div class="vt-step" data-step="2">
+          <div class="vt-step-index">03 · 两百个人</div>
+          <h3>平均稳住了，弯还在</h3>
+          <p>200 个人一起投票，绿带按 1/√人数收窄。那几瓶对不上的三角还在原处：投票把抖动压下去，没有把酒精度和分数之间的弯拉直。</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  section === "act-boosting" && (
+    <div class="vx-scrolly-act vt-scrolly-act not-prose" data-vt-act="boost" data-locale={locale}>
+      <div class="vt-stage">
+        <div class="vt-stage-card">
+          <header class="vt-stage-head">
+            <span class="vt-kicker">接力刷错题</span>
+            <span class="vt-metric" id="vt-metric-boost">第 1 棒</span>
+          </header>
+          <div class="vt-canvas-viewport" data-pagefind-ignore>
+            <canvas id="vt-canvas-boost" class="vt-canvas" width="760" height="500" aria-label="接力拟合残差"></canvas>
+            <div class="vt-tip"></div>
+          </div>
+          <p class="vt-caption" id="vt-caption-boost">第 1 棒。琥珀竖线是还没改掉的偏差。</p>
+        </div>
+      </div>
+      <div class="vt-prose">
+        <div class="vt-step active" data-step="0">
+          <div class="vt-step-index">01 · 第一棒</div>
+          <h3>先猜一个分数</h3>
+          <p>Boosting 只留一条预测。第一棒拟合品质分。琥珀竖线从瓶子的真实分数连到当前预测，就是这一棒还没猜中的部分。</p>
+        </div>
+        <div class="vt-step" data-step="1">
+          <div class="vt-step-index">02 · 第三棒</div>
+          <h3>下一棒只改剩下的错</h3>
+          <p>第二棒、第三棒不再重猜整瓶酒，只去拟合上一棒的残差，再乘上学习率 0.8 加回去。竖线变短，平均偏差下降。</p>
+        </div>
+        <div class="vt-step" data-step="2">
+          <div class="vt-step-index">03 · 第六棒</div>
+          <h3>串行，所以一棒等一棒</h3>
+          <p>到第六棒，竖线更短。这和投票不一样：专家不能同时算，后一棒必须看见前一棒剩下的错。</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  section === "workbenches" && (
+    <div class="vt-workbenches not-prose" data-pagefind-ignore data-locale={locale}>
+      <section class="vt-workbench" aria-labelledby="vt-vote-title">
+        <div class="vt-wb-kicker">工作台 01</div>
+        <h3 id="vt-vote-title">投票，还是接力</h3>
+        <p class="vt-lead">同一批 74 瓶。切换之后图立刻换，不再重新训练。</p>
+        <div class="vt-seg" role="group" aria-label="投票或接力">
+          <button type="button" data-vt-mode="bag" aria-pressed="true">平行投票</button>
+          <button type="button" data-vt-mode="boost" aria-pressed="false">接力刷错题</button>
+        </div>
+        <div data-vt-panel="bag">
+          <div class="vt-seg" role="group" aria-label="专家人数">
+            <button type="button" data-vt-experts="1" aria-pressed="true">1 人</button>
+            <button type="button" data-vt-experts="8" aria-pressed="false">8 人</button>
+            <button type="button" data-vt-experts="40" aria-pressed="false">40 人</button>
+            <button type="button" data-vt-experts="200" aria-pressed="false">200 人</button>
+          </div>
+        </div>
+        <div data-vt-panel="boost" hidden>
+          <div class="vt-controls">
+            <button type="button" id="vt-round-prev">上一棒</button>
+            <span class="vt-metric" id="vt-round-label">第 1 棒 / 6</span>
+            <button type="button" id="vt-round-next">下一棒</button>
+          </div>
+          <div class="vt-seg" role="group" aria-label="挥发性酸分桶">
+            <button type="button" data-vt-bins="raw" aria-pressed="true">原始</button>
+            <button type="button" data-vt-bins="bins8" aria-pressed="false">8 桶</button>
+            <button type="button" data-vt-bins="bins32" aria-pressed="false">32 桶</button>
+          </div>
+        </div>
+        <div class="vt-stage-card">
+          <header class="vt-stage-head">
+            <span class="vt-kicker">当前画面</span>
+            <span class="vt-metric" id="vt-metric-vote">1 人</span>
+          </header>
+          <div class="vt-canvas-viewport">
+            <canvas id="vt-canvas-vote" class="vt-canvas" width="760" height="500" aria-label="投票与接力工作台"></canvas>
+            <div class="vt-tip"></div>
+          </div>
+          <p class="vt-caption" id="vt-caption-vote">一位专家只看三项化验。</p>
+        </div>
+      </section>
+
+      <section class="vt-workbench" aria-labelledby="vt-grow-title">
+        <div class="vt-wb-kicker">工作台 02</div>
+        <h3 id="vt-grow-title">怎么长，以及罚多重</h3>
+        <p class="vt-lead">横轴仍是酒精度，纵轴换成挥发性酸。点的颜色按品质分。刀口是事先算好的，滑杆只改叶子上的数。</p>
+        <div class="vt-seg" role="group" aria-label="长树方式">
+          <button type="button" data-vt-grow="leaf" aria-pressed="true">leaf-wise · LightGBM</button>
+          <button type="button" data-vt-grow="depth" aria-pressed="false">depth-wise · XGBoost</button>
+          <button type="button" data-vt-grow="oblivious" aria-pressed="false">oblivious · CatBoost</button>
+        </div>
+        <div class="vt-controls">
+          <button type="button" id="vt-grow-step">再劈一片</button>
+          <button type="button" id="vt-grow-reset">回到第一步</button>
+        </div>
+        <label class="vt-slider">
+          <span>reg_alpha</span>
+          <input id="vt-alpha" type="range" min="0" max="3" step="0.05" value="0" />
+          <output id="vt-alpha-out">0.00</output>
+        </label>
+        <label class="vt-slider">
+          <span>reg_lambda</span>
+          <input id="vt-lambda" type="range" min="0" max="10" step="0.1" value="0" />
+          <output id="vt-lambda-out">0.0</output>
+        </label>
+        <div class="vt-stage-card">
+          <header class="vt-stage-head">
+            <span class="vt-kicker">刀口</span>
+            <span class="vt-metric" id="vt-metric-grow">1 片叶子</span>
+          </header>
+          <div class="vt-canvas-viewport">
+            <canvas id="vt-canvas-grow" class="vt-canvas" width="760" height="500" aria-label="三种长树方式"></canvas>
+            <div class="vt-tip"></div>
+          </div>
+          <p class="vt-caption" id="vt-caption-grow">leaf-wise：每次只劈增益最大的那一片。</p>
+        </div>
+        <p class="vt-readout" id="vt-leaf-readout">叶子分数还没惩罚。</p>
+      </section>
+    </div>
+  )
+}
+
+{section === "boot" && <script>import "@/scripts/visual-tree";</script>}
