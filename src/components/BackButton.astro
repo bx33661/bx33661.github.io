@@ -5,8 +5,8 @@ import { SITE } from "@/config.ts";
 import { DEFAULT_LOCALE, SECONDARY_PREFIX, localeFromPath, localizedPath } from "@/i18n";
 import { ui } from "@/i18n/ui";
 
-type Props = { currentTitle?: string };
-const { currentTitle } = Astro.props;
+type Props = { currentTitle?: string; interactive?: boolean };
+const { currentTitle, interactive = false } = Astro.props;
 
 const locale = localeFromPath(Astro.url.pathname);
 const t = ui(locale);
@@ -19,7 +19,8 @@ const isSecondary = locale !== DEFAULT_LOCALE;
       <div class="nav-bar-back mt-6 mb-2 flex items-center gap-3 overflow-hidden">
         <a
           id="back-button"
-          href={localizedPath("/", locale)}
+          href={localizedPath(interactive ? "/interactive/" : "/", locale)}
+          data-interactive={interactive ? "true" : undefined}
           data-secondary-prefix={SECONDARY_PREFIX}
           data-is-secondary={isSecondary ? "true" : "false"}
           class="back-btn group border-border/30 bg-muted/10 hover:border-accent/40 hover:bg-accent/5 hover:text-accent hover:shadow-accent/10 inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-all duration-200 hover:shadow-sm"
@@ -28,7 +29,7 @@ const isSecondary = locale !== DEFAULT_LOCALE;
           <span>{t.back}</span>
         </a>
 
-        <Breadcrumb embedded currentTitle={currentTitle} />
+        <Breadcrumb {interactive} embedded currentTitle={currentTitle} />
       </div>
     </div>
   )
@@ -47,7 +48,7 @@ const isSecondary = locale !== DEFAULT_LOCALE;
 
   onAstroPage(() => {
     const backButton = document.querySelector<HTMLAnchorElement>("#back-button");
-    if (!backButton) return;
+    if (!backButton || backButton.dataset.interactive) return;
     const backUrl = internalBackPath(
       readStorage(() => sessionStorage, "backUrl"),
       location.origin,

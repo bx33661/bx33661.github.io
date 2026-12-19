@@ -1,0 +1,193 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+
+import { SITE } from "@/config";
+import { localeFromPath, localizedPath } from "@/i18n";
+import { getAllPostSlugs } from "@/lib/data-utils";
+import Experiment from "./Experiment";
+import Plate from "./Plate.astro";
+import "./collection.css";
+
+const locale = localeFromPath(Astro.url.pathname);
+const en = locale === "en";
+const title = en ? "Interactive Essays" : "交互视界";
+const description = en ? "Explore ideas through diagrams you can change." : "用可以触碰的图形，探索复杂的知识。";
+const topics = new Map([
+  ["machine-learning", en ? "Machine learning" : "机器学习"],
+  ["security", en ? "Web security" : "网络安全"],
+]);
+const essays = (await getAllPostSlugs(locale))
+  .flatMap(({ slug, post }) => {
+    const info = post.data.interactive;
+    if (!info) return [];
+    const topic = topics.get(info.category) ?? info.category;
+    return [
+      {
+        ...info,
+        topic,
+        label: info.label ?? post.data.title,
+        caption: info.caption ?? post.data.description,
+        keywords: [post.data.title, ...post.data.tags, info.category].join(" "),
+        date: post.data.pubDatetime.toISOString().slice(0, 10),
+        href: localizedPath("/blog/" + encodeURIComponent(slug) + "/", locale),
+      },
+    ];
+  })
+  .sort(
+    (a, b) =>
+      Number(!!b.featured) - Number(!!a.featured) ||
+      (a.order ?? Infinity) - (b.order ?? Infinity) ||
+      b.date.localeCompare(a.date),
+  );
+const groups = new Map<string, number>();
+for (const e of essays) groups.set(e.topic, (groups.get(e.topic) ?? 0) + 1);
+const first = essays[0];
+const showLab = !en && first?.featured && first.cover === "descent";
+const fmt = (n: number) => String(n).padStart(2, "0");
+const search = en ? "Search essays" : "搜索文章";
+const topicLabel = en ? "All topics" : "全部主题";
+---
+
+<Layout title={title + " | " + SITE.title} description={description}>
+  <Header />
+  <main id="main-content" class="ie-page" data-en={en}>
+    <essay-gallery>
+      <div class="ie-edition">
+        <h1>{en ? "Interactive " : "交互"}<em>{en ? "Essays" : "视界"}</em></h1>
+        <span>{en ? "BX / VISUAL JOURNAL" : "INTERACTIVE ESSAYS"}</span>
+        {showLab && <a href="#collection">作品图鉴　↓</a>}
+      </div>
+      {
+        showLab && (
+          <section class="ie-feature" aria-label="本期实验">
+            <Experiment href={first.href} topic={first.topic} label={first.label} client:load />
+          </section>
+        )
+      }
+      <section id="collection" aria-label={en ? "Essay collection" : "文章目录"}>
+        <div class="ie-line">
+          <h2>{en ? "Collection" : "作品图鉴"}<sup aria-live="polite">{fmt(essays.length)}</sup></h2>
+          <div class="ie-tools" data-compact={essays.length <= 6}>
+            <label class="ie-query">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+                ><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg
+              >
+              <input type="search" aria-label={search} placeholder={search} />
+            </label>
+            <select class="ie-sort" aria-label={en ? "Sort by" : "排序"}>
+              <option value="curated">{en ? "Curated" : "推荐排序"}</option>
+              <option value="new">{en ? "Newest" : "最新发布"}</option>
+              <option value="old">{en ? "Oldest" : "最早发布"}</option>
+            </select>
+            <button type="button" class="ie-view" aria-label={en ? "List view" : "列表视图"} aria-pressed="false">
+              <svg
+                viewBox="0 0 20 20"
+                width="19"
+                height="19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                aria-hidden="true"
+              >
+                <path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11"></path>
+                <path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"></path></svg
+              >
+            </button>
+          </div>
+        </div>
+        {
+          groups.size > 1 && (
+            <div class="ie-tabs">
+              <button aria-pressed="true" data-filter="">
+                {en ? "All" : "全部"} <small>{essays.length}</small>
+              </button>
+              {Array.from(groups)
+                .slice(0, 4)
+                .map(([topic, n]) => (
+                  <button data-filter={topic} aria-pressed="false">
+                    {topic} <small>{n}</small>
+                  </button>
+                ))}
+              {groups.size > 4 && (
+                <select aria-label={topicLabel}>
+                  <option value="">{topicLabel}</option>
+                  {Array.from(groups).map(([topic, n]) => (
+                    <option value={topic}>
+                      {topic} · {n}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )
+        }
+        <div class="ie-grid">
+          {
+            essays.map((item, i) => (
+              <article
+                data-topic={item.topic}
+                data-art={item.cover}
+                data-keywords={item.keywords}
+                data-date={item.date}
+                style={
+                  item.cover === "auto"
+                    ? "--hue:" + Array.from(item.href).reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 0)
+                    : undefined
+                }
+              >
+                <a href={item.href}>
+                  <div class="ie-cover">
+                    <Plate kind={item.cover} index={i} seed={item.href} />
+                    <span class="ie-index">FIG. {fmt(i + 1)}</span>
+                    {item.featured && <span class="ie-pick">{en ? "Featured" : "本期精选"}</span>}
+                  </div>
+                  <div class="ie-meta">
+                    <div class="ie-topic">
+                      {item.topic}
+                      <i />
+                      {item.subtitle?.toUpperCase() ?? item.date}
+                    </div>
+                    <h3>
+                      <>
+                        <span>{item.label}</span>
+                        <span aria-hidden="true">↗</span>
+                      </>
+                    </h3>
+                    <p>{item.caption}</p>
+                  </div>
+                </a>
+              </article>
+            ))
+          }
+        </div>
+        <div class="ie-empty" hidden>
+          <p>{en ? "No matching essays." : "未找到匹配的文章。"}</p><button>{en ? "Clear filters" : "清除筛选"}</button>
+        </div>
+        <nav class="ie-pages" hidden aria-label={en ? "Pages" : "作品分页"}>
+          <button data-step="-1">{en ? "Previous" : "上一页"}</button>
+          <span aria-live="polite"></span>
+          <button data-step="1">{en ? "Next" : "下一页"}</button>
+        </nav>
+      </section>
+    </essay-gallery>
+  </main>
+  <Footer />
+</Layout>
+<script>
+  import { mountGallery } from "./gallery";
+  if (!customElements.get("essay-gallery"))
+    customElements.define(
+      "essay-gallery",
+      class extends HTMLElement {
+        cleanup?: () => void;
+        connectedCallback() {
+          this.cleanup = mountGallery(this);
+        }
+        disconnectedCallback() {
+          this.cleanup?.();
+        }
+      },
+    );
+</script>

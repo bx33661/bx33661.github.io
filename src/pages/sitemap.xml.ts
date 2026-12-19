@@ -46,6 +46,7 @@ export async function GET(context: APIContext) {
   const staticPages: SitemapUrl[] = [
     { url: `${origin}${withBase("/")}`, changefreq: "daily", priority: "1.0" },
     { url: `${origin}${withBase("/blog/")}`, changefreq: "daily", priority: "0.9" },
+    { url: `${origin}${withBase("/interactive/")}`, changefreq: "weekly", priority: "0.8" },
     ...(SITE.features.notes
       ? [
           { url: `${origin}${withBase("/notes/")}`, changefreq: "weekly", priority: "0.8" },
@@ -76,6 +77,7 @@ export async function GET(context: APIContext) {
   const secondaryPages: SitemapUrl[] = BILINGUAL_ENABLED
     ? [
         localizedPath("/", SECONDARY_LOCALE),
+        localizedPath("/interactive/", SECONDARY_LOCALE),
         ...(secondaryPosts.length
           ? [
               localizedPath("/blog/", SECONDARY_LOCALE),

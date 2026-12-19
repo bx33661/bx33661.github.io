@@ -1,0 +1,9 @@
+---
+import Collection from "@/components/essays/Collection.astro";
+import { BILINGUAL_ENABLED, SECONDARY_PREFIX } from "@/i18n";
+export function getStaticPaths() {
+  return BILINGUAL_ENABLED ? [{ params: { locale: SECONDARY_PREFIX } }] : [];
+}
+---
+
+<Collection />

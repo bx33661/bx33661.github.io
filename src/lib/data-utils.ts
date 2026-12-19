@@ -54,6 +54,11 @@ export async function getAllPosts(locale: Locale = DEFAULT_LOCALE): Promise<Coll
   );
 }
 
+// Only filter section indexes. Slugs, search, feeds and archives include both sections.
+export async function getBlogPosts(locale: Locale = DEFAULT_LOCALE) {
+  return (await getAllPosts(locale)).filter((post) => !post.data.interactive);
+}
+
 export async function getAllPostSlugs(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Array<{ slug: string; post: CollectionEntry<"blog"> }>> {

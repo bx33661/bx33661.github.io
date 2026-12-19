@@ -58,6 +58,7 @@ export function sectionAlternates(pathname: string): LanguagePaths {
 
   const enabledSections = [
     "blog",
+    "interactive",
     ...(SITE.features.notes ? ["notes"] : []),
     ...(SITE.features.archives ? ["archives"] : []),
     ...(SITE.features.search ? ["search"] : []),

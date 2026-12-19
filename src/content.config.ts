@@ -28,6 +28,17 @@ const blog = defineCollection({
         description: z.string(),
         canonicalURL: z.string().optional(),
         hideEditPost: z.boolean().optional(),
+        interactive: z
+          .object({
+            category: z.string().trim().min(1),
+            cover: z.enum(["neural", "descent", "trees", "browser", "auto"]).default("auto"),
+            subtitle: z.string().trim().min(1).optional(),
+            label: z.string().trim().min(1).optional(),
+            caption: z.string().trim().min(1).optional(),
+            featured: z.boolean().optional(),
+            order: z.number().int().optional(),
+          })
+          .optional(),
         evergreen: z.boolean().optional(),
         links: z
           .array(

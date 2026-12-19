@@ -14,7 +14,7 @@ import Pagination from "@/components/Pagination.astro";
 import { groupPostsByTag } from "@/utils/getUniqueTags";
 import { getLocalizedTagPath, getVisiblePostTags } from "@/utils/tagPath";
 import { SITE } from "@/config.ts";
-import { getAllPosts } from "@/lib/data-utils";
+import { getBlogPosts } from "@/lib/data-utils";
 import { getPath } from "@/utils/getPath";
 import { resolveLegacyPostSlug } from "@/utils/legacySlug";
 import { isInteractivePost } from "@/utils/readingTime";
@@ -28,7 +28,7 @@ const locale = localeFromPath(Astro.url.pathname);
 const t = ui(locale);
 const totalPosts = page.total;
 const pageData = page.data;
-const topicPosts = page.currentPage === 1 ? await getAllPosts(locale) : [];
+const topicPosts = page.currentPage === 1 ? await getBlogPosts(locale) : [];
 const topics = groupPostsByTag(topicPosts)
   .map(({ tag, tagName, posts }) => ({ tag, tagName, count: posts.length }))
   .filter(({ count }) => count >= SITE.topicMinPosts)
@@ -96,7 +96,7 @@ const topics = groupPostsByTag(topicPosts)
             date={post.data.pubDatetime}
             updatedDate={post.data.modDatetime}
             variant="blog"
-            interactive={isInteractivePost(post.body)}
+            interactive={!!post.data.interactive || isInteractivePost(post.body)}
             tags={getVisiblePostTags(post.data.tags).map((tag) => ({
               label: tag,
               href: getLocalizedTagPath(tag, locale),

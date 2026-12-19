@@ -36,7 +36,11 @@ type Props = {
   posts: CollectionEntry<"blog">[];
 };
 
-const { post, posts } = Astro.props;
+const { post, posts: published } = Astro.props;
+const interactive = !!post.data.interactive;
+const posts = published.filter((item) => !!item.data.interactive === interactive);
+const sectionHref = localizedPath(interactive ? "/interactive/" : "/blog/", locale);
+const tagHref = (tag: string) => interactive ? sectionHref + "?q=" + encodeURIComponent(tag) + "#collection" : getLocalizedTagPath(tag, locale);
 const postSlug = resolveLegacyPostSlug(post);
 const postPath = (id: string, filePath: string | undefined, slug: string) =>
   localizedPath(getPath(id, filePath, true, slug), locale);
@@ -127,21 +131,21 @@ const nextPost =
 ---
 
 <Layout {...layoutProps}>
-  <Header />
-  <BackButton currentTitle={title} />
+  <Header {interactive} />
+  <BackButton currentTitle={title} {interactive} />
   <main
     id="main-content"
     transition:name="reading-surface"
     transition:animate={readingTransition}
     class:list={["post-page app-layout relative pb-12", { "mt-8": !SITE.showBackButton }]}
     data-reading-minutes={readingMinutes}
-    data-reading-back-default={localizedPath("/blog/", locale)}
+    data-reading-back-default={sectionHref}
     data-pagefind-body
   >
     <!-- Post header section -->
     <header class="post-header">
       <p class="post-kicker" data-pagefind-ignore>
-        <span aria-hidden="true"></span>{t.writing}
+        <span aria-hidden="true"></span>{interactive ? (locale === "en" ? "INTERACTIVE ESSAYS" : "INTERACTIVE / 交互视界") : t.writing}
       </p>
       <h1
         transition:name={articleTransitionName(postPath(post.id, post.filePath, postSlug))}
@@ -180,7 +184,7 @@ const nextPost =
             tags.length > 0 && (
               <>
                 <span class="post-byline-sep" aria-hidden="true">/</span>
-                <a href={getLocalizedTagPath(tags[0], locale)} class="post-primary-topic">
+                <a href={tagHref(tags[0])} class="post-primary-topic">
                   {tags[0]}
                 </a>
               </>
@@ -336,7 +340,7 @@ const nextPost =
         <div class="flex flex-wrap justify-center gap-2 sm:justify-start">
           {
             tags.slice(0, VISIBLE_TAG_LIMIT).map((tag: string) => (
-              <a href={getLocalizedTagPath(tag, locale)} class="post-tag-badge post-footer-tag">
+              <a href={tagHref(tag)} class="post-tag-badge post-footer-tag">
                 <span aria-hidden="true">#</span>
                 {tag}
               </a>
@@ -344,7 +348,7 @@ const nextPost =
           }
           {
             tags.slice(VISIBLE_TAG_LIMIT).map((tag: string) => (
-              <a href={getLocalizedTagPath(tag, locale)} class="post-tag-badge post-footer-tag" hidden data-extra-tag>
+              <a href={tagHref(tag)} class="post-tag-badge post-footer-tag" hidden data-extra-tag>
                 <span aria-hidden="true">#</span>
                 {tag}
               </a>

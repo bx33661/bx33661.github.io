@@ -1,0 +1,248 @@
+---
+interface Props {
+  kind: "neural" | "descent" | "trees" | "browser" | "auto";
+  seed: string;
+  index: number;
+}
+const { kind, seed, index } = Astro.props;
+const hash = Array.from(seed).reduce((h, c) => (Math.imul(31, h) + c.charCodeAt(0)) >>> 0, 7);
+const gradient = "ie-fill-" + index;
+const points: Array<{ x: number; y: number; parent: number; layer: number; hot: boolean }> = [];
+function fork(x: number, y: number, parent: number, layer: number, hot: boolean) {
+  const id = points.push({ x, y, parent, layer, hot }) - 1;
+  if (layer >= 4 || (layer === 3 && id % 3 === 0 && !hot)) return;
+  for (const dir of [-1, 1]) {
+    fork(
+      x + dir * (138 / 2 ** layer),
+      y + 61 + (dir === 1 ? 5 : -3),
+      id,
+      layer + 1,
+      hot && dir === [1, -1, 1, -1][layer],
+    );
+  }
+}
+if (kind === "trees") fork(320, 80, -1, 0, true);
+const columns = [2, 5, 6, 5, 1].map((n, i) =>
+  Array.from({ length: n }, (_, j) => ({ x: 58 + i * 131, y: 208 + (j - (n - 1) / 2) * Math.min(94, 286 / n) })),
+);
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+
+<svg viewBox="0 0 640 400" aria-hidden="true" class="ie-art" fill="none">
+  {
+    kind === "neural" && (
+      <>
+        {columns
+          .slice(1)
+          .map((col, l) =>
+            columns[l].map((a, i) =>
+              col.map((b, j) => (
+                <path
+                  class="ie-synapse"
+                  style={"--delay:" + l * 0.18 + "s"}
+                  d={`M${a.x} ${a.y} C${a.x + 70} ${a.y} ${b.x - 70} ${b.y} ${b.x} ${b.y}`}
+                  stroke={(i + j) % 3 ? "#1649a0" : "#cb582e"}
+                  opacity=".5"
+                  stroke-width={(i + j) % 3 ? 2 : 3}
+                  pathLength="1"
+                />
+              )),
+            ),
+          )}
+        {columns.map((col, l) =>
+          col.map((a, i) => (
+            <g>
+              <circle {...{ cx: a.x, cy: a.y }} r="16" stroke="#204476" fill="#f7fbff" stroke-width="2" />
+              <circle cx={a.x} cy={a.y} r={6 + ((i + l) % 6)} fill={(i + l) % 3 ? "#2057ac" : "#ed7737"} />
+            </g>
+          )),
+        )}
+      </>
+    )
+  }
+  {
+    kind === "auto" && (
+      <g stroke="currentColor" stroke-width="2" class="ie-auto">
+        {range(28).map((i) => (
+          <ellipse
+            cx="320"
+            cy="200"
+            rx={126 + (hash % 38)}
+            ry={38 + (hash % 29) + i * 2.1}
+            transform={"rotate(" + (i * (3 + (hash % 6)) + (hash % 180)) + " 320 200)"}
+            opacity={0.42 + i / 55}
+          />
+        ))}
+        <circle cx="320" cy="200" r="7" fill="currentColor" />
+      </g>
+    )
+  }
+  {
+    kind === "descent" && (
+      <>
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+            <>
+              <stop stop-color="#edfdf9" />
+              <stop offset=".33" stop-color="#67c4c7" />
+              <stop offset=".7" stop-color="#2479b7" />
+              <stop offset="1" stop-color="#153d7a" />
+            </>
+          </linearGradient>
+        </defs>
+        <g stroke="#42779c" opacity=".35" stroke-width="1">
+          {range(14).map((i) => (
+            <ellipse cx="319" cy="299" rx={30 + i * 18} ry={9 + i * 5.7} transform="rotate(-8 319 299)" />
+          ))}
+        </g>
+        <g class="ie-mass">
+          {range(42).map((i) => {
+            const a = i / 41;
+            const curve = range(91).map((j) => {
+              const b = j / 90;
+              const h = (x: number, y: number, w: number) => Math.exp(-((b - x) ** 2 + (a - y) ** 2) / w);
+              return [
+                36 + 406 * b + 163 * a,
+                209 -
+                  90 * b +
+                  136 * a -
+                  139 * h(0.29, 0.36, 0.035) -
+                  102 * h(0.79, 0.6, 0.047) +
+                  75 * h(0.53, 0.55, 0.04),
+              ];
+            });
+            const line = curve.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" ");
+            return (
+              <polygon
+                points={line + " " + curve[90][0] + "," + (145 + 136 * a) + " " + curve[0][0] + "," + (235 + 136 * a)}
+                fill={"url(#" + gradient + ")"}
+                stroke="#174674"
+                stroke-width=".95"
+                stroke-linejoin="round"
+              />
+            );
+          })}
+          <path d="M210 96 C239 93 268 157 285 200 S315 276 345 279" stroke="white" stroke-width="8" />
+          <path
+            class="ie-trace"
+            d="M210 96 C239 93 268 157 285 200 S315 276 345 279"
+            stroke="#ed6131"
+            stroke-width="5"
+            pathLength="1"
+          />
+          {[
+            [210, 96],
+            [251, 128],
+            [285, 200],
+            [309, 254],
+            [345, 279],
+          ].map(([x, y], i) => (
+            <circle cx={x} cy={y} r={i === 4 ? 10 : 6} fill="#ef6232" stroke="#fff" stroke-width="3" />
+          ))}
+        </g>
+      </>
+    )
+  }
+  {
+    kind === "trees" && (
+      <>
+        <g stroke="#387762" stroke-width="1.1" opacity=".22">
+          {range(5).map((i) => (
+            <path d={"M34 " + (80 + i * 61) + "H606"} stroke-dasharray="4 7" />
+          ))}
+        </g>
+        {points.slice(1).map(({ x, y, parent, hot, layer }) => {
+          const p = points[parent];
+          return (
+            <path
+              class="ie-branch"
+              style={"--level:" + layer}
+              pathLength="1"
+              d={"M" + p.x + " " + p.y + "C" + p.x + " " + (p.y + 34) + " " + x + " " + (y - 36) + " " + x + " " + y}
+              stroke={hot ? "#c67627" : "#286858"}
+              stroke-width={hot ? 4 : 2.2}
+            />
+          );
+        })}
+        {points.map(({ x, y, layer, hot }) => (
+          <g class="ie-bud" style={"--level:" + layer}>
+            <circle
+              cx={x}
+              cy={y}
+              r={layer === 0 ? 23 : 16 - layer * 1.45}
+              fill={hot ? "#f49941" : layer === 4 ? "#529273" : "#12544a"}
+              stroke="#f2fae9"
+              stroke-width="3"
+            />
+            {layer < 4 && <circle cx={x} cy={y} r={layer ? 3 : 6} fill="white" />}
+          </g>
+        ))}
+      </>
+    )
+  }
+  {
+    kind === "browser" && (
+      <>
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+            <>
+              <stop stop-color="#fff" />
+              <stop offset="1" stop-color="#9eacf9" stop-opacity=".62" />
+            </>
+          </linearGradient>
+        </defs>
+        <g stroke="#5354b0" opacity=".25">
+          {range(11).map((i) => (
+            <path d={"M" + (i * 58 - 200) + " 415l620 -358 M" + (i * 58 + 260) + " 415l-620 -358"} />
+          ))}
+        </g>
+        {[2, 1, 0].map((i) => (
+          <g class="ie-glass" style={"--level:" + i}>
+            <g transform={"translate(" + (280 + i * 53) + " " + (78 + i * 2) + ") skewY(18)"}>
+              <rect
+                x="-136"
+                y="10"
+                width="272"
+                height="206"
+                rx="16"
+                fill={i === 0 ? "url(#" + gradient + ")" : i === 1 ? "#828bdc" : "#434e9e"}
+                stroke="#46478b"
+                stroke-width="2"
+              />
+              <path d="M-136 49H136" stroke="#5356a6" stroke-width="2" />
+              {[-113, -96, -79].map((x) => (
+                <circle cx={x} cy="30" r="4" fill="#494a97" />
+              ))}
+              {i === 0 && (
+                <>
+                  <path
+                    d="M0 69q24 18 51 18v35q0 46-51 72-51-26-51-72V87q27 0 51-18Z"
+                    fill="#464ba7"
+                    stroke="#fff"
+                    stroke-width="3"
+                  />
+                  <path
+                    d="M-22 131l16 16 32-40"
+                    stroke="white"
+                    stroke-width="8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </>
+              )}
+            </g>
+          </g>
+        ))}
+        <path
+          class="ie-trace"
+          pathLength="1"
+          d="M15 295L225 197"
+          stroke="#ef7441"
+          stroke-width="4"
+          stroke-dasharray="9 5"
+        />
+        <circle cx="225" cy="197" r="9" fill="#ef7441" stroke="#fff" stroke-width="3" />
+      </>
+    )
+  }
+</svg>

@@ -3,13 +3,15 @@ import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
 import { localeFromPath, localizedPath, stripLocalePrefix } from "@/i18n";
 import { ui } from "@/i18n/ui";
 
-type Props = { embedded?: boolean; currentTitle?: string };
-const { embedded = false, currentTitle } = Astro.props;
+type Props = { embedded?: boolean; interactive?: boolean; currentTitle?: string };
+const { embedded = false, interactive = false, currentTitle } = Astro.props;
 
 const locale = localeFromPath(Astro.url.pathname);
 const t = ui(locale);
 const currentUrlPath = stripLocalePrefix(Astro.url.pathname);
 const breadcrumbList = currentUrlPath === "/" ? [] : currentUrlPath.slice(1).split("/").filter(Boolean);
+
+if (interactive && breadcrumbList[0] === "blog") breadcrumbList[0] = "interactive";
 
 // Collapse /blog/tags/[tag]/[page] -> [tag] (page number)
 if (!embedded && breadcrumbList[0] === "blog" && breadcrumbList[1] === "tags" && !isNaN(Number(breadcrumbList[3]))) {
@@ -38,6 +40,7 @@ const routeLabelMap = new Map([
 
 const getBreadcrumbLabel = (segment: string, isLast: boolean) => {
   if (isLast && currentTitle) return currentTitle;
+  if (interactive && segment === "interactive") return locale === "en" ? "Interactive" : "互动";
   if (embedded) return segment === "blog" ? t.posts : segment === "notes" ? t.notes : decodeURIComponent(segment);
   return routeLabelMap.get(segment) ?? decodeURIComponent(segment);
 };

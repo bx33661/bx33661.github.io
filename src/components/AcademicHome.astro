@@ -2,7 +2,7 @@
 import { SITE } from "@/config.ts";
 import { DEFAULT_LOCALE, localizedPath, type Locale } from "@/i18n";
 import { ui } from "@/i18n/ui";
-import { getAllNotes, getAllPosts } from "@/lib/data-utils";
+import { getAllNotes, getBlogPosts } from "@/lib/data-utils";
 import { getLocalizedTagPath } from "@/utils/tagPath";
 import { getPath } from "@/utils/getPath";
 import { resolveLegacyPostSlug } from "@/utils/legacySlug";
@@ -26,7 +26,7 @@ const focusHeading = copy.focusHeading ?? t.focusHeading;
 const readBlogLabel = copy.readBlogLabel ?? t.readBlog;
 const readNotesLabel = copy.readNotesLabel ?? t.readNotes;
 
-const posts = await getAllPosts(locale);
+const posts = await getBlogPosts(locale);
 const notes = SITE.features.notes ? await getAllNotes(locale) : [];
 const focusTopics = copy.focusTopics;
 const recentPosts = posts.slice(0, 5).map((post) => {

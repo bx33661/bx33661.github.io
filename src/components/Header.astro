@@ -13,9 +13,10 @@ import { withBase } from "@/utils/url";
 
 interface Props {
   surface?: "default" | "dark";
+  interactive?: boolean;
 }
 
-const { surface = "default" } = Astro.props;
+const { surface = "default", interactive = false } = Astro.props;
 const { pathname } = Astro.url;
 const locale = localeFromPath(pathname);
 const t = ui(locale);
@@ -29,16 +30,19 @@ const isActive = (path: string) => sectionPath === path || sectionPath.startsWit
 
 const navItems = [
   { label: t.home, href: localizedPath("/", locale), active: sectionPath === "/" },
-  { label: t.posts, href: localizedPath("/blog/", locale), active: isActive("/blog") },
+  { label: t.posts, href: localizedPath("/blog/", locale), active: !interactive && isActive("/blog") },
+  {
+    label: isEnglish ? "Interactive" : "互动",
+    href: localizedPath("/interactive/", locale),
+    active: interactive || isActive("/interactive"),
+  },
   ...(SITE.features.notes
     ? [{ label: t.notes, href: localizedPath("/notes/", locale), active: isActive("/notes") }]
     : []),
   ...(SITE.features.projects
     ? [{ label: t.projects, href: withBase("/projects/"), active: isActive("/projects") }]
     : []),
-  ...(SITE.features.friends
-    ? [{ label: t.friends, href: withBase("/friends/"), active: isActive("/friends") }]
-    : []),
+  ...(SITE.features.friends ? [{ label: t.friends, href: withBase("/friends/"), active: isActive("/friends") }] : []),
 ];
 
 const quickItems = [
@@ -97,9 +101,13 @@ const brandText = SITE.title.trim();
       <!-- Adaptive article reading bar (active when scrolled past post header) -->
       <div class="nav-reading-bar" data-reading-bar aria-hidden="true" data-pagefind-ignore>
         <div class="reading-bar-left">
-          <a href={localizedPath("/blog/", locale)} class="reading-bar-back" data-reading-bar-back>
+          <a
+            href={localizedPath(interactive ? "/interactive/" : "/blog/", locale)}
+            class="reading-bar-back"
+            data-reading-bar-back
+          >
             <span aria-hidden="true">←</span>
-            <span>{t.backToPosts}</span>
+            <span>{interactive ? (isEnglish ? "Back to Interactive" : "返回互动") : t.backToPosts}</span>
           </a>
           <button type="button" class="reading-bar-title" data-reading-bar-top title={t.backToTop}></button>
           <span class="reading-bar-sep" data-reading-bar-sep aria-hidden="true">/</span>
@@ -182,7 +190,12 @@ const brandText = SITE.title.trim();
 
           {
             SITE.features.search && (
-              <button data-search-trigger class="nav-search-btn" title={t.searchShortcutTitle} aria-label={t.openSearch}>
+              <button
+                data-search-trigger
+                class="nav-search-btn"
+                title={t.searchShortcutTitle}
+                aria-label={t.openSearch}
+              >
                 <IconSearch class="nav-glyph" />
                 <kbd class="nav-kbd">⌘K</kbd>
               </button>
@@ -284,7 +297,12 @@ const brandText = SITE.title.trim();
         <div class="mobile-menu-actions">
           {
             SITE.features.search && (
-              <button data-search-trigger class="mobile-action-btn" title={t.searchShortcutTitle} aria-label={t.openSearch}>
+              <button
+                data-search-trigger
+                class="mobile-action-btn"
+                title={t.searchShortcutTitle}
+                aria-label={t.openSearch}
+              >
                 <IconSearch class="size-4" />
                 <span>{t.search}</span>
               </button>
