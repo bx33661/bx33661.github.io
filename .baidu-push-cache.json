@@ -1,7 +1,6 @@
 {
   "pushed": [
     "https://www.bx33661.com/notes/list/",
-    "https://www.bx33661.com/blog/visual-xss-and-csp/",
     "https://www.bx33661.com/blog/wifi-security-notes/",
     "https://www.bx33661.com/blog/websocket-handshake-message-replay/",
     "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/",
@@ -15,11 +14,20 @@
     "https://www.bx33661.com/blog/hnuctf-2026-ops/",
     "https://www.bx33661.com/blog/dos-at-psitransfer/",
     "https://www.bx33661.com/blog/n8n-cve-2025-68613-analysis/",
-    "https://www.bx33661.com/blog/opencode-vulnerability-analysis/"
+    "https://www.bx33661.com/blog/opencode-vulnerability-analysis/",
+    "https://www.bx33661.com/blog/visual-neural-networks/",
+    "https://www.bx33661.com/blog/visual-gradient-descent/",
+    "https://www.bx33661.com/blog/visual-tree-models/",
+    "https://www.bx33661.com/blog/jev-gemini-decision-security/",
+    "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/",
+    "https://www.bx33661.com/blog/introducing-pinwhy/",
+    "https://www.bx33661.com/blog/cybergym-ai-security-agent-benchmark/",
+    "https://www.bx33661.com/blog/oh-my-vul-1-0/",
+    "https://www.bx33661.com/blog/codeql-learning/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
-    "https://www.bx33661.com/blog/visual-xss-and-csp/": "f2955e95865e298c75da56172ad4a3a09c37b32d61f52d9e2d6266e6e10a502c",
     "https://www.bx33661.com/blog/wifi-security-notes/": "db7c16bd2dc24eb1b73d75a1746f60b68913c5e0071fe452b1850752f4a7afea",
     "https://www.bx33661.com/blog/websocket-handshake-message-replay/": "36a3a3a131e18ce5303f28cb93ce3492889c7fb0f72aaf7cd9ea8f74c09205c4",
     "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/": "62795b7e0c96be860689f016ae052c5cf9e633f48effdcb36f07f5d457d301fe",
@@ -33,8 +41,18 @@
     "https://www.bx33661.com/blog/hnuctf-2026-ops/": "ebc1d32aacb5be1d9853a127eb0113b9eee3c131065537acb930b98c6601acef",
     "https://www.bx33661.com/blog/dos-at-psitransfer/": "8dbaea41c81f470d42e33f97b82329069dc96313e214ef5f488be29cf66ad386",
     "https://www.bx33661.com/blog/n8n-cve-2025-68613-analysis/": "a4c359295b0ce59f75f3f22c8e4ececbc9a10f639af142cc91f235cd361b0ce3",
-    "https://www.bx33661.com/blog/opencode-vulnerability-analysis/": "cb23f757ec8f6a1d3001e15ff4c78b9b9fb317f95939c0a2bfa1776f7ad2b648"
+    "https://www.bx33661.com/blog/opencode-vulnerability-analysis/": "cb23f757ec8f6a1d3001e15ff4c78b9b9fb317f95939c0a2bfa1776f7ad2b648",
+    "https://www.bx33661.com/blog/visual-neural-networks/": "6c1a095eed97feddfe311c731db189f36c255a77aa37f72e8c84d1af4b742a81",
+    "https://www.bx33661.com/blog/visual-gradient-descent/": "7b231f84136b145c48035dd6e58a60a249d11437fda7744adb52cb68f1209d9c",
+    "https://www.bx33661.com/blog/visual-tree-models/": "029d0a381305485ee2609dc65da0c0b01eafb135ecf689bbc6f2b666fdc3b7d9",
+    "https://www.bx33661.com/blog/jev-gemini-decision-security/": "00739bca1c7154a00e6268d833307701747f58eea68d9fb21bc6741ccd0dd6ea",
+    "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/": "56d88e251bef6e351b1b697915e240a2efac27cd766766a930000eb2da69fd42",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/": "f852d12d27373ba7f142bd10b336d2a509c0ceb7c593db66a249ae5dc5d4b7cb",
+    "https://www.bx33661.com/blog/introducing-pinwhy/": "720d9f8041777e5990e0a61495c01feee6362776a671fe611842b2b6a8cc598b",
+    "https://www.bx33661.com/blog/cybergym-ai-security-agent-benchmark/": "958898ed94fe14705ad58abe150e017cd2b642d482cd3d0c5213bb6ba753a14f",
+    "https://www.bx33661.com/blog/oh-my-vul-1-0/": "f4817b9b39e2114dbc5f6dfe8ca01ce06a0463285dc69d122e218ed6c68afe85",
+    "https://www.bx33661.com/blog/codeql-learning/": "c025759f3a7758b58e6128007c7c1a31a1895fa4ebd3acb965c65f165ac1158e"
   },
-  "lastPushAt": "2026-12-18T13:45:30.850Z",
+  "lastPushAt": "2026-12-19T02:54:23.796Z",
   "ledgerVersion": 1
 }
