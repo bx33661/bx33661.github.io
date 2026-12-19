@@ -621,3 +621,150 @@ html[data-theme="dark"] .nw-map footer > span:last-child {
     letter-spacing: 0.06em;
   }
 }
+.ir-formula > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+.ir-formula button {
+  position: relative;
+  padding: 0.25rem;
+  font:
+    italic 1.18rem Georgia,
+    serif;
+}
+.ir-formula button span {
+  display: block;
+  font: 600 0.76rem var(--nw-mono);
+  margin: 0.35rem 0;
+}
+.ir-formula button + button:before {
+  position: absolute;
+  left: -0.9rem;
+  top: 30%;
+  content: "×";
+  color: var(--nn-ink);
+}
+.ir-formula p {
+  font-size: 0.9rem;
+  margin: 0.6rem 0;
+}
+@media (min-width: 960px) {
+  .nn .ir-workspace:modal {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+    align-content: safe center;
+  }
+  .nn .ir-workspace:modal .ir-workhead,
+  .nn .ir-workspace:modal [role="status"],
+  .nn .ir-workspace:modal > input {
+    grid-column: 1/-1;
+  }
+  .nn .ir-workspace:modal > .nn-row:first-of-type {
+    grid-column: 1;
+  }
+  .nn .ir-workspace:modal > .nn-settings {
+    display: block;
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .nn .ir-workspace:modal > .nn-lab {
+    grid-column: 2;
+    grid-row: 2/5;
+    align-self: center;
+  }
+  .nn .ir-workspace:modal > .nn-row:nth-last-of-type(3) {
+    grid-column: 1;
+  }
+  .nn .ir-workspace:modal > .nn-row:nth-last-of-type(2) {
+    grid-column: 1/-1;
+  }
+  .nn .ir-workspace:modal > svg {
+    grid-column: 1/-1;
+    max-height: 10vh;
+  }
+}
+@media (max-height: 900px) {
+  .nn .ir-workspace:modal {
+    align-content: start;
+  }
+}
+@media (max-width: 540px) {
+  .ir-workhead strong {
+    font-size: 0.68rem;
+  }
+  .ir-formula button {
+    font-size: 1rem;
+  }
+  .ir-formula button span {
+    font-size: 0.67rem;
+  }
+}
+@media (min-width: 1100px) {
+  .post-page:has(.nw-map) {
+    --nw-size: min(50vw, 41rem);
+    max-width: 82rem;
+  }
+  .post-page:has(.nw-map) .post-header {
+    min-height: clamp(31rem, 61svh, 42rem);
+  }
+  .post-page:has(.nw-map) .post-title {
+    max-width: 5em;
+    font-size: clamp(3.3rem, 5vw, 4.7rem);
+    line-height: 1.16;
+    text-wrap: balance;
+  }
+  .post-page:has(.nw-map) .post-title:after {
+    content: "Neural Networks & Backpropagation";
+    font:
+      italic 0.31em/1.55 Georgia,
+      serif;
+    display: block;
+    letter-spacing: -0.02em;
+    color: var(--nn-accent);
+    white-space: nowrap;
+    margin-top: 0.75rem;
+  }
+  .nw-art {
+    top: calc(clamp(31rem, 61svh, 42rem) * 0.5);
+    transform: translateY(-50%);
+  }
+}
+.nn .ir-workspace:modal .nn-lab {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--nn-accent) 4%, transparent);
+}
+.nn .ir-workspace:modal .nn-plane {
+  border-radius: 0.65rem;
+}
+.nn .ir-workspace:modal > .nn-row:nth-last-of-type(2) {
+  border-top: var(--ir-rule);
+  padding: 1rem 0;
+  position: sticky;
+  bottom: -1.2rem;
+  background: var(--nn-bg);
+  z-index: 2;
+}
+.nn .ir-workspace:modal > .nn-row:nth-last-of-type(2) button:last-child {
+  margin-inline-start: auto;
+}
+@media (max-width: 760px) {
+  .nn .ir-workspace:modal > .nn-settings {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+  }
+  .nn .ir-workspace:modal > .nn-settings b {
+    display: block;
+    float: none;
+  }
+  .nn .ir-workspace:modal > .nn-row:nth-last-of-type(2) {
+    gap: 0.3rem;
+    bottom: -1.2rem;
+    padding: 0.6rem 0;
+  }
+  .nn .ir-workspace:modal > .nn-row button {
+    font-size: 0.78rem;
+  }
+}

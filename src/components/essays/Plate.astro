@@ -1,6 +1,8 @@
 ---
+import { samples, cell, colors, hubs, nearest } from "../kmeans/model";
+import { cloud } from "../pca/model";
 interface Props {
-  kind: "neural" | "descent" | "trees" | "browser" | "auto";
+  kind: "linear" | "pca" | "kmeans" | "neural" | "descent" | "trees" | "browser" | "auto";
   seed: string;
   index: number;
 }
@@ -29,6 +31,91 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 ---
 
 <svg viewBox="0 0 640 400" aria-hidden="true" class="ie-art" fill="none">
+  {
+    kind === "linear" && (
+      <g>
+        <rect width="640" height="400" fill="#41212f" />
+        {range(17).map((i) => (
+          <path
+            d={"M" + (40 + i * 35) + " 40v320" + (i < 10 ? " M40 " + (42 + i * 35) + "h560" : "")}
+            stroke="#f3d4c6"
+            opacity=".18"
+          />
+        ))}
+        <path d="M40 348L600 52V186L40 214Z" fill="#ffad76" opacity=".16" />
+        <rect x="292" y="40" width="56" height="320" fill="#ffdaaf" opacity=".1" />
+        {[148, 125, 104, 82, 65, 43, 28, 14].map((h, i) => (
+          <path
+            d={"M40 " + (200 + h) + "L600 " + (200 - h)}
+            stroke={i === 7 ? "#79efd3" : "#ffc287"}
+            stroke-width={i === 0 || i === 7 ? 5 : 1.6}
+            opacity={i === 0 || i === 7 ? 1 : 0.62}
+          />
+        ))}
+        <path d="M516 40V360" stroke="#fff" stroke-dasharray="5 6" stroke-width="2" />
+        {[96.4, 190.2].map((y, i) => (
+          <circle cx="516" cy={y} r="10" stroke="#fff" stroke-width="3" fill={i ? "#65dbce" : "#f48251"} />
+        ))}
+      </g>
+    )
+  }
+  {
+    kind === "pca" && (
+      <g transform="translate(320 200)">
+        <rect x="-320" y="-200" width="640" height="400" fill="#1c254b" />
+        {range(5).map((i) => (
+          <ellipse rx={55 + 37 * i} ry={(55 + 37 * i) / 3} transform="rotate(-32)" stroke="#99c6ff" opacity=".38" />
+        ))}
+        {range(72).map((i) => (
+          <path
+            transform={"rotate(" + i * 5 + ")"}
+            d={i % 6 ? "M0 165v6" : "M0 162v14"}
+            stroke="#cccfff"
+            opacity=".65"
+          />
+        ))}
+        {cloud.map((p) => (
+          <path d={"M" + p.x * 42 + " " + -p.y * 42 + "V0"} stroke="#ffcc86" opacity=".46" stroke-dasharray="3 4" />
+        ))}
+        <path d="M-246 0H246" stroke="#ffcb88" stroke-width="3" />
+        {cloud.map((p) => (
+          <g>
+            <circle cx={p.x * 42} cy={-p.y * 42} r="5" fill="#7cbbff" stroke="#fafaff" />
+            <circle cx={p.x * 42} r="4" fill="#ffcb88" />
+          </g>
+        ))}
+      </g>
+    )
+  }
+  {
+    kind === "kmeans" && (
+      <g transform="translate(20 20)">
+        {hubs.map((p, i) => (
+          <g>
+            <polygon
+              points={cell(hubs, i)}
+              fill={colors[i]}
+              fill-opacity=".16"
+              stroke={colors[i]}
+              stroke-dasharray="4 5"
+            />
+            {range(8).map((j) => (
+              <ellipse cx={p.x} cy={p.y} rx={18 + j * 16} ry={14 + j * 9} stroke={colors[i]} opacity=".22" />
+            ))}
+          </g>
+        ))}
+        {samples().map((p) => (
+          <circle cx={p.x} cy={p.y} r="5.5" fill={colors[nearest(p, hubs)]} stroke="#fff" stroke-width="1.4" />
+        ))}
+        {hubs.map((p, i) => (
+          <g>
+            <circle class="ie-mean" cx={p.x} cy={p.y} r="16" fill={colors[i]} stroke="white" stroke-width="3" />
+            <path d={`M${p.x - 6} ${p.y}h12m-6 -6v12`} stroke="white" stroke-width="3" />
+          </g>
+        ))}
+      </g>
+    )
+  }
   {
     kind === "neural" && (
       <>

@@ -1,3 +1,5 @@
+import Workspace from "../interactive/Workspace";
+import { parseConfig, type Config } from "./config";
 import { Atlas, Story } from "./Atlas";
 import { useState, useEffect, useRef } from "react";
 import { activate, slope, forward, gradient, update, init, dataset, type Net, type Mode, type Sample } from "./model";
@@ -154,6 +156,7 @@ const toy = (w: number) => [
 ];
 const example: Sample[] = [[1, -1, 1]];
 function Flow({ s }: { s: number }) {
+  const [factor, choose] = useState(0);
   const [w, W] = useState(0.5);
   const net = toy(w),
     { a, p } = forward(net, [1, -1], "tanh");
@@ -195,9 +198,11 @@ function Flow({ s }: { s: number }) {
                     <g key={j}>
                       <path
                         d={`M35 ${yy} C80 ${yy} 74 ${to} 119 ${to}`}
-                        stroke={active ? color : "currentColor"}
+                        stroke={
+                          s === 4 && active && l === [2, 1, 0, 0][factor] ? blue : active ? color : "currentColor"
+                        }
                         opacity={active ? 1 : 0.2}
-                        strokeWidth={active ? 3 : 1.5}
+                        strokeWidth={s === 4 && active && l === [2, 1, 0, 0][factor] ? 5 : active ? 3 : 1.5}
                         fill="none"
                         className={active ? "nw-dash" : ""}
                         style={{ animationDirection: s < 3 ? "normal" : "reverse" }}
@@ -208,7 +213,13 @@ function Flow({ s }: { s: number }) {
                     </g>
                   );
                 })}
-                <circle cy={y(l, i)} r="35" fill="var(--nn-bg)" stroke={color} strokeWidth="1.6" />
+                <circle
+                  cy={y(l, i)}
+                  r="35"
+                  fill={s === 4 && i === 0 && l === [2, 1, 1, 0][factor] ? "#4695df36" : "var(--nn-bg)"}
+                  stroke={color}
+                  strokeWidth="1.6"
+                />
                 <circle cy={y(l, i)} r="30" fill={color} opacity={l <= s + 1 ? 0.13 : 0.02} />
                 <text y={y(l, i) + 6} textAnchor="middle">
                   {l <= s + 1 ? fmt(v) : "?"}
@@ -236,9 +247,39 @@ function Flow({ s }: { s: number }) {
               : "←　反向　·　传递梯度"}
         </text>
       </svg>
-      <div className="nn-equation" aria-live="polite">
-        {captions[s]}
-      </div>
+      {s === 4 ? (
+        <div className="ir-formula">
+          <div>
+            {["p − y", "v₁", "1 − h₁²", "x₁"].map((v, i) => (
+              <button
+                key={v}
+                aria-pressed={factor === i}
+                onClick={() => choose(i)}
+                onFocus={() => choose(i)}
+                onMouseEnter={() => choose(i)}
+              >
+                {v}
+                <span>{fmt([p - 1, 1, 1 - h * h, 1][i])}</span>
+              </button>
+            ))}
+          </div>
+          <p aria-live="polite">
+            ∂L/∂w = {fmt(g)}　·　
+            {
+              [
+                "预测误差：概率距目标 1 还有多远。",
+                "输出权重：隐藏信号传给输出的倍数。",
+                "局部斜率：tanh 越平，传回的梯度越弱。",
+                "输入值：这条边接收的第一个特征。",
+              ][factor]
+            }
+          </p>
+        </div>
+      ) : (
+        <div className="nn-equation" aria-live="polite">
+          {captions[s]}
+        </div>
+      )}
       {s === 5 ? (
         <div className="nn-row">
           <button className="nn-primary" onClick={() => apply(!show)}>
@@ -479,6 +520,35 @@ function Circuit({ net, mode, x, y }: { net: Net; mode: Mode; x: number; y: numb
   );
 }
 function Lab() {
+  const [message, notify] = useState("");
+  const [link, setLink] = useState("");
+  useEffect(() => {
+    const c = parseConfig(new URLSearchParams(location.search).get("network"));
+    if (!c) return;
+    K(c.kind);
+    D(c.depth);
+    W(c.width);
+    R(c.rate);
+    M(c.mode);
+    L(c.reg);
+    setData([...dataset(c.kind), ...c.extra]);
+    N(init(c.depth, c.width));
+    notify("已载入分享配置，从第 0 步开始。");
+  }, []);
+  async function share() {
+    const config: Config = { depth, width, rate, kind, mode, reg, extra: data.slice(dataset(kind).length) };
+    const url = new URL(location.href);
+    url.searchParams.set("network", JSON.stringify(config));
+    url.hash = "signal-8";
+    try {
+      await navigator.clipboard.writeText(url.href);
+      notify("已复制配置链接，打开后从第 0 步开始。");
+      setLink("");
+    } catch {
+      setLink(url.href);
+      notify("复制下方配置链接，从第 0 步开始。");
+    }
+  }
   const [depth, D] = useState(2),
     [width, W] = useState(6),
     [mode, M] = useState<Mode>("tanh");
@@ -652,7 +722,10 @@ function Lab() {
         >
           还原数据
         </button>
+        <button onClick={share}>分享配置</button>
       </div>
+      <div role="status">{message}</div>
+      {link && <input aria-label="配置链接" value={link} readOnly onFocus={(e) => e.target.select()} />}
     </>
   );
 }
@@ -660,9 +733,10 @@ export default function Lesson({ id }: { id: number }) {
   if (!id) return <Atlas />;
   if (id === 8)
     return (
-      <section className="nn nn-4 not-prose" id="signal-8">
-        <div className="nn-caption">08　/　NEURAL LAB　·　神经网络实验室</div>
-        <Lab />
+      <section className="nn nn-4 not-prose">
+        <Workspace title="08　/　NEURAL LAB" id="signal-8">
+          <Lab />
+        </Workspace>
       </section>
     );
   return (

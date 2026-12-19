@@ -9,6 +9,8 @@ import Layout from "@/layouts/Layout.astro";
 import "katex/dist/katex.min.css";
 import "@/styles/post-reading.css";
 import "@/styles/markdown-reading.css";
+import ReadingNav from "@/components/interactive/ReadingNav.astro";
+import ExploreNext from "@/components/interactive/ExploreNext.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import EditPost from "@/components/EditPost.astro";
@@ -131,8 +133,11 @@ const nextPost =
 ---
 
 <Layout {...layoutProps}>
-  <Header {interactive} />
-  <BackButton currentTitle={title} {interactive} />
+  {post.data.interactive ? (
+    <ReadingNav title={post.data.interactive.label ?? title} headings={tocHeadings} kind={post.data.interactive.cover} />
+  ) : (
+    <><Header /><BackButton currentTitle={title} /></>
+  )}
   <main
     id="main-content"
     transition:name="reading-surface"
@@ -242,7 +247,7 @@ const nextPost =
 
     <div class="post-reading">
       <div class="post-reading-content">
-        <PostToc headings={tocHeadings} variant="inline" />
+        {!interactive && <PostToc headings={tocHeadings} variant="inline" />}
         {
           showOutdatedNotice && (
             <aside class="post-outdated-banner" role="note" data-pagefind-ignore>
@@ -317,11 +322,11 @@ const nextPost =
           <Content />
         </article>
       </div>
-      <PostToc headings={tocHeadings} variant="sidebar" readingMinutes={readingMinutes} />
+      {!interactive && <PostToc headings={tocHeadings} variant="sidebar" readingMinutes={readingMinutes} />}
     </div>
     <script type="application/json" id="article-markdown-source" data-pagefind-ignore is:inline set:html={markdownPayload} />
 
-    <!-- ═══════ Post footer section ═══════ -->
+    {interactive ? <ExploreNext {post} /> : (<>
     <div class="mt-10 flex items-center gap-3" aria-hidden="true">
       <div class="from-accent/20 via-border/30 h-px flex-1 bg-linear-to-r to-transparent"></div>
       <span class="font-cartograph text-accent/25 text-[10px] tracking-widest uppercase select-none">// {t.end}</span>
@@ -370,7 +375,9 @@ const nextPost =
 
     <PostDiscovery {post} {posts} />
 
+    </>)}
     <GiscusComments />
+    {!interactive && (<>
 
     <!-- Decorative separator before prev/next -->
     <div class="my-6 flex items-center gap-3" aria-hidden="true">
@@ -430,11 +437,12 @@ const nextPost =
         )
       }
     </div>
+    </>)}
   </main>
-  <PostToc headings={tocHeadings} variant="mobile" />
+  {!interactive && <PostToc headings={tocHeadings} variant="mobile" />}
   <ArticleLightbox />
   <BackToTopButton />
-  <Footer />
+  {!interactive && <Footer />}
 </Layout>
 
 <script src="../scripts/post-enhancements.ts"></script>

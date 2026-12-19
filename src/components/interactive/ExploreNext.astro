@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { localeFromPath, localizedPath } from "@/i18n";
+import { getAllPostSlugs } from "@/lib/data-utils";
+import Plate from "../essays/Plate.astro";
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+const { post } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname),
+  en = locale === "en";
+const info = post.data.interactive!;
+const next = (await getAllPostSlugs(locale))
+  .flatMap(({ slug, post: item }) => {
+    const meta = item.data.interactive;
+    return !meta || post.id === item.id
+      ? []
+      : [
+          {
+            ...meta,
+            label: meta.label ?? item.data.title,
+            href: localizedPath("/blog/" + encodeURIComponent(slug) + "/", locale),
+          },
+        ];
+  })
+  .sort((a, b) => Number(b.category === info.category) - Number(a.category === info.category))
+  .slice(0, 2);
+const lab = ({ linear: "lr-lab", pca: "pc-lab", kmeans: "km-lab", neural: "signal-8", descent: "descent-9", trees: "tree-8" } as Record<string, string>)[
+  info.cover
+];
+---
+
+<section class="ir-end" id="explore-next" data-pagefind-ignore>
+  <div class="ir-endline">✦　 CONTINUE EXPLORING</div>
+  <div class="ir-heading">
+    <h2>{en ? "Continue exploring" : "继续探索"}</h2>{lab && <a href={"#" + lab}>↺　回到实验室</a>}
+  </div>
+  <div class="ir-next">
+    {
+      next.map((n, i) => (
+        <a href={n.href}>
+          <>
+            <div data-cover={n.cover}>
+              <Plate kind={n.cover} seed={n.href} index={i + 100} />
+            </div>
+            <span>
+              <small>{n.subtitle}</small>
+              {n.label}　↗
+            </span>
+          </>
+        </a>
+      ))
+    }
+  </div>
+  <a class="ir-home" href={localizedPath("/interactive/", locale)}
+    >←　{en ? "All interactive essays" : "返回交互视界"}</a
+  >
+</section>

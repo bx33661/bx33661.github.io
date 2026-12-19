@@ -653,3 +653,33 @@ html[data-theme="dark"] .ie-actions button:is(:first-child, :hover) {
     animation: ie-run 0.6s var(--delay) both;
   }
 }
+.ie-grid [data-art="kmeans"] {
+  --paper: #cde7dd;
+  --tone: #17443a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ie-grid a:is(:hover, :focus-visible) .ie-mean {
+    animation: ie-mean-ring 1.2s ease-out;
+  }
+  @keyframes ie-mean-ring {
+    40% {
+      r: 27px;
+      opacity: 0.5;
+    }
+  }
+}
+.ie-grid [data-art="pca"] {
+  --paper: #1b2445;
+  --tone: #e4e8ff;
+}
+
+.ie-grid [data-art="pca"] .ie-cover {
+  background: #1c254b;
+}
+.ie-grid [data-art="linear"] {
+  --paper: #41212f;
+  --tone: #ffead8;
+}
+.ie-grid [data-art="linear"] .ie-cover {
+  background: var(--paper);
+}

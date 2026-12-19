@@ -1,0 +1,374 @@
+body:has(.ir-shell) {
+  --ir-tint: var(--accent);
+  --ir-rule: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
+  --ir-mono: var(--font-cartograph), ui-monospace, monospace;
+  --ir-paper: color-mix(in srgb, var(--background) 85%, var(--foreground) 4%);
+}
+body:has(.ir-shell[data-kind="trees"]) {
+  --ir-tint: light-dark(#00745c, #5ad9b3);
+}
+body:has(.ir-shell[data-kind="descent"]) {
+  --ir-tint: light-dark(#14657a, #8fd5d7);
+}
+.ir-shell {
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  margin: 0 auto 1.6rem;
+  transition: transform 0.28s;
+  background: var(--ir-paper);
+  backdrop-filter: blur(22px);
+  border-bottom: var(--ir-rule);
+}
+.ir-bar {
+  max-width: 76rem;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 2fr) 1fr;
+  align-items: center;
+  height: 4rem;
+  padding-inline: 1.5rem;
+  gap: 1rem;
+}
+.ir-brand,
+.ir-actions,
+.ir-index summary,
+.ir-index a,
+.ir-actions button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.ir-brand {
+  width: fit-content;
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+.ir-brand i {
+  font:
+    900 italic 1.75rem Georgia,
+    serif;
+  letter-spacing: -0.07em;
+}
+.ir-brand span {
+  border-left: var(--ir-rule);
+  padding-left: 0.8rem;
+}
+.ir-actions {
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+.ir-actions button {
+  justify-content: center;
+  border-radius: 50%;
+  width: 2.55rem;
+  height: 2.55rem;
+  cursor: pointer;
+}
+.ir-shell :is(a, button, summary):hover,
+.ir-menu a[aria-current] {
+  color: var(--ir-tint);
+  background: color-mix(in srgb, var(--ir-tint) 7%, transparent);
+}
+.ir-actions svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.ir-focus svg,
+.ir-index svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+.ir-focus[aria-pressed="false"] path:last-child,
+.ir-focus[aria-pressed="true"] path:first-child,
+html[data-theme="dark"] .ir-actions #theme-btn svg:first-child,
+html:not([data-theme="dark"]) .ir-actions #theme-btn svg:last-child {
+  display: none;
+}
+.ir-percent,
+.ir-num,
+.ir-menu small,
+.ir-endline,
+.ir-next small {
+  color: var(--ir-tint);
+  font: 600 0.75rem var(--ir-mono);
+  letter-spacing: 0.07em;
+}
+.ir-percent {
+  margin-right: 0.6rem;
+}
+.ir-num,
+.ir-index svg {
+  flex: none;
+}
+.ir-num:empty {
+  display: none;
+}
+.ir-index summary {
+  justify-content: center;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.94rem;
+  font-weight: 600;
+  padding: 0.55rem;
+  border-radius: 0.6rem;
+}
+.ir-index summary::-webkit-details-marker {
+  display: none;
+}
+.ir-label,
+.ir-resume span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ir-menu,
+.ir-resume {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(28rem, 94vw);
+  background: var(--background);
+  box-shadow: 0 20px 65px #0e263927;
+  border: var(--ir-rule);
+  padding: 0.55rem;
+  border-radius: 1rem;
+  max-height: 70dvh;
+  overflow: auto;
+}
+.ir-menu a {
+  padding: 0.72rem 0.8rem;
+  border-radius: 0.55rem;
+  font-size: 0.92rem;
+}
+.ir-resume:not([hidden]) {
+  display: flex;
+  width: max-content;
+  max-width: 90vw;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  padding: 0.6rem 1rem;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ir-shell .ir-resume:hover {
+  background: var(--background);
+}
+.ir-shell.ir-away:not(:focus-within):not(:has([open])) {
+  transform: translateY(-105%);
+}
+.ir-shell.ir-quiet {
+  background: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  pointer-events: none;
+  transform: none;
+}
+.ir-quiet :is(.ir-brand, .ir-index, .ir-percent, #theme-btn, .ir-resume) {
+  visibility: hidden;
+}
+.ir-quiet .ir-focus {
+  pointer-events: auto;
+  background: var(--background);
+  border: var(--ir-rule);
+}
+body:has(.ir-quiet) :is(.progress-container, #back-to-top) {
+  display: none;
+}
+body:has(.ir-shell) :is(#main-content, #article h2, #explore-next) {
+  scroll-margin-top: 5rem;
+}
+.ir-end {
+  padding: 3rem 0 2rem;
+  max-width: 66rem;
+  margin: 5rem auto 0;
+  border-top: var(--ir-rule);
+}
+.ir-heading,
+.ir-next a {
+  display: flex;
+  gap: 1.3rem;
+  align-items: center;
+}
+.ir-heading {
+  justify-content: space-between;
+  margin: 1.1rem 0 1.75rem;
+}
+.ir-heading h2 {
+  font:
+    800 2.15rem "Songti SC",
+    Georgia,
+    serif;
+}
+.ir-end a:hover {
+  color: var(--ir-tint);
+}
+.ir-heading a,
+.ir-home {
+  font-size: 0.94rem;
+  color: var(--ir-tint);
+}
+.ir-next {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+.ir-next a {
+  border-block: var(--ir-rule);
+  padding: 1.2rem 0;
+  font:
+    700 1.3rem "Songti SC",
+    Georgia,
+    serif;
+}
+.ir-next small {
+  display: block;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+.ir-next [data-cover] {
+  width: 43%;
+  flex: none;
+  background: #cee2f6;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.ir-next [data-cover="trees"] {
+  background: #ffe1a6;
+}
+.ir-next [data-cover="browser"] {
+  background: #cacdf4;
+}
+.ir-next [data-cover="descent"] {
+  background: #bde1dc;
+}
+.ir-next svg {
+  width: 100%;
+  display: block;
+}
+.ir-home {
+  display: block;
+  width: fit-content;
+  margin: 2rem auto;
+}
+@media (max-width: 800px) {
+  .ir-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.2rem;
+    padding-inline: 0.65rem;
+    height: 3.55rem;
+  }
+  .ir-brand span,
+  .ir-num {
+    display: none;
+  }
+  .ir-index summary {
+    font-size: 0.8rem;
+    gap: 0.25rem;
+  }
+  .ir-brand i {
+    font-size: 1.35rem;
+  }
+  .ir-percent {
+    font-size: 0.66rem;
+    margin: 0;
+  }
+  .ir-actions button {
+    width: 2.25rem;
+  }
+  .ir-shell {
+    margin-bottom: 0.75rem;
+  }
+  .ir-next {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .ir-next a + a {
+    border-top: 0;
+  }
+  .ir-heading h2 {
+    font-size: 1.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ir-shell {
+    transition: none;
+  }
+}
+
+.ir-workspace {
+  position: static;
+  margin: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border: none;
+  scroll-margin-top: 6rem;
+}
+.ir-workhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: var(--ir-rule);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+.ir-workhead strong {
+  font: 600 0.82rem var(--ir-mono);
+  letter-spacing: 0.1em;
+  color: var(--ir-tint);
+}
+.ir-workspace:modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--nn-bg, var(--tm-paper, var(--gd-card, var(--background))));
+  padding: 1.2rem max(4vw, calc((100vw - 84rem) / 2));
+}
+.ir-workspace:modal .ir-workhead {
+  position: sticky;
+  top: -1.2rem;
+  background: var(--nn-bg, var(--tm-paper, var(--gd-card, var(--background))));
+  padding-block: 1rem;
+  z-index: 3;
+}
+html:has(.ir-workspace:modal) {
+  overflow: hidden;
+}
+.ir-workspace [role="status"]:not(:empty) {
+  margin-top: 0.75rem;
+  color: var(--ir-tint);
+}
+:is(.tm-lab, .gd-arena) .ir-workhead {
+  margin: 0;
+  padding: 1rem 1.4rem;
+}
+:is(.tm-lab, .gd-arena) .ir-workhead button {
+  font-size: 0.84rem;
+  cursor: pointer;
+  border: var(--ir-rule);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+}
+.ir-workspace:modal .ir-workhead {
+  top: -1.2rem;
+}
+.ir-workspace:modal::backdrop {
+  background: var(--background);
+}
+.nw-map nav a[aria-current="step"] {
+  box-shadow: inset 0 -3px var(--ir-tint);
+}
+.nw-map nav a.ir-past small:after {
+  content: " ✓";
+}

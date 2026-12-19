@@ -1,3 +1,4 @@
+import Workspace from "../interactive/Workspace";
 import { useEffect, useRef, useState } from "react";
 import { Fit, Tangent, Explorer, usePlay, num } from "./Play";
 import Terrain, { amber } from "./Terrain";
@@ -252,13 +253,11 @@ export default function Descent({ id }: { id: number }) {
   if (id === 9)
     return (
       <section className="gd gd-stage gd-arena not-prose" id="descent-9">
-        <header>
-          <small>FIG. 10　 /　 OPTIMIZATION</small>
-          <b>优化路径与收敛曲线</b>
-        </header>
-        <div className="gd-panel">
-          <Explorer act={9} arena />
-        </div>
+        <Workspace id="optimizer-lab" title="优化路径与收敛曲线">
+          <div className="gd-panel">
+            <Explorer act={9} arena />
+          </div>
+        </Workspace>
       </section>
     );
   return <Chapter id={id} />;

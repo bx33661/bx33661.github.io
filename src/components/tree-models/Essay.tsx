@@ -1,3 +1,4 @@
+import Workspace from "../interactive/Workspace";
 import { useEffect, useRef, useState } from "react";
 import { Depth, Forest, Race, Replay, Split } from "./Regression";
 import { Growth, Penalty } from "./Growth";
@@ -262,12 +263,10 @@ function Story({ id }: { id: number }) {
     [answer, setAnswer] = useState(-1);
   const ref = useRef<HTMLDivElement>(null);
   function go(i: number) {
-    ref.current
-      ?.querySelectorAll(".tm-step")
-      [i]?.scrollIntoView({
-        block: "center",
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      });
+    ref.current?.querySelectorAll(".tm-step")[i]?.scrollIntoView({
+      block: "center",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
   }
   useEffect(() => {
     const box = ref.current!;
@@ -353,15 +352,9 @@ export default function Essay({ id }: { id: number }) {
   if (id <= 7) return <Story id={id} />;
   return (
     <section className="tm tm-card tm-lab not-prose" id={"tree-" + id}>
-      <header>
-        <Mark id={8} />
-        <div>
-          <small>LAB　/　0{id - 7}</small>
-          <strong>{["分类边界", "梯度提升回放", "过拟合挑战"][id - 8]}</strong>
-        </div>
-        <span className="tm-live">本地计算</span>
-      </header>
-      <div className="tm-body">{id === 8 ? <Board /> : id === 9 ? <Replay lab /> : <Challenge />}</div>
+      <Workspace id={"tree-lab-" + id} title={["分类边界", "梯度提升回放", "过拟合挑战"][id - 8]}>
+        <div className="tm-body">{id === 8 ? <Board /> : id === 9 ? <Replay lab /> : <Challenge />}</div>
+      </Workspace>
     </section>
   );
 }
