@@ -20,7 +20,17 @@
     "https://www.bx33661.com/blog/dos-at-psitransfer/",
     "https://www.bx33661.com/blog/n8n-cve-2025-68613-analysis/",
     "https://www.bx33661.com/blog/opencode-vulnerability-analysis/",
-    "https://www.bx33661.com/blog/codeql-learning/"
+    "https://www.bx33661.com/blog/codeql-learning/",
+    "https://www.bx33661.com/blog/visual-self-attention/",
+    "https://www.bx33661.com/blog/visual-k-means/",
+    "https://www.bx33661.com/blog/visual-linear-regression/",
+    "https://www.bx33661.com/blog/visual-logistic-regression/",
+    "https://www.bx33661.com/blog/visual-neural-networks/",
+    "https://www.bx33661.com/blog/visual-pca/",
+    "https://www.bx33661.com/blog/visual-gradient-descent/",
+    "https://www.bx33661.com/blog/visual-tree-models/",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/",
+    "https://www.bx33661.com/blog/dify-coze-workflow/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
@@ -43,8 +53,18 @@
     "https://www.bx33661.com/blog/dos-at-psitransfer/": "8dbaea41c81f470d42e33f97b82329069dc96313e214ef5f488be29cf66ad386",
     "https://www.bx33661.com/blog/n8n-cve-2025-68613-analysis/": "a4c359295b0ce59f75f3f22c8e4ececbc9a10f639af142cc91f235cd361b0ce3",
     "https://www.bx33661.com/blog/opencode-vulnerability-analysis/": "cb23f757ec8f6a1d3001e15ff4c78b9b9fb317f95939c0a2bfa1776f7ad2b648",
-    "https://www.bx33661.com/blog/codeql-learning/": "c025759f3a7758b58e6128007c7c1a31a1895fa4ebd3acb965c65f165ac1158e"
+    "https://www.bx33661.com/blog/codeql-learning/": "c025759f3a7758b58e6128007c7c1a31a1895fa4ebd3acb965c65f165ac1158e",
+    "https://www.bx33661.com/blog/visual-self-attention/": "f26dbdead620a8f3288fa55deae16513d0b6aa9952b8b618a3d31e283655c4cf",
+    "https://www.bx33661.com/blog/visual-k-means/": "3ced5e810e319487eb4dc4cc000dcc2823e4ca5ecc072822e3acc36d34ba7c90",
+    "https://www.bx33661.com/blog/visual-linear-regression/": "689bd3c5ad368424469b554a01a9614a1510fd1e66493f86be1c74cc9c73f996",
+    "https://www.bx33661.com/blog/visual-logistic-regression/": "2e7e83e684436d6ccaf47e46aec286a605779f8c1b637c32a39c0d35f2772338",
+    "https://www.bx33661.com/blog/visual-neural-networks/": "aacb5dc21882d38611a4a260894d0a98483244c8023272e06a912ada21575587",
+    "https://www.bx33661.com/blog/visual-pca/": "8ed3b7541504109e5e1143f3c546f223f4049f45f7792e322e0fcea42580668d",
+    "https://www.bx33661.com/blog/visual-gradient-descent/": "b96ec4a4bd320afc3f15ad95a1abfcb82a8dee01f155bd90e0e08537b45d86b6",
+    "https://www.bx33661.com/blog/visual-tree-models/": "340aebf87f1dd12c244e6a179564883a0e614bbe91e6d6da30208c80104f2351",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/": "2039ec591b433858730acd71018546bb87d3b4d973f2c69769167cf5e337204e",
+    "https://www.bx33661.com/blog/dify-coze-workflow/": "f96f74fc595749eadc74be14155352dec5be4a0ce333d17cbbcc49cf05a8341e"
   },
-  "lastPushAt": "2026-12-19T13:24:58.235Z",
+  "lastPushAt": "2026-12-20T05:48:08.333Z",
   "ledgerVersion": 1
 }
