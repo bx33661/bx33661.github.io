@@ -12,7 +12,7 @@ import { labs, paths } from "./routes";
 import Experiment from "./Experiment";
 import Plate from "./Plate.astro";
 import "./collection.css";
-import { dials, readout } from "./dials";
+import { formatDialReadout, getDial } from "@/interactive/catalog/registry";
 
 const locale = localeFromPath(Astro.url.pathname);
 const en = locale === "en";
@@ -31,7 +31,7 @@ const essays = (await getAllPostSlugs(locale))
       {
         ...info,
         topic,
-        dial: info.cover === "auto" ? null : dials[info.cover],
+        dial: getDial(info.cover),
         label: info.label ?? post.data.title,
         caption: info.caption ?? post.data.description,
         keywords: [post.data.title, ...post.data.tags, info.category].join(" "),
@@ -241,7 +241,7 @@ const topicLabel = en ? "All topics" : "全部主题";
                       step={item.dial.step}
                       value={item.dial.start}
                     />
-                    <output>{readout(item.cover, item.dial.start)}</output>
+                    <output>{formatDialReadout(item.cover, item.dial.start)}</output>
                   </label>
                 )}
                 <a href={item.href} class="ie-meta">

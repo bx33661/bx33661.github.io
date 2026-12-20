@@ -3,7 +3,8 @@ import type { CollectionEntry } from "astro:content";
 import { localeFromPath, localizedPath } from "@/i18n";
 import { getAllPostSlugs } from "@/lib/data-utils";
 import { stationFor } from "../essays/network";
-import { labs, paths } from "../essays/routes";
+import { paths } from "../essays/routes";
+import { getLabAnchor } from "@/interactive/catalog/registry";
 import Plate from "../essays/Plate.astro";
 interface Props {
   post: CollectionEntry<"blog">;
@@ -33,7 +34,7 @@ const next = (await getAllPostSlugs(locale))
       Number(b.category === info.category) - Number(a.category === info.category),
   )
   .slice(0, 2);
-const lab = labs[info.cover];
+const lab = getLabAnchor(info.cover, info.lab);
 ---
 
 <section class="ir-end" id="explore-next" data-pagefind-ignore>

@@ -1,0 +1,216 @@
+---
+interactive:
+  category: machine-learning
+  cover: gmm
+  lab: "gmm-lab"
+  subtitle: "GMM & EM Algorithm"
+  label: "GMM 与 EM 算法"
+  caption: "当两股倾斜点云重叠在一起，直线边界失效了。一步步拆解椭圆分布与 EM 交替迭代。"
+  order: -1
+  featured: false
+title: "高斯混合模型与 EM 算法"
+description: "同一片海域的 120 个漂流浮标，K-means 用直线把斜向洋流拦腰斩断，GMM 却画出了贴合流向的椭圆与软归属。动手拆解协方差矩阵、E/M 交替迭代与 BIC 选型。"
+date: 2026-12-20
+slug: visual-gmm-em
+tags:
+  - "机器学习"
+  - "无监督学习"
+  - "聚类"
+  - "GMM"
+  - "EM算法"
+authors:
+  - "bx"
+draft: false
+evergreen: true
+---
+
+import HeroCompare from "@/interactive/essays/gmm/HeroCompare";
+import EllipseLab from "@/interactive/essays/gmm/EllipseLab";
+import SoftAssignLab from "@/interactive/essays/gmm/SoftAssignLab";
+import EmStepperLab from "@/interactive/essays/gmm/EmStepperLab";
+import PitfallsBicLab from "@/interactive/essays/gmm/PitfallsBicLab";
+
+<HeroCompare client:load />
+
+拖动封面玻璃卡片下方的 **「椭圆拟合」** 滑杆，从 `0%`（正圆 K-means）拉到 `100%`（椭圆 GMM），再把深海图里的白色准星拖到两股洋流交错的中央。
+
+图上是 120 个模拟海洋漂流浮标的观测位置：左下到右上是一股细长的**暖流带**，左上到右下是一股交叉而过的**寒流带**，上方还有一团紧凑的**港湾漩涡**。在 [上一篇 K-means](/blog/visual-k-means/) 里，我们用“离哪个质心更近”来划分区域，边界必然是一条条直线。可一旦点云被拉长、倾斜、并且彼此重叠，直线中垂线就会把暖流的尾部硬生生切给寒流。
+
+更棘手的是中间那片重叠海域：一个落在这里的浮标，本来就既可能来自暖流，也可能来自寒流。K-means 强迫我们给出非黑即白的 `0 / 1` 标签；而**高斯混合模型（Gaussian Mixture Model, GMM）** 换了一种思路——它不再只记三个圆心，而是用三个**带方向与胖瘦的二维高斯分布**去生成整片点云，再为每个浮标算出「属于每一股洋流的概率」。
+
+这带来了两个必须连在一起回答的问题：
+1. **一个分布怎样从正圆变成斜椭圆？**（协方差矩阵 $\Sigma$）
+2. **不知道每个点属于谁，也不知道椭圆长什么样，怎样同时把两者都算出来？**（EM 算法）
+
+---
+
+## 01　为什么正圆不够用：协方差矩阵与马氏距离
+
+K-means 隐含了一个很少明说的假设：**每个簇都是半径相同的正圆**。只要两个点离中心一样远，它们就被视为同样可信。
+
+二维高斯分布用两个参数打破了这个限制：中心位置 $\mu \in \mathbb{R}^2$，以及一个 $2 \times 2$ 对称正定的**协方差矩阵** $\Sigma$：
+
+$$
+\mathcal{N}(x \mid \mu, \Sigma) = \frac{1}{2\pi\sqrt{|\Sigma|}} \exp\!\left(-\frac{1}{2}(x-\mu)^\top \Sigma^{-1}(x-\mu)\right), \qquad \Sigma = \begin{pmatrix} \sigma_1^2 & \rho\,\sigma_1\sigma_2 \\ \rho\,\sigma_1\sigma_2 & \sigma_2^2 \end{pmatrix}.
+$$
+
+把下面图中的观测点拖到椭圆长轴的远端，再拖到短轴的外侧，留意右侧 **欧氏距离** 和 **马氏距离** 的反差。
+
+<EllipseLab client:visible />
+
+矩阵里的三个数各司其职：$\sigma_1, \sigma_2$ 管横向与纵向的胖瘦，非对角线上的相关系数 $\rho$ 管**倾斜方向**。当 $\rho = 0$ 且 $\sigma_1 = \sigma_2$ 时，等密度线退化成正圆；一旦 $\rho \ne 0$，它就旋转成贴合洋流方向的椭圆。
+
+真正决定概率高低的是指数项里的**马氏距离（Mahalanobis distance）**：
+
+$$
+d_M(x, \mu) = \sqrt{(x-\mu)^\top \Sigma^{-1}(x-\mu)}.
+$$
+
+你可以把它理解成**“先按椭圆的长短轴把坐标系缩放摆正，再量直线距离”**。因此，一个沿着长轴离中心 $1.7$ 单位的点，马氏距离可能还不到 $1.2\sigma$；而在短轴方向只偏出 $1.0$ 单位的点，可能已经跌出 $2\sigma$ 之外。
+
+<details>
+<summary>为什么 (x − μ)ᵀ Σ⁻¹ (x − μ) = c² 一定是椭圆？</summary>
+
+因为 $\Sigma$ 是实对称正定矩阵，它可以正交分解为 $\Sigma = Q \Lambda Q^\top$（这和 [PCA 主成分分析](/blog/visual-pca/) 找主轴是同一件事），其中 $Q$ 是旋转矩阵，$\Lambda = \mathrm{diag}(\lambda_1, \lambda_2)$ 是两个正特征值。
+
+令 $u = Q^\top (x - \mu)$ 表示旋转到主轴后的局部坐标，那么二次型立刻化简为：
+
+$$
+\frac{u_1^2}{\lambda_1} + \frac{u_2^2}{\lambda_2} = c^2.
+$$
+
+这正是长半轴为 $c\sqrt{\lambda_1}$、短半轴为 $c\sqrt{\lambda_2}$ 的标准椭圆方程。图中画出的实线与虚线，就是 $c = 1, 2, 3$ 对应的 $1\sigma, 2\sigma, 3\sigma$ 等密度椭圆。
+
+</details>
+
+---
+
+## 02　从硬切分到软归属：E 步到底在算什么
+
+把 $K$ 个高斯分布按比例 $\pi_1, \dots, \pi_K$（满足 $\sum_{k=1}^K \pi_k = 1$）混在一起，就得到整片海域的混合概率密度：
+
+$$
+p(x) = \sum_{k=1}^{K} \pi_k\,\mathcal{N}(x \mid \mu_k, \Sigma_k).
+$$
+
+现在假设三个椭圆的参数已经暂时固定，给你一个新浮标 $x_i$，它来自第 $k$ 个分量的后验概率是多少？直接套用贝叶斯公式，把「先验权重 × 局部密度」除以三项之和：
+
+$$
+\gamma_{ik} = P(z_i = k \mid x_i) = \frac{\pi_k\,\mathcal{N}(x_i \mid \mu_k, \Sigma_k)}{\sum_{m=1}^{K} \pi_m\,\mathcal{N}(x_i \mid \mu_m, \Sigma_m)}.
+$$
+
+这个 $\gamma_{ik}$ 叫做第 $k$ 个分量对样本 $x_i$ 的**责任度（responsibility）**。它正是 EM 算法里 **E 步（Expectation）** 唯一要算的量。
+
+拿一个可以手算验算的例点 $x = (0.2, 0.2)$ 来看。在默认参数（$\pi = (0.50, 0.35, 0.15)$）下，三个分量在这一点的密度和责任度如下：
+
+| 分量 | 先验权重 $\pi_k$ | 高斯密度 $\mathcal{N}(x \mid \mu_k, \Sigma_k)$ | 加权密度 $\pi_k \mathcal{N}$ | 软归属 $\gamma_k$ |
+| :--- | ---: | ---: | ---: | ---: |
+| 暖流带 | `0.50` | `0.13049` | `0.06524` | **`71.5%`** |
+| 寒流带 | `0.35` | `0.07421` | `0.02597` | **`28.5%`** |
+| 港湾漩涡 | `0.15` | `0.00007` | `0.00001` | **`0.0%`** |
+
+三项加权密度相加得到总密度 `0.09122`，归一化后暖流带占 `71.5%`，寒流带占 `28.5%`。点下面实验里的 **「回到例点 (0.2, 0.2)」** 即可直接验算，再拖动先验滑块 $\pi_1$，观察哪怕浮标一动不动，只改变先验比例也会移动交界线。
+
+<SoftAssignLab client:visible />
+
+在 [逻辑回归](/blog/visual-logistic-regression/) 里，我们直接用一条直线去拟合条件概率 $P(y=1 \mid x)$；而 GMM 先对每个簇的联合分布 $\pi_k p(x \mid z=k)$ 建模，再用贝叶斯公式反推后验。因为两个椭圆的协方差不同，令 $\gamma_{i1} = \gamma_{i2}$ 解出的决策边界不再是直线，而是**二次曲线（抛物线、双曲线或椭圆）**。
+
+---
+
+## 03　用软归属更新椭圆：M 步的加权平均
+
+有了全部 120 个点的软归属矩阵 $\gamma_{ik}$，下一步 **M 步（Maximization）** 就非常直观了：把每个点按它对第 $k$ 个分量的“贡献比例” $\gamma_{ik}$ 折算进去，重新估计权重、中心和协方差。
+
+先算出第 $k$ 个分量分到的**有效样本量** $N_k = \sum_{i=1}^N \gamma_{ik}$，然后做一次加权统计：
+
+$$
+\pi_k^{\text{new}} = \frac{N_k}{N}, \qquad
+\mu_k^{\text{new}} = \frac{1}{N_k}\sum_{i=1}^{N} \gamma_{ik}\,x_i, \qquad
+\Sigma_k^{\text{new}} = \frac{1}{N_k}\sum_{i=1}^{N} \gamma_{ik}\,(x_i - \mu_k^{\text{new}})(x_i - \mu_k^{\text{new}})^\top.
+$$
+
+把它和 [K-means](/blog/visual-k-means/) 并排对照，会发现两者几乎是同一支舞的“硬核版”和“概率版”：
+
+| 迭代阶段 | K-means | GMM · EM 算法 |
+| :--- | :--- | :--- |
+| 分配步骤 | 算到各质心的欧氏距离，给 `0 / 1` 硬标签 | **E 步**：算各分量的后验责任度 $\gamma_{ik} \in [0, 1]$ |
+| 更新步骤 | 对归入本簇的点求算术平均 $\mu_k$ | **M 步**：按 $\gamma_{ik}$ 加权更新 $\pi_k, \mu_k, \Sigma_k$ |
+| 隐含形状 | 等半径正圆（直线 Voronoi 边界） | 任意大小与倾角的椭圆（二次曲线边界） |
+| 优化目标 | 最小化平方距离和 $J$ | 最大化总对数似然 $\mathcal{L}(\theta)$ |
+
+在下面的实验室里，先别急着点自动播放——试着交替点 **「执行 E 步 →」** 和 **「执行 M 步 →」**：
+- **E 步** 按下去时，三个椭圆纹丝不动，只有点的颜色重新渐变；
+- **M 步** 按下去时，点的颜色暂时不变，椭圆中心沿着虚线轨迹滑动并逐渐拉长旋转。
+
+<EmStepperLab client:visible />
+
+---
+
+## 04　EM 为什么不会越走越差？
+
+观察上面实验右侧的折线图：无论选「均匀圆」「偏置起点」还是「K-means 预热」，**每走完一次 M 步，总对数似然 $\mathcal{L}(\theta)$ 绝不会下降**：
+
+$$
+\mathcal{L}(\theta) = \sum_{i=1}^{N} \ln\!\left(\sum_{k=1}^{K} \pi_k\,\mathcal{N}(x_i \mid \mu_k, \Sigma_k)\right).
+$$
+
+你可能会奇怪：既然我们想最大化 $\mathcal{L}(\theta)$，为什么不像线性回归那样直接对 $\theta$ 求导令它等于零？
+
+症结就在对数里的那个**求和号** $\ln(\sum_k \dots)$——它把所有分量的参数死死耦在了一起，没有闭式解。EM 的巧妙之处，是在当前参数 $\theta^{(t)}$ 处构造一条**紧贴在 $\mathcal{L}(\theta)$ 下方、且没有“对数内求和”的辅助下界函数**（ELBO）：
+- **E 步** 把这条下界在当前点 $\theta^{(t)}$ 处顶到与真实对数似然完全相切；
+- **M 步** 轻松求出这条下界函数的闭式最大值 $\theta^{(t+1)}$；既然下界本身抬高了，夹在它上面的真实 $\mathcal{L}(\theta^{(t+1)})$ 就**必然只升不降**。
+
+<details>
+<summary>用三行 Jensen 不等式看懂单调上升保证</summary>
+
+对任意一组满足 $\sum_k q_i(k) = 1$ 的分布 $q_i$，利用对数函数的凹性（Jensen 不等式）：
+
+$$
+\ln \sum_{k=1}^{K} p(x_i, z_i=k \mid \theta)
+= \ln \sum_{k=1}^{K} q_i(k)\,\frac{p(x_i, k \mid \theta)}{q_i(k)}
+\ge \sum_{k=1}^{K} q_i(k)\,\ln \frac{p(x_i, k \mid \theta)}{q_i(k)}.
+$$
+
+当且仅当 $q_i(k)$ 与分子成正比——也就是恰好取成 E 步算出的后验责任度 $\gamma_{ik} = P(z_i=k \mid x_i, \theta^{(t)})$ 时，等号成立。随后的 M 步最大化右侧下界（此时求和号已经移到了对数外面，均值与协方差直接有加权平均的闭式解），于是有：
+
+$$
+\mathcal{L}(\theta^{(t+1)}) \ge \mathrm{ELBO}(q^{(t)}, \theta^{(t+1)}) \ge \mathrm{ELBO}(q^{(t)}, \theta^{(t)}) = \mathcal{L}(\theta^{(t)}).
+$$
+
+不过单调不减只保证收敛到**局部极值**，不保证全局最优。这也是工程中常用 K-means 跑几轮作为热启动（或多次随机重启取似然最高者）的原因。
+
+</details>
+
+---
+
+## 05　两个真实陷阱：奇异性坍缩与如何选 $K$
+
+写完公式还不够，把 GMM 用到真实数据时，最先撞上的通常是下面两个坑。
+
+**第一个坑：奇异性坍缩（Singularity）。** 如果某个高斯分量在迭代中恰好把中心套在了一个孤立异常点上，而且周围没有别的点分担权重，那么它的方差 $\sigma$ 会一路缩向 $0$。二维高斯的峰值 $\frac{1}{2\pi\sqrt{|\Sigma|}}$ 会直接飙向 $+\infty$，把总对数似然拉成虚高的“假最优”。工程上几乎一定会给协方差矩阵加上微小的对角正则项：
+
+$$
+\Sigma_k \leftarrow \Sigma_k + \varepsilon I \qquad (\text{例如 } \varepsilon = 10^{-3} \sim 10^{-2}),
+$$
+
+给椭圆的最小半径设一道硬底线。
+
+**第二个坑：怎么选分量数 $K$？** 模型越复杂，对数似然 $\mathcal{L}$ 几乎总是越高——在这 120 个浮标上，$K$ 从 $3$ 涨到 $5$ 时，$\mathcal{L}$ 确实从 `-354.7` 涨到了 `-351.3`。但二维全协方差 GMM 每多加 1 个分量，就要多估 $6$ 个自由参数（$2$ 个均值 + $3$ 个独立协方差元素 + $1$ 个权重，总参数量 $p = 6K - 1$）。为了防止拿参数硬背噪声，常用 **BIC（贝叶斯信息准则）** 给复杂度记账：
+
+$$
+\mathrm{BIC} = -2\,\mathcal{L}(\hat\theta) + p\,\ln N.
+$$
+
+BIC 越低越好。点下面实验里的 `K=1` 到 `K=5`，再打开「演示奇异性坍缩」开关，把这两个现象一次看清。
+
+<PitfallsBicLab client:visible />
+
+在这批浮标数据上，$K=1 \to 2 \to 3$ 时对数似然大幅跃升，BIC 从 `903.0` 一路降到最低点 **`790.8`**；到了 $K=4$ 和 $K=5$，似然只挤出不到 `3.4` 的微弱涨幅，却背上了 `6` 到 `12` 个多余参数的账单，BIC 反而反弹到 `818.3` 与 `841.5`。
+
+---
+
+### 什么时候用 K-means，什么时候换 GMM？
+
+- **优先用 K-means**：数据维度很高、样本量极大、簇的形状大致接近球状，或者你只需要快速的向量量化与硬分组（而且它很适合作为 GMM 的热启动）。
+- **优先换 GMM**：簇存在明显拉长/倾斜方向、各簇密度或规模悬殊、你需要**重叠区的概率不确定性**，或者你想把拟合好的混合密度当作生成模型做异常检测（密度极低处即异常）。
+- **高维提醒**：在 $d$ 维空间里，全协方差矩阵有 $\frac{d(d+1)}{2}$ 个独立参数，维度一高就会样本不够。实际工程里常先用 [PCA](/blog/visual-pca/) 降维，或把协方差约束成对角矩阵（`diag`）与共享协方差（`tied`）。

@@ -5,12 +5,27 @@ import { cutoff } from "./dials";
 import { cloud } from "../pca/model";
 import { attend, ribbon, hues, lane } from "../attention/model";
 interface Props {
-  kind: "attention" | "logistic" | "linear" | "pca" | "kmeans" | "neural" | "descent" | "trees" | "browser" | "auto";
+  kind: string;
   seed: string;
   index: number;
 }
 const { kind, seed, index } = Astro.props;
+const builtinKinds = new Set([
+  "attention",
+  "logistic",
+  "linear",
+  "pca",
+  "kmeans",
+  "gmm",
+  "neural",
+  "descent",
+  "trees",
+  "browser",
+]);
+const isAutoCover = kind === "auto" || !builtinKinds.has(kind);
 const hash = Array.from(seed).reduce((h, c) => (Math.imul(31, h) + c.charCodeAt(0)) >>> 0, 7);
+const autoHue = hash % 360;
+const autoAltHue = (autoHue + 38) % 360;
 const gradient = "ie-fill-" + index;
 const points: Array<{ x: number; y: number; parent: number; layer: number; hot: boolean }> = [];
 function fork(x: number, y: number, parent: number, layer: number, hot: boolean) {
@@ -406,6 +421,115 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
           stroke-dasharray="9 5"
         />
         <circle cx="225" cy="197" r="9" fill="#ef7441" stroke="#fff" stroke-width="3" />
+      </>
+    )
+  }
+  {
+    kind === "gmm" && (
+      <>
+        <rect width="640" height="400" fill="#f3f0e8" />
+        <g stroke="#295264" opacity=".14" stroke-width="1">
+          {range(9).map((i) => (
+            <path d={`M0 ${40 + i * 40}H640`} />
+          ))}
+          {range(13).map((i) => (
+            <path d={`M${40 + i * 48} 0V400`} />
+          ))}
+        </g>
+        {[
+          { cx: 230, cy: 235, rx: 148, ry: 44, rot: -32, color: "#1a6678", idx: 0 },
+          { cx: 418, cy: 192, rx: 136, ry: 46, rot: 28, color: "#c44f27", idx: 1 },
+          { cx: 306, cy: 106, rx: 64, ry: 50, rot: -10, color: "#4353a8", idx: 2 },
+        ].map((e) => (
+          <g>
+            <ellipse
+              data-gmm-ring="outer"
+              data-gmm-idx={e.idx}
+              cx={e.cx}
+              cy={e.cy}
+              rx={e.rx * 1.42}
+              ry={e.ry * 1.42}
+              transform={`rotate(${e.rot} ${e.cx} ${e.cy})`}
+              fill={e.color}
+              fill-opacity=".09"
+              stroke={e.color}
+              stroke-width="1.6"
+              stroke-dasharray="6 5"
+              opacity=".65"
+            />
+            <ellipse
+              data-gmm-ring="inner"
+              data-gmm-idx={e.idx}
+              cx={e.cx}
+              cy={e.cy}
+              rx={e.rx}
+              ry={e.ry}
+              transform={`rotate(${e.rot} ${e.cx} ${e.cy})`}
+              fill={e.color}
+              fill-opacity=".18"
+              stroke={e.color}
+              stroke-width="2.6"
+            />
+            <circle cx={e.cx} cy={e.cy} r="6.5" fill={e.color} stroke="#ffffff" stroke-width="2.5" />
+          </g>
+        ))}
+        {[
+          [148, 286, "#1a6678"],
+          [192, 258, "#1a6678"],
+          [268, 208, "#1a6678"],
+          [314, 186, "#785c54"],
+          [332, 206, "#945640"],
+          [378, 174, "#c44f27"],
+          [448, 210, "#c44f27"],
+          [492, 232, "#c44f27"],
+          [282, 96, "#4353a8"],
+          [326, 114, "#4353a8"],
+          [304, 132, "#4353a8"],
+        ].map(([x, y, fill]) => (
+          <circle cx={x} cy={y} r="5" fill={String(fill)} stroke="#fbfaf7" stroke-width="1.6" />
+        ))}
+      </>
+    )
+  }
+  {
+    isAutoCover && (
+      <>
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color={`hsl(${autoHue} 38% 92%)`} />
+            <stop offset="1" stop-color={`hsl(${autoAltHue} 44% 84%)`} />
+          </linearGradient>
+        </defs>
+        <rect width="640" height="400" fill={`url(#${gradient})`} />
+        <g stroke={`hsl(${autoHue} 32% 38%)`} opacity=".22" stroke-width="1">
+          {range(9).map((i) => (
+            <path d={`M0 ${40 + i * 40}H640`} />
+          ))}
+          {range(13).map((i) => (
+            <path d={`M${40 + i * 48} 0V400`} />
+          ))}
+        </g>
+        <path
+          d={`M48 ${260 + (hash % 40)} Q 220 ${80 + ((hash >> 3) % 70)} 360 ${210 + ((hash >> 5) % 40)} T 592 ${120 + ((hash >> 7) % 60)}`}
+          stroke={`hsl(${autoHue} 56% 36%)`}
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <circle
+          cx={180 + (hash % 120)}
+          cy={140 + ((hash >> 4) % 100)}
+          r="56"
+          fill={`hsl(${autoAltHue} 62% 52%)`}
+          opacity=".2"
+        />
+        <circle
+          cx={360 + ((hash >> 6) % 140)}
+          cy={170 + ((hash >> 8) % 90)}
+          r="11"
+          fill={`hsl(${autoHue} 64% 38%)`}
+          stroke="#ffffff"
+          stroke-width="3"
+        />
       </>
     )
   }

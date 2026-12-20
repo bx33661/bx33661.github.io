@@ -1,0 +1,102 @@
+/* @kit Design Tokens — standalone editorial print & scientific instrument theme contract */
+:root {
+  --ik-bg: var(--background, #fbfaf7);
+  --ik-paper: #fffefa;
+  --ik-surface: color-mix(in srgb, var(--ik-bg) 95%, var(--ik-ink, #172026) 2%);
+  --ik-surface-subtle: color-mix(in srgb, var(--ik-bg) 90%, var(--ik-ink, #172026) 4%);
+  --ik-paper-recess: color-mix(in srgb, var(--ik-bg) 96%, var(--ik-ink, #172026) 2.5%);
+  --ik-ink: var(--foreground, #172026);
+  --ik-ink-muted: color-mix(in srgb, var(--ik-ink) 58%, transparent);
+  --ik-line: color-mix(in srgb, var(--ik-ink) 12%, transparent);
+  --ik-line-strong: color-mix(in srgb, var(--ik-ink) 24%, transparent);
+
+  /* Editorial 6-color calibrated data palette (light paper) */
+  --ik-data-1: #1a6678;
+  --ik-data-2: #c44f27;
+  --ik-data-3: #4353a8;
+  --ik-data-4: #1f7354;
+  --ik-data-5: #a86c14;
+  --ik-data-6: #8a3e6b;
+
+  --ik-pos: var(--ik-data-1);
+  --ik-neg: var(--ik-data-2);
+
+  --ik-accent: var(--accent, var(--ik-data-1));
+  --ik-accent-2: var(--ik-data-2);
+
+  --ik-font-sans: var(--font-sans-native, system-ui, -apple-system, "Segoe UI", sans-serif);
+  --ik-font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --ik-font-mono: var(--font-cartograph, var(--font-mono-native, ui-monospace, SFMono-Regular, monospace));
+
+  --ik-radius-sm: 0.35rem;
+  --ik-radius-md: 0.6rem;
+  --ik-radius-lg: 0.85rem;
+  --ik-hit: 2.75rem;
+  --ik-ease: cubic-bezier(0.22, 0.7, 0.16, 1);
+  --ik-speed: 200ms;
+  --ik-shadow-sm: 0 1px 2px rgb(15 23 32 / 0.06);
+  --ik-shadow-modal: 0 28px 80px rgb(8 14 20 / 0.32);
+}
+
+:root[data-theme="dark"] {
+  --ik-bg: var(--background, #11161b);
+  --ik-paper: #11212c;
+  --ik-surface: color-mix(in srgb, var(--ik-bg) 92%, #ffffff 3.5%);
+  --ik-surface-subtle: color-mix(in srgb, var(--ik-bg) 86%, #ffffff 6%);
+  --ik-paper-recess: color-mix(in srgb, var(--ik-bg) 96%, #000000 18%);
+  --ik-ink: var(--foreground, #e8eef2);
+  --ik-ink-muted: color-mix(in srgb, var(--ik-ink) 60%, transparent);
+  --ik-line: color-mix(in srgb, var(--ik-ink) 14%, transparent);
+  --ik-line-strong: color-mix(in srgb, var(--ik-ink) 26%, transparent);
+
+  /* Editorial 6-color calibrated data palette (dark ink) */
+  --ik-data-1: #63c5d9;
+  --ik-data-2: #f08962;
+  --ik-data-3: #8fa0f5;
+  --ik-data-4: #5ed0a4;
+  --ik-data-5: #eab458;
+  --ik-data-6: #df8ec0;
+
+  --ik-pos: var(--ik-data-1);
+  --ik-neg: var(--ik-data-2);
+
+  --ik-accent: var(--accent, var(--ik-data-1));
+  --ik-accent-2: var(--ik-data-2);
+  --ik-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.32);
+  --ik-shadow-modal: 0 32px 90px rgb(0 0 0 / 0.56);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ik-bg: var(--background, #11161b);
+    --ik-paper: #11212c;
+    --ik-surface: color-mix(in srgb, var(--ik-bg) 92%, #ffffff 3.5%);
+    --ik-surface-subtle: color-mix(in srgb, var(--ik-bg) 86%, #ffffff 6%);
+    --ik-paper-recess: color-mix(in srgb, var(--ik-bg) 96%, #000000 18%);
+    --ik-ink: var(--foreground, #e8eef2);
+    --ik-ink-muted: color-mix(in srgb, var(--ik-ink) 60%, transparent);
+    --ik-line: color-mix(in srgb, var(--ik-ink) 14%, transparent);
+    --ik-line-strong: color-mix(in srgb, var(--ik-ink) 26%, transparent);
+
+    --ik-data-1: #63c5d9;
+    --ik-data-2: #f08962;
+    --ik-data-3: #8fa0f5;
+    --ik-data-4: #5ed0a4;
+    --ik-data-5: #eab458;
+    --ik-data-6: #df8ec0;
+
+    --ik-pos: var(--ik-data-1);
+    --ik-neg: var(--ik-data-2);
+
+    --ik-accent: var(--accent, var(--ik-data-1));
+    --ik-accent-2: var(--ik-data-2);
+    --ik-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.32);
+    --ik-shadow-modal: 0 32px 90px rgb(0 0 0 / 0.56);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ik-speed: 0s;
+  }
+}

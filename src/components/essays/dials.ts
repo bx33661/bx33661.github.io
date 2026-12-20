@@ -5,6 +5,7 @@ export const dials = {
   linear: { name: "温差", min: -20, max: 20, start: 14, step: 1 },
   pca: { name: "投影轴", min: -90, max: 90, start: 0, step: 1 },
   kmeans: { name: "一号站位置", min: 48, max: 390, start: 148, step: 1 },
+  gmm: { name: "椭圆拟合", min: 0, max: 100, start: 100, step: 1 },
   trees: { name: "叶节点", min: 1, max: 16, start: 11, step: 1 },
   neural: { name: "信号路径", min: 1, max: 5, start: 3, step: 1 },
   descent: { name: "下降路径", min: 0, max: 100, start: 100, step: 1 },

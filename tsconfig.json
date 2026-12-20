@@ -16,7 +16,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@kit": ["./src/interactive/kit/index.ts"],
+      "@kit/*": ["./src/interactive/kit/*"]
     },
     "jsx": "react-jsx",
     "jsxImportSource": "react"

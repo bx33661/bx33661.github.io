@@ -335,6 +335,29 @@ if (headers !== null && (!/giscus\.app/.test(headers) || !/frame-src/.test(heade
   failures.push("dist/_headers CSP missing giscus.app / frame-src allowlist");
 }
 
+// 9. Exact case-sensitive /_astro/ asset check (prevents macOS APFS case-collision 404s)
+const astroAssetsDir = path.join(distDir, "_astro");
+if (fs.existsSync(astroAssetsDir)) {
+  const actualAstroAssets = new Set(fs.readdirSync(astroAssetsDir));
+  const walkHtml = (dir) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        if (ent.name !== "_astro" && ent.name !== "pagefind") walkHtml(full);
+      } else if (ent.name.endsWith(".html")) {
+        const html = fs.readFileSync(full, "utf8");
+        const refs = new Set([...html.matchAll(/\/_astro\/([^"'\s)]+\.(?:css|m?js))/g)].map((m) => m[1]));
+        for (const assetName of refs) {
+          if (!actualAstroAssets.has(assetName)) {
+            failures.push(`case-sensitive missing asset in ${path.relative(distDir, full)}: /_astro/${assetName}`);
+          }
+        }
+      }
+    }
+  };
+  walkHtml(distDir);
+}
+
 const elapsed = formatDuration(performance.now() - startedAt);
 console.log(banner("Dist Smoke Check", "Verifying built routes, redirects, i18n, SEO, Pagefind & headers"));
 console.log(section("Summary"));

@@ -51,7 +51,7 @@ export const stations = [
   {
     key: "pca",
     label: "PCA",
-    x: 225,
+    x: 90,
     y: 346,
     icon: "M3 25L29 7M9 6l7 10M18 15l7 11M7 6h3M24 26h3",
     question: "如果每个点只能留下一个数，该把投影轴转向哪里？",
@@ -59,10 +59,18 @@ export const stations = [
   {
     key: "kmeans",
     label: "K-means",
-    x: 495,
+    x: 360,
     y: 346,
     icon: "M2 9l13 7 15-8M15 16v13M11 7h1M6 19h1M23 18h1M21 24h1M17 9h1",
     question: "同样的 144 户人家，为什么换一组起点就换了一张分区图？",
+  },
+  {
+    key: "gmm",
+    label: "GMM & EM",
+    x: 630,
+    y: 346,
+    icon: "M6 21c3-9 13-13 18-7 5 6-1 14-10 13-5-.6-9-2-8-6ZM12 11c5-5 14-5 15 1s-5 11-11 10",
+    question: "同一批倾斜重叠的点，为什么 K-means 一刀切错，而 GMM 画出了软边界？",
   },
 ] as const;
 export type StationKey = (typeof stations)[number]["key"];
@@ -74,6 +82,7 @@ export const connections: Link[] = [
   { a: "descent", b: "neural", reason: "反向传播算出梯度，优化器用梯度更新权重。" },
   { a: "neural", b: "attention", reason: "从一个节点接收固定权重的输入，到根据上下文动态分配权重。" },
   { a: "pca", b: "kmeans", reason: "先压缩坐标，再看投影是否改变了最近的质心。" },
+  { a: "kmeans", b: "gmm", reason: "从圆形硬划分，走到带协方差椭圆的概率软聚类。" },
   { a: "descent", b: "linear", cross: true, reason: "最小二乘有解析解，也能沿损失曲面的坡度走到它。" },
   { a: "descent", b: "logistic", cross: true, reason: "把四行交叉熵的梯度平均，就能走出训练的第一步。" },
   { a: "logistic", b: "neural", cross: true, reason: "二分类输出层也能用同一个概率函数和交叉熵。" },
@@ -81,15 +90,19 @@ export const connections: Link[] = [
     a: "linear",
     b: "pca",
     cross: true,
-    via: "Q182 222 182 265 V303 Q182 318 198 328",
     reason: "对比回归的竖直残差与主成分投影的垂直距离。",
   },
   {
     a: "trees",
     b: "kmeans",
     cross: true,
-    via: "Q538 222 538 265 V303 Q538 318 522 328",
     reason: "两者都划分空间，但树根据标签切分，聚类只看距离。",
+  },
+  {
+    a: "logistic",
+    b: "gmm",
+    cross: true,
+    reason: "逻辑回归直接建模条件概率，GMM 建模联合生成分布再用贝叶斯反推后验。",
   },
 ];
 export const stationFor = (key: string) => stations.find((s) => s.key === key);

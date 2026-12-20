@@ -3,7 +3,7 @@ import { range, twins, line, twinFit, orthogonal, prepare } from "./model";
 import { Slider, Choices, Meter, Paper, fmt } from "./Controls";
 import Cover from "./Cover";
 import Lab from "./Lab";
-import "./essay.css";
+import "./linear-essay.css";
 
 function Least() {
   const [w, slope] = useState(2),

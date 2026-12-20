@@ -31,7 +31,8 @@ const blog = defineCollection({
         interactive: z
           .object({
             category: z.string().trim().min(1),
-            cover: z.enum(["attention", "logistic", "linear", "pca", "kmeans", "neural", "descent", "trees", "browser", "auto"]).default("auto"),
+            cover: z.string().trim().min(1).default("auto"),
+            lab: z.string().trim().min(1).optional(),
             subtitle: z.string().trim().min(1).optional(),
             label: z.string().trim().min(1).optional(),
             caption: z.string().trim().min(1).optional(),

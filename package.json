@@ -42,6 +42,7 @@
     "smoke:site": "node scripts/site-smoke.mjs",
     "smoke:dist": "node scripts/site-smoke.mjs",
     "content:new": "node scripts/content-new.mjs",
+    "interactive:new": "node scripts/interactive-new.mjs",
     "content:check": "node scripts/content-check.mjs",
     "astro": "astro",
     "format:check": "prettier --check .",
