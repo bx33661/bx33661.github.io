@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { EssayHero, SvgStage, createPlot, lerp, type EssayHeroChapter } from "@kit";
+import { EssayHero, SvgStage, clamp, createPlot, lerp, useSpring, type EssayHeroChapter } from "@kit";
 import {
   BAY_POINTS,
   FITTED_GMM_3,
@@ -79,7 +79,8 @@ export default function HeroCompare() {
   const [morphPct, setMorphPct] = useState(100);
   const [probe, setProbe] = useState(DEFAULT_PROBE);
 
-  const t = morphPct / 100;
+  const smoothMorph = useSpring(morphPct, { stiffness: 180, damping: 24, precision: 0.05 });
+  const t = clamp(smoothMorph / 100, 0, 1);
   const km = useMemo(() => runKMeans(BAY_POINTS, 3, 20), []);
   const gmmLL = useMemo(() => logLikelihood(BAY_POINTS, FITTED_GMM_3), []);
   const isoLL = useMemo(() => {

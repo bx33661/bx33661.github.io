@@ -29,7 +29,7 @@ ESLint（`eslint.config.js`）强制执行两条边界规则：
 
 ---
 
-## 3. `@kit` 导出清单（v0.3）
+## 3. `@kit` 导出清单（v0.6）
 
 ```ts
 import {
@@ -39,10 +39,14 @@ import {
   Workspace,
   SplitStage,
   ScrollyStage,
-  // 教学交互控件
+  // 印刷排版与教学交互控件
+  FocalStat,
+  ReadoutList,
+  QuizCheck,
   Slider,
   Segmented,
   PlayBar,
+  TimelineScrubber,
   MetricStrip,
   Toggle,
   SignedMeter,
@@ -56,14 +60,23 @@ import {
   // 领域积木（三次法则）
   Sparkline,
   BarChart,
-  // Hooks & 跨岛状态
+  WeightBars,
+  MatrixGrid,
+  CompareCurtain,
+  FlowRibbons,
+  // Hooks & 跨岛/URL 状态
   useReadingStep,
   useAnimationLoop,
   useReducedMotion,
+  useSpring,
+  useThemeMode,
   createInteractiveStore,
   useStore,
   useStoreSelector,
-  // 纯数学与坐标映射
+  useUrlState,
+  encodeUrlParams,
+  decodeUrlParams,
+  // 纯数学、弹簧物理与坐标映射
   clamp,
   lerp,
   invLerp,
@@ -71,6 +84,8 @@ import {
   niceTicks,
   createScale,
   createPlot,
+  stepSpring,
+  computeRibbonGeometry,
   // 感知均匀数据色阶
   lerpRgb,
   rgbCss,
@@ -80,30 +95,42 @@ import {
 ```
 
 - **容器与叙事壳**：
-  - `FigureFrame`：统一图号、标题、副标题、图注与主题色作用域（支持 `accent` / `accentSoft`）。
-  - `Workspace`：基于原生 `<dialog>` 的内联/全屏实验室容器，切换时不卸载 React 子树与画布。
-  - `SplitStage`：宽画布 + 控件栏双栏布局（`ratio="wide" | "balanced"`），窄屏自动单列堆叠。
+  - `EssayHero`：左右分栏杂志封面 + 深色玻璃舞台（支持顶部标尺 `figureLabel` / `figureMeta`、底部图例 `legend`、下方平静控制条 `controls` 与 6 格章节导航 `chapters`）。
+  - `FigureFrame`：纸面图板容器，支持三种变体 `variant="default" | "slim" | "bare"`（`slim` 为单行极细顶栏，`bare` 无顶栏，把视觉焦点让给图形与大号衬线读数）。
+  - `Workspace`：基于原生 `<dialog>` 的单层全屏实验室容器（无需再内嵌 `FigureFrame`），切换全屏时不卸载 React 子树与画布。
+  - `SplitStage`：点阵制图纸画布 + 留白舒展控件栏双栏布局（`ratio="wide" | "balanced"`），窄屏自动单列堆叠。
   - `ScrollyStage` + `useReadingStep`：桌面端固定画布随段落滚动切换，同时支持点击步骤手动锁定。
-- **教学交互控件**：
-  - `Slider`：带 `tabular-nums` 等宽读数、自定义 `format`、预设 `marks` 与复位按钮。
-  - `Segmented`：泛型分段切换器 / 场景预设组（`role="group"` + `aria-pressed`）。
+- **印刷排版与教学交互控件**：
+  - `FocalStat`：大号衬线主读数 + 可选 `kicker` 与等宽副指标（`tone="accent" | "warn" | "default"`）。
+  - `ReadoutList`：极细底线键值列表，支持彩色圆点 `dotColor` 与等宽数字对齐。
+  - `QuizCheck`：嵌入式随堂小测横条（`CHECK / 01` + 问题 + 平铺印刷按钮 + `aria-live` 即时解析）。
+  - `Slider`：支持 `layout="stacked" | "inline"`，带 `tabular-nums` 等宽读数、自定义 `format`、预设 `marks` 与复位按钮。
+  - `Segmented`：平铺深墨反白印刷按钮组（`role="group"` + `aria-pressed`）。
   - `PlayBar` + `useAnimationLoop`：播放/暂停、单步、重置、倍速切换；离屏或页面隐藏时自动暂停。
-  - `MetricStrip`：等宽指标卡片条，避免拖动参数时数字抖动。
+  - `TimelineScrubber`：带关键阶段里程碑（`milestones`）、前后单步与可拖拽滑轨的统一时间轴。
+  - `MetricStrip`：等宽指标横条，避免拖动参数时数字抖动。
   - `Toggle`：无障碍布尔开关（`role="switch"`），适合图层/遮罩/对数轴切换。
   - `SignedMeter`：零中心对称有符号计量条（正负双色），适合展示权重、梯度、残差与得分。
-  - `FormulaLine`：轻量实时公式代入条（免 KaTeX 重排，拖动时等宽不抖动）。
-  - `Callout`：带 `aria-live="polite"` 的实时判定与教学观察提示条。
+  - `FormulaLine`：左竖线等宽实时公式块（免 KaTeX 重排，拖动时等宽不抖动）。
+  - `Callout`：带 `aria-live="polite"` 的实时判定与警告提示条（建议仅用于关键警告或观察，常规说明优先用 `.ik-note` 段落）。
 - **SVG / HiDPI Canvas 画布层与坐标/色彩工具**：
   - `createScale` / `createPlot`：纯函数坐标系统（`toScreen`、`toData`、`clampData`、`pathFromPoints`、`niceTicks`），可在 `node --test` 中直接单测。
-  - `divergingColor` / `sequentialColor` / `lerpRgb` / `rgbCss`：明暗两套校准的出版级连续色阶（暖陶–深青双极色阶与靛青–羊皮纸顺序色阶），适合 `ImageData` 热力图与地形场。
+  - `divergingColor` / `sequentialColor` / `lerpRgb` / `rgbCss`：明暗两套校准的出版级连续色阶，适合 `ImageData` 热力图与地形场。
   - `SvgStage`：内置 `getScreenCTM().inverse()` 拖拽期矩阵缓存 + `requestAnimationFrame` 指针合帧、`setPointerCapture` 与移动端 `touch-action: none`。
   - `DragHandle`：带大触控热区、双环焦点态、可选 `dropTo` 坐标轴虚线投影以及键盘方向键微调（`Shift` 5 倍步进）的可拖拽 SVG 点。
   - `GridAxes`：基于 `PlotSystem` 一行渲染低噪点虚线网格、零轴线与等宽刻度。
-  - `PlotCanvas`：`ResizeObserver` + `devicePixelRatio` 自适应高分屏 `<canvas>`，支持单层 `draw` 或**双层离屏缓存（`drawBackground` + `drawOverlay`）**与 rAF 指针合帧。
-- **首批领域积木（`blocks/`）**：
+  - `PlotCanvas`：`ResizeObserver` + `devicePixelRatio` 自适应高分屏 `<canvas>`，支持单层 `draw` 或**双层离屏缓存（`drawBackground` + `drawOverlay`）**、主题切换自动重绘与 rAF 指针合帧。
+- **领域积木（`blocks/`）**：
   - `Sparkline`：多序列趋势/损失曲线图，支持线性与对数纵轴（`logScale`）及当前步标记。
-  - `BarChart`：紧凑概率/权重分布柱状图，支持正负值与高亮项。
-- **跨岛状态与无障碍钩子**：
+  - `BarChart`：紧凑概率/权重/BIC 对比柱状图，支持正负值与高亮项。
+  - `WeightBars`：横向概率/权重比例条，支持 `baseline` 垂直对比刻度线与 `blocked` 屏蔽态。
+  - `MatrixGrid`：可点选行或单元格的矩阵热力图（注意力矩阵、混淆矩阵、相关系数矩阵），支持 `sequential` / `diverging` 双色阶与斜纹遮罩态。
+  - `CompareCurtain`：支持拖拽与键盘方向键的左右拉帘前后对比器（适用于图像压缩、量化、去噪或模型前后对比）。
+  - `FlowRibbons` + `computeRibbonGeometry`：源到目标的非重叠三次贝塞尔流线编织图，支持点击聚焦目标、入向权重动画脉络与 `prefers-reduced-motion` 自动降级。
+- **动效、主题、跨岛状态与无障碍钩子**：
+  - `useSpring` / `stepSpring`：阻尼弹簧数值插值钩子（点击预设时丝滑过渡，自动响应 `useReducedMotion`，收敛后零空转）。
+  - `useThemeMode`：响应式订阅当前站点 `light` / `dark` 主题模式，方便 Canvas/SVG 画布与色板实时重绘。
+  - `useUrlState` / `encodeUrlParams` / `decodeUrlParams`：零依赖可分享实验状态钩子，一键生成包含非默认参数的分享链接。
   - `createInteractiveStore` / `useStore` / `useStoreSelector`：零依赖跨 Astro Island 共享状态工具。
   - `useReducedMotion`：响应式订阅系统 `prefers-reduced-motion` 偏好。
 
@@ -111,12 +138,12 @@ import {
 
 ## 4. 主题与样式约定
 
-每篇文章只需覆写 `--ik-accent`（及可选 `--ik-accent-soft`），其余明暗背景、边框、字体、焦点环和 `prefers-reduced-motion` 均由 `tokens.css` 自动处理：
+所有强调底色均按当前作用域的 `--ik-accent` 实时 `color-mix()` 计算，每篇文章只需覆写 `--ik-accent`（及可选 `--ik-accent-2`），无需再维护 `--ik-accent-soft`：
 
 ```css
 .essay-my-topic {
   --ik-accent: #1c6b7c;
-  --ik-accent-soft: color-mix(in srgb, var(--ik-accent) 14%, transparent);
+  --ik-accent-2: #c95228;
 }
 ```
 
@@ -127,14 +154,19 @@ import {
 ## 5. 新建一篇交互文章（脚手架）
 
 ```bash
-npm run interactive:new -- --slug bayes-theorem --title "贝叶斯更新直觉" --subtitle "Bayes Update" --accent "#1c6b7c"
+npm run interactive:new -- --slug bayes-theorem --title "贝叶斯更新直觉" --subtitle "Bayes Update" --accent "#1c6b7c" --template lab
 ```
+
+支持三种内置模板（`--template`）：
+- `lab`（默认）：单层 `Workspace` + `SvgStage` + `DragHandle` + `FocalStat` + `ReadoutList` + `QuizCheck`
+- `scrolly`：`ScrollyStage` 滚动叙事 + `TimelineScrubber` 时间轴 + `QuizCheck`
+- `matrix`：`MatrixGrid` 交互热力矩阵 + `WeightBars` 基线对比比例条 + `QuizCheck`
 
 命令会自动生成 6 个文件（默认 `draft: true`）：
 - `src/interactive/essays/<slug>/model.ts`（纯函数模型）
 - `src/interactive/essays/<slug>/manifest.ts`（专栏清单，构建时自动发现）
-- `src/interactive/essays/<slug>/essay.css`
-- `src/interactive/essays/<slug>/Lab.tsx`（基于 `@kit`）
+- `src/interactive/essays/<slug>/<slug>.css`（避免大小写不敏感文件系统上的 CSS 命名冲突）
+- `src/interactive/essays/<slug>/Lab.tsx`（单层 `Workspace` + `FocalStat` + `ReadoutList` + `QuizCheck`）
 - `scripts/<slug>.test.mjs`（`node --test` 单元测试）
 - `src/content/blog/visual-<slug>.mdx`（含 `cover: auto` 与 `lab` 锚点）
 

@@ -3,6 +3,8 @@ import {
   BarChart,
   Callout,
   FigureFrame,
+  FocalStat,
+  ReadoutList,
   Segmented,
   SplitStage,
   SvgStage,
@@ -167,14 +169,11 @@ export default function PitfallsBicLab() {
           }
           controls={
             <>
-              <div className="ik-focal">
-                <span className={collapseDemo ? "ik-focal-val ik-focal-val--warn" : "ik-focal-val"}>
-                  {collapseDemo ? "奇异坍缩" : selected.bic.toFixed(1)}
-                </span>
-                <span className="ik-focal-sub">
-                  {collapseDemo ? "σ → 0 假最优" : selected.k === 3 ? "BIC 最低值" : "BIC（越低越佳）"}
-                </span>
-              </div>
+              <FocalStat
+                value={collapseDemo ? "奇异坍缩" : selected.bic.toFixed(1)}
+                sub={collapseDemo ? "σ → 0 假最优" : selected.k === 3 ? "BIC 最低值" : "BIC（越低越佳）"}
+                tone={collapseDemo ? "warn" : "accent"}
+              />
 
               <Segmented<KChoice>
                 value={kStr}
@@ -203,16 +202,21 @@ export default function PitfallsBicLab() {
                 }))}
               />
 
-              <div>
-                <div className="ik-read-row">
-                  <span>对数似然 L(θ)</span>
-                  <b>{collapseDemo ? "+∞ (畸变)" : selected.ll.toFixed(1)}</b>
-                </div>
-                <div className="ik-read-row">
-                  <span>自由参数 p = 6K − 1</span>
-                  <b>{selected.params}</b>
-                </div>
-              </div>
+              <ReadoutList
+                items={[
+                  {
+                    id: "ll",
+                    label: "对数似然 L(θ)",
+                    value: collapseDemo ? "+∞ (畸变)" : selected.ll.toFixed(1),
+                    tone: collapseDemo ? "warn" : "accent",
+                  },
+                  {
+                    id: "params",
+                    label: "自由参数 p = 6K − 1",
+                    value: String(selected.params),
+                  },
+                ]}
+              />
 
               <Toggle
                 label="关闭协方差正则 εI（演示坍缩）"

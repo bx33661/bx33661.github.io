@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
   DragHandle,
   FigureFrame,
+  FocalStat,
   FormulaLine,
   Slider,
   SplitStage,
@@ -219,11 +220,11 @@ export default function EllipseLab() {
           }
           controls={
             <>
-              <span className="ik-kicker">01 / COVARIANCE</span>
-              <div className="ik-focal">
-                <span className="ik-focal-val">{dMahal.toFixed(2)}σ</span>
-                <span className="ik-focal-sub">马氏距离 · 欧氏 {dEuclid.toFixed(2)}</span>
-              </div>
+              <FocalStat
+                kicker="01 / COVARIANCE"
+                value={`${dMahal.toFixed(2)}σ`}
+                sub={`马氏距离 · 欧氏 ${dEuclid.toFixed(2)}`}
+              />
               <p className="ik-note">
                 {dMahal < dEuclid
                   ? `该点落在主轴延伸方向：欧氏距离 ${dEuclid.toFixed(2)}，按椭圆尺度折算的马氏距离仅 ${dMahal.toFixed(2)}σ。`

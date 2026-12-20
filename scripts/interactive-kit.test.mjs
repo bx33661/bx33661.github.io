@@ -14,6 +14,9 @@ import {
   snap,
 } from "../src/interactive/kit/math/scale.ts";
 import { divergingColor, lerpRgb, rgbCss, sequentialColor } from "../src/interactive/kit/math/color.ts";
+import { stepSpring } from "../src/interactive/kit/math/spring.ts";
+import { computeRibbonGeometry } from "../src/interactive/kit/math/ribbons.ts";
+import { decodeUrlParams, encodeUrlParams } from "../src/interactive/kit/state/urlState.ts";
 import {
   formatDialReadout,
   getDial,
@@ -108,6 +111,10 @@ test("interactive:new plans and writes a complete @kit-based essay scaffold", ()
   assert.match(labFile.content, /SvgStage/);
   assert.match(labFile.content, /GridAxes/);
   assert.match(labFile.content, /DragHandle/);
+  assert.match(labFile.content, /FocalStat/);
+  assert.match(labFile.content, /ReadoutList/);
+  assert.match(labFile.content, /QuizCheck/);
+  assert.doesNotMatch(labFile.content, /<FigureFrame/);
 
   const mdxFile = plan.files.find((f) => f.relPath.endsWith(".mdx"));
   assert.match(mdxFile.content, /draft: true/);
@@ -181,6 +188,76 @@ test("math/color ramps clamp inputs and stay valid RGB channels in light and dar
     assert.notDeepEqual(divergingColor(-1, dark), divergingColor(1, dark));
     assert.notDeepEqual(sequentialColor(0, dark), sequentialColor(1, dark));
   }
+});
+
+test("math/spring converges cleanly to target and clamps oversized dt", () => {
+  let value = 0;
+  let velocity = 0;
+  let settled = false;
+  for (let i = 0; i < 180; i += 1) {
+    const next = stepSpring(value, velocity, 100, 1 / 60, { stiffness: 190, damping: 28, precision: 0.01 });
+    value = next.value;
+    velocity = next.velocity;
+    settled = next.settled;
+    if (settled) break;
+  }
+  assert.equal(settled, true);
+  assert.equal(value, 100);
+  assert.equal(velocity, 0);
+
+  // Oversized dt (e.g. after background tab pause) must remain finite and bounded
+  const hugeStep = stepSpring(0, 0, 100, 5.0);
+  assert.ok(Number.isFinite(hugeStep.value) && hugeStep.value > 0 && hugeStep.value < 100);
+});
+
+test("state/urlState encodes non-defaults and decodes with type coercion and fallbacks", () => {
+  const defaults = { k: 3, sigma: 1.5, causal: false, mode: "gmm" };
+  const encoded = encodeUrlParams("gmm", { k: 5, sigma: 1.5, causal: true, mode: "kmeans" }, defaults);
+  assert.ok(encoded.includes("gmm.k=5"));
+  assert.ok(encoded.includes("gmm.causal=1"));
+  assert.ok(encoded.includes("gmm.mode=kmeans"));
+  assert.ok(!encoded.includes("gmm.sigma"));
+
+  const decoded = decodeUrlParams(`?${encoded}`, "gmm", defaults);
+  assert.deepEqual(decoded, { k: 5, sigma: 1.5, causal: true, mode: "kmeans" });
+
+  // Malformed values fall back safely to defaults
+  const resilient = decodeUrlParams("?gmm.k=notanumber&gmm.causal=maybe", "gmm", defaults);
+  assert.deepEqual(resilient, defaults);
+});
+
+test("math/ribbons computes non-overlapping stacked Bezier bands and skips zero flows", () => {
+  const layout = computeRibbonGeometry(
+    [
+      { from: 0, to: 0, weight: 0.7 },
+      { from: 1, to: 0, weight: 0.3 },
+      { from: 0, to: 1, weight: 0 },
+      { from: 2, to: 1, weight: 1.0 },
+    ],
+    { sourceCount: 3, targetCount: 2, activeTarget: 0 },
+  );
+  assert.equal(layout.sourceXs.length, 3);
+  assert.equal(layout.targetXs.length, 2);
+  assert.equal(layout.bands.length, 3);
+  const focusBand = layout.bands.find((b) => b.from === 0 && b.to === 0);
+  const bgBand = layout.bands.find((b) => b.from === 2 && b.to === 1);
+  assert.ok(focusBand?.areaPath.startsWith("M") && focusBand.areaPath.endsWith("Z"));
+  assert.equal(focusBand?.strandPaths.length, 7);
+  assert.equal(bgBand?.strandPaths.length, 3);
+});
+
+test("interactive:new supports scrolly and matrix templates and rejects unknown templates", () => {
+  const scrolly = planInteractiveScaffold({ slug: "em-walk", title: "分步演练", template: "scrolly" });
+  const scrollyLab = scrolly.files.find((f) => f.relPath.endsWith("Lab.tsx"));
+  assert.match(scrollyLab.content, /ScrollyStage/);
+  assert.match(scrollyLab.content, /TimelineScrubber/);
+
+  const matrix = planInteractiveScaffold({ slug: "rope-attn", title: "矩阵实验", template: "matrix" });
+  const matrixLab = matrix.files.find((f) => f.relPath.endsWith("Lab.tsx"));
+  assert.match(matrixLab.content, /MatrixGrid/);
+  assert.match(matrixLab.content, /WeightBars/);
+
+  assert.throws(() => planInteractiveScaffold({ slug: "bad-tpl", template: "bogus" }), /Invalid template/);
 });
 
 

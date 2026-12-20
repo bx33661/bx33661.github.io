@@ -109,6 +109,12 @@
   color: var(--ik-accent);
 }
 
+.ik-focal-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 .ik-focal {
   display: flex;
   align-items: baseline;
@@ -127,6 +133,10 @@
   color: var(--ik-accent-2);
 }
 
+.ik-focal-val--default {
+  color: var(--ik-ink);
+}
+
 .ik-focal-sub {
   font: 600 0.85rem/1.2 var(--ik-font-mono);
   font-variant-numeric: tabular-nums;
@@ -142,6 +152,11 @@
   text-wrap: pretty;
 }
 
+.ik-read-list {
+  display: flex;
+  flex-direction: column;
+}
+
 .ik-read-row {
   display: flex;
   align-items: baseline;
@@ -153,10 +168,36 @@
   color: var(--ik-ink);
 }
 
+.ik-read-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ik-read-dot {
+  display: inline-block;
+  width: 0.54rem;
+  height: 0.54rem;
+  border-radius: 50%;
+  flex: none;
+}
+
 .ik-read-row b {
   font: 600 0.9rem/1.2 var(--ik-font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--ik-accent);
+}
+
+.ik-read-row--warn b {
+  color: var(--ik-accent-2);
+}
+
+.ik-read-row--muted b {
+  color: var(--ik-ink-muted);
+}
+
+.ik-read-row--default b {
+  color: var(--ik-ink);
 }
 
 .ik-weight-bars {
@@ -176,8 +217,20 @@
   color: var(--ik-ink);
 }
 
+.ik-weight-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ik-weight-track {
-  height: 0.62rem;
+  position: relative;
+  height: 0.64rem;
+}
+
+.ik-weight-clip {
+  width: 100%;
+  height: 100%;
   border-radius: 2px;
   background: color-mix(in srgb, var(--ik-ink) 8%, transparent);
   overflow: hidden;
@@ -190,11 +243,415 @@
   transition: width 160ms var(--ik-ease);
 }
 
+.ik-weight-tick {
+  position: absolute;
+  top: -0.22rem;
+  bottom: -0.22rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ik-ink);
+  box-shadow: 0 0 0 1px var(--ik-paper);
+  pointer-events: none;
+}
+
 .ik-weight-row output {
   text-align: right;
   font: 600 0.86rem/1 var(--ik-font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--ik-accent);
+}
+
+/* QuizCheck — Inline Editorial Checkpoint Strip (harmonized with K-means CHECK) */
+.ik-quiz {
+  max-width: 72rem;
+  margin: 1.75rem auto;
+  padding: 1.1rem 0.25rem;
+  border-block: 1px solid var(--ik-line);
+}
+
+.ik-quiz-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+}
+
+.ik-quiz-badge {
+  font: 600 0.72rem/1.3 var(--ik-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ik-accent);
+  white-space: nowrap;
+}
+
+.ik-quiz-q {
+  margin-right: auto;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ik-ink);
+  line-height: 1.5;
+}
+
+.ik-quiz-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ik-quiz-options button[data-state="correct"] {
+  background: var(--ik-accent);
+  border-color: var(--ik-accent);
+  color: var(--ik-paper);
+}
+
+.ik-quiz-options button[data-state="wrong"] {
+  background: var(--ik-accent-2);
+  border-color: var(--ik-accent-2);
+  color: var(--ik-paper);
+}
+
+.ik-quiz-feedback:not(:empty) {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--ik-accent);
+}
+
+.ik-quiz-feedback[data-correct="false"] {
+  color: var(--ik-accent-2);
+}
+
+.ik-quiz-feedback span {
+  font-weight: 700;
+  margin-right: 0.25rem;
+}
+
+/* MatrixGrid — Interactive Heatmap / Attention / Confusion Matrix */
+.ik-matrix {
+  display: grid;
+  gap: 3px;
+  padding: 0.85rem;
+}
+
+.ik-matrix-head,
+.ik-matrix-row {
+  display: grid;
+  grid-template-columns: repeat(var(--ik-matrix-cols, 6), minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ik-ink);
+}
+
+.ik-matrix-head {
+  min-height: 2rem;
+  color: var(--ik-ink-muted);
+}
+
+.ik-matrix-corner {
+  font: 600 0.72rem/1 var(--ik-font-mono);
+  color: var(--ik-accent);
+}
+
+.ik-matrix-row--selectable {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ik-matrix-row--selectable[aria-pressed="true"] {
+  outline: 2px solid var(--ik-accent-2);
+  outline-offset: 1px;
+}
+
+.ik-matrix-row--selectable:hover:not([aria-pressed="true"]) {
+  outline: 1.5px solid var(--ik-line-strong);
+  outline-offset: 1px;
+}
+
+.ik-matrix-rlabel {
+  padding-inline: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ik-matrix-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.55rem;
+  border-radius: 4px;
+  font: 600 0.78rem/1 var(--ik-font-mono);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 140ms var(--ik-ease), color 140ms var(--ik-ease);
+}
+
+.ik-matrix-cell--btn {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ik-matrix-cell--btn[aria-pressed="true"] {
+  outline: 2px solid var(--ik-accent-2);
+  outline-offset: -1px;
+}
+
+.ik-matrix-blocked {
+  color: var(--ik-ink-muted);
+  background-color: color-mix(in srgb, var(--ik-ink) 3%, var(--ik-paper));
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--ik-ink) 16%, transparent) 5px 6px
+  );
+}
+
+/* Showcase quick jump strip */
+.ik-showcase-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  padding: 0.85rem 0 1.15rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px solid var(--ik-line);
+}
+
+.ik-showcase-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--ik-line);
+  border-radius: 999px;
+  font: 600 0.75rem/1.3 var(--ik-font-mono);
+  color: var(--ik-ink-muted);
+  text-decoration: none;
+  transition: color var(--ik-speed) var(--ik-ease), border-color var(--ik-speed) var(--ik-ease);
+}
+
+.ik-showcase-nav a:hover {
+  color: var(--ik-accent);
+  border-color: var(--ik-accent);
+}
+
+/* CompareCurtain — Tactile Split-Curtain Before/After Comparator */
+.ik-curtain {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.72rem;
+  isolation: isolate;
+  user-select: none;
+}
+
+.ik-curtain:focus-within {
+  outline: 2px solid var(--ik-accent);
+  outline-offset: 2px;
+}
+
+.ik-curtain-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ik-curtain-layer > * {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ik-curtain-badge {
+  position: absolute;
+  top: 0.65rem;
+  z-index: 2;
+  padding: 0.22rem 0.56rem;
+  border-radius: 0.36rem;
+  background: rgb(13 24 36 / 0.76);
+  color: #f3f8fb;
+  font: 600 0.72rem/1.3 var(--ik-font-mono);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.ik-curtain-badge--before {
+  left: 0.65rem;
+}
+
+.ik-curtain-badge--after {
+  right: 0.65rem;
+}
+
+.ik-curtain-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 2px;
+  margin-left: -1px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(13 24 36 / 0.28);
+  pointer-events: none;
+}
+
+.ik-curtain-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #132c38;
+  font: 700 0.85rem/1 var(--ik-font-mono);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgb(10 20 32 / 0.3);
+}
+
+.ik-curtain-input {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+/* TimelineScrubber — Unified Playback & Milestone Timeline */
+.ik-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ik-line);
+}
+
+.ik-timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.85rem;
+}
+
+.ik-timeline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.ik-timeline-range {
+  margin: -0.4rem 0;
+}
+
+.ik-timeline-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+}
+
+/* Collapsible CodePeek block for live Showcase documentation */
+.ik-code-peek {
+  margin-top: 1rem;
+  border-top: 1px solid var(--ik-line);
+  padding-top: 0.7rem;
+}
+
+.ik-code-peek summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  font: 600 0.76rem/1.3 var(--ik-font-mono);
+  letter-spacing: 0.06em;
+  color: var(--ik-ink-muted);
+  user-select: none;
+}
+
+.ik-code-peek summary:hover {
+  color: var(--ik-accent);
+}
+
+.ik-code-peek-body {
+  position: relative;
+  margin-top: 0.65rem;
+}
+
+.ik-code-peek pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--ik-line);
+  background: color-mix(in srgb, var(--ik-ink) 4%, var(--ik-paper));
+  font: 500 0.78rem/1.6 var(--ik-font-mono);
+  color: var(--ik-ink);
+  overflow-x: auto;
+}
+
+.ik-code-copy {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.5rem;
+  padding: 0.22rem 0.52rem;
+  min-height: 0;
+  font-size: 0.72rem;
+}
+
+/* FlowRibbons — Woven Flow / Routing Diagram (harmonized with Self-Attention) */
+.ik-ribbons {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ik-ribbon-word {
+  fill: var(--ik-ink);
+  font: 750 18px var(--ik-font-serif);
+}
+
+.ik-ribbon-badge {
+  font: 600 13.5px var(--ik-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ik-ribbon-thread {
+  stroke-dasharray: 7 93;
+  animation: ik-ribbon-flow 3.6s linear infinite;
+}
+
+@keyframes ik-ribbon-flow {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.ik-ribbon-target--btn {
+  cursor: pointer;
+  outline: none;
+}
+
+.ik-ribbon-target--btn:focus-visible path:first-of-type {
+  stroke: var(--ik-accent);
+  stroke-width: 5.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ik-ribbon-thread {
+    display: none;
+  }
 }
 
 .ik-hero-stat {
@@ -1359,6 +1816,14 @@ body:has(.ik-hero) {
 }
 
 @media (max-width: 580px) {
+  .ik-hero-vhead {
+    padding: 0.68rem 0.9rem 0.45rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    gap: 0.5rem;
+  }
+
   .ik-hero-strip {
     margin: 0 0.8rem;
     padding: 0.65rem 0 0.75rem;
@@ -1371,5 +1836,14 @@ body:has(.ik-hero) {
 
   .ik-hero-nav a {
     font-size: 0.82rem;
+  }
+
+  .ik-matrix {
+    padding: 0.55rem;
+  }
+
+  .ik-matrix-cell {
+    min-height: 2.25rem;
+    font-size: 0.68rem;
   }
 }

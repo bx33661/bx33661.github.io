@@ -6,6 +6,7 @@ import {
   Slider,
   SplitStage,
   SvgStage,
+  WeightBars,
   createPlot,
   snap,
 } from "@kit";
@@ -177,23 +178,15 @@ export default function SoftAssignLab() {
                 拖动画布里的准星穿过交界带，或调节先验权重 π₁，看三条拉力的粗细如何重新分配。
               </p>
 
-              <div className="ik-weight-bars" role="group" aria-label="当前浮标的后验责任度分布">
-                {CLUSTER_LABELS.map((name, i) => (
-                  <div className="ik-weight-row" key={name}>
-                    <span>{name}</span>
-                    <div className="ik-weight-track">
-                      <i
-                        className="ik-weight-fill"
-                        style={{
-                          width: `${(gammas[i] * 100).toFixed(1)}%`,
-                          background: `var(--ik-data-${i + 1})`,
-                        }}
-                      />
-                    </div>
-                    <output style={{ color: `var(--ik-data-${i + 1})` }}>{(gammas[i] * 100).toFixed(1)}%</output>
-                  </div>
-                ))}
-              </div>
+              <WeightBars
+                label="当前浮标的后验责任度分布"
+                items={CLUSTER_LABELS.map((name, i) => ({
+                  id: `gmm-soft-${i}`,
+                  label: name,
+                  value: gammas[i],
+                  color: `var(--ik-data-${i + 1})`,
+                }))}
+              />
 
               <Slider
                 layout="inline"

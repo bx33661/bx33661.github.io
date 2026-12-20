@@ -2,13 +2,19 @@ import { useCallback, useMemo, useRef, useState, type CSSProperties } from "reac
 import {
   BarChart,
   Callout,
+  CompareCurtain,
   DragHandle,
   FigureFrame,
+  FlowRibbons,
+  FocalStat,
   FormulaLine,
   GridAxes,
+  MatrixGrid,
   MetricStrip,
   PlayBar,
   PlotCanvas,
+  QuizCheck,
+  ReadoutList,
   ScrollyStage,
   Segmented,
   SignedMeter,
@@ -16,7 +22,9 @@ import {
   Sparkline,
   SplitStage,
   SvgStage,
+  TimelineScrubber,
   Toggle,
+  WeightBars,
   Workspace,
   createInteractiveStore,
   createPlot,
@@ -24,18 +32,51 @@ import {
   sequentialColor,
   snap,
   useAnimationLoop,
+  useSpring,
   useStore,
+  useThemeMode,
+  useUrlState,
   type CanvasDrawInfo,
+  type FigureFrameVariant,
 } from "./index";
 
 type AccentKey = "teal" | "terracotta" | "indigo" | "forest";
 
-const ACCENTS: Record<AccentKey, { label: string; color: string }> = {
-  teal: { label: "深青", color: "#1c6b7c" },
-  terracotta: { label: "赤陶", color: "#c25128" },
-  indigo: { label: "靛蓝", color: "#3d52a0" },
-  forest: { label: "松绿", color: "#1d6f52" },
+const ACCENTS: Record<AccentKey, { label: string; light: string; dark: string }> = {
+  teal: { label: "深青", light: "#1c6b7c", dark: "#6ee0d5" },
+  terracotta: { label: "赤陶", light: "#c25128", dark: "#f4956c" },
+  indigo: { label: "靛蓝", light: "#3d52a0", dark: "#9aaaff" },
+  forest: { label: "松绿", light: "#1d6f52", dark: "#5cd4a4" },
 };
+
+function CodePeek({ code, label = "查看用法代码" }: { code: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function onCopy() {
+    if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // ignore clipboard denial
+    }
+  }
+
+  return (
+    <details className="ik-code-peek">
+      <summary>{label}</summary>
+      <div className="ik-code-peek-body">
+        <button type="button" className="ik-btn ik-code-copy" onClick={onCopy}>
+          {copied ? "已复制 ✓" : "复制"}
+        </button>
+        <pre>
+          <code>{code}</code>
+        </pre>
+      </div>
+    </details>
+  );
+}
 
 const sharedStore = createInteractiveStore({ ratio: 0.42, samples: 16 });
 
@@ -279,13 +320,134 @@ export default function Showcase() {
     return pts.join(" ");
   }, [amplitude, frequency, phase]);
 
+  // KIT 08: MatrixGrid + WeightBars (with baseline comparison tick)
+  const matrixTokens = ["白猫", "追", "黑猫", "它", "跑"] as const;
+  const fullMatrix: ReadonlyArray<ReadonlyArray<number>> = [
+    [0.52, 0.14, 0.18, 0.08, 0.08],
+    [0.24, 0.36, 0.22, 0.08, 0.1],
+    [0.2, 0.12, 0.48, 0.1, 0.1],
+    [0.56, 0.05, 0.11, 0.07, 0.21],
+    [0.16, 0.18, 0.12, 0.24, 0.3],
+  ];
+  const [causalMask, setCausalMask] = useState(true);
+  const [showBaseline, setShowBaseline] = useState(true);
+  const [selectedRow, setSelectedRow] = useState(3);
+
+  const displayedMatrix = useMemo(() => {
+    if (!causalMask) return fullMatrix;
+    return fullMatrix.map((row, r) => {
+      const visible = row.slice(0, r + 1);
+      const sum = visible.reduce((a, b) => a + b, 0) || 1;
+      return row.map((v, c) => (c > r ? null : v / sum));
+    });
+  }, [causalMask]);
+
+  // KIT 09: FigureFrame variants + FocalStat + ReadoutList + QuizCheck
+  const [frameVariant, setFrameVariant] = useState<FigureFrameVariant>("slim");
+
+  // KIT 10: useSpring + CompareCurtain + TimelineScrubber + useUrlState
+  const themeMode = useThemeMode();
+  const activeAccentColor = ACCENTS[accentKey][themeMode];
+  const kit10Url = useUrlState("kit10", { shape: "ellipse", step: 2, curtain: 52 });
+  const [timelinePlaying, setTimelinePlaying] = useState(false);
+  const timelineRootRef = useRef<HTMLDivElement>(null);
+  const timelineAccumRef = useRef(0);
+
+  const springTargets =
+    kit10Url.state.shape === "circle"
+      ? { rx: 56, ry: 56, deg: 0 }
+      : kit10Url.state.shape === "tilted"
+        ? { rx: 94, ry: 34, deg: -28 }
+        : { rx: 86, ry: 40, deg: 22 };
+  const smoothRx = useSpring(springTargets.rx, { stiffness: 190, damping: 22, precision: 0.05 });
+  const smoothRy = useSpring(springTargets.ry, { stiffness: 190, damping: 22, precision: 0.05 });
+  const smoothDeg = useSpring(springTargets.deg, { stiffness: 190, damping: 22, precision: 0.05 });
+
+  const timelineMilestones = [
+    { step: 0, label: "0 初始化" },
+    { step: 2, label: "2 E 步" },
+    { step: 4, label: "4 M 步" },
+    { step: 6, label: "6 收敛" },
+    { step: 8, label: "8 BIC" },
+  ] as const;
+
+  useAnimationLoop(
+    (dt) => {
+      timelineAccumRef.current += dt;
+      if (timelineAccumRef.current >= 0.7) {
+        timelineAccumRef.current = 0;
+        kit10Url.setState((prev) => {
+          if (prev.step >= 8) {
+            setTimelinePlaying(false);
+            return prev;
+          }
+          return { ...prev, step: prev.step + 1 };
+        });
+      }
+    },
+    { playing: timelinePlaying, rootRef: timelineRootRef },
+  );
+
+  // KIT 11: FlowRibbons (MoE / Attention-style woven routing)
+  const [ribbonTarget, setRibbonTarget] = useState(1);
+  const [ribbonTemp, setRibbonTemp] = useState(1.0);
+  const smoothRibbonTemp = useSpring(ribbonTemp, { stiffness: 180, damping: 24, precision: 0.01 });
+
+  const ribbonSources = ["语义", "句法", "代码", "数学"] as const;
+  const ribbonTargets = ["主干", "推理", "工具", "输出"] as const;
+  const ribbonLogits: ReadonlyArray<ReadonlyArray<number>> = [
+    [1.6, 0.5, 0.2, 0.7],
+    [0.8, 1.8, 0.4, 1.5],
+    [0.3, 0.9, 2.0, 0.6],
+    [1.2, 1.1, 0.7, 1.4],
+  ];
+
+  const ribbonFlows = useMemo(() => {
+    const tSafe = Math.max(0.25, smoothRibbonTemp);
+    const out: Array<{ from: number; to: number; weight: number }> = [];
+    for (let to = 0; to < ribbonTargets.length; to += 1) {
+      const exps = ribbonSources.map((_, from) => Math.exp(ribbonLogits[to][from] / tSafe));
+      const sum = exps.reduce((a, b) => a + b, 0) || 1;
+      for (let from = 0; from < ribbonSources.length; from += 1) {
+        out.push({ from, to, weight: exps[from] / sum });
+      }
+    }
+    return out;
+  }, [smoothRibbonTemp]);
+
+  const activeIncoming = useMemo(() => {
+    const arr = ribbonSources.map(() => 0);
+    for (const f of ribbonFlows) {
+      if (f.to === ribbonTarget) arr[f.from] = f.weight;
+    }
+    return arr;
+  }, [ribbonFlows, ribbonTarget]);
+
   const scopeStyle = {
-    "--ik-accent": ACCENTS[accentKey].color,
-    "--ik-accent-soft": `color-mix(in srgb, ${ACCENTS[accentKey].color} 14%, transparent)`,
+    "--ik-accent": activeAccentColor,
   } as CSSProperties;
 
   return (
     <div className="ik-scope" style={scopeStyle}>
+      <nav className="ik-showcase-nav" aria-label="组件目录跳转">
+        {[
+          ["#kit-controls", "01 控件与动画"],
+          ["#kit-demo-lab", "02 全屏实验室"],
+          ["#kit-store", "03 跨岛状态"],
+          ["#kit-scrolly", "04 滚动叙事"],
+          ["#kit-plot-2d", "05 拖拽与公式"],
+          ["#kit-canvas", "06 双层 Canvas"],
+          ["#kit-blocks", "07 曲线与柱图"],
+          ["#kit-matrix", "08 矩阵与比例条"],
+          ["#kit-editorial", "09 印刷排版与小测"],
+          ["#kit-motion", "10 弹簧/拉帘/时间轴"],
+          ["#kit-ribbons", "11 流线编织图"],
+        ].map(([href, label]) => (
+          <a key={href} href={href}>
+            {label}
+          </a>
+        ))}
+      </nav>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "1rem", marginBottom: "1.5rem" }}>
         <Segmented<AccentKey>
           label="切换文章主题色（--ik-accent）"
@@ -393,29 +555,22 @@ export default function Showcase() {
         </FigureFrame>
       </div>
 
-      {/* 2. Workspace */}
-      <FigureFrame
-        id="kit-workspace"
-        number="KIT 02"
-        title="Workspace · 原生 <dialog> 全屏实验室"
-        subtitle="在内联与全屏之间切换时不卸载 React 子树，实验状态与画布完全保留。"
-      >
-        <Workspace id="kit-demo-lab" title="全屏实验室样本">
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
-            <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--ik-ink-muted)" }}>
-              点击右上角「全屏实验室」切换为原生模态弹窗，按 Esc 或「退出全屏」回到原滚动位置。
-            </p>
-            <MetricStrip
-              columns={3}
-              items={[
-                { label: "当前主题", value: ACCENTS[accentKey].label, tone: "accent" },
-                { label: "共享中心", value: `${(sharedStore.get().ratio * 100).toFixed(0)}%` },
-                { label: "当前振幅", value: `${amplitude} px` },
-              ]}
-            />
-          </div>
-        </Workspace>
-      </FigureFrame>
+      {/* 2. Workspace (single-card plate, zero nested FigureFrame) */}
+      <Workspace id="kit-demo-lab" title="KIT 02 · WORKSPACE / 原生 <dialog> 全屏实验室">
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+          <p className="ik-note">
+            Workspace 本身即为单层纸面图板，无需再嵌套 FigureFrame。点击右上角「全屏实验室」切换为原生模态弹窗，按 Esc 或「退出全屏」回到原滚动位置，状态与画布完全保留。
+          </p>
+          <MetricStrip
+            columns={3}
+            items={[
+              { label: "当前主题", value: ACCENTS[accentKey].label, tone: "accent" },
+              { label: "共享中心", value: `${(sharedStore.get().ratio * 100).toFixed(0)}%` },
+              { label: "当前振幅", value: `${amplitude} px` },
+            ]}
+          />
+        </div>
+      </Workspace>
 
       {/* 3. createInteractiveStore */}
       <FigureFrame
@@ -656,6 +811,350 @@ export default function Showcase() {
               <Toggle label="对数纵轴（log₁₀）" hint="更清晰地观察训练后期的收敛差距" checked={logLoss} onChange={setLogLoss} />
             </div>
           }
+        />
+      </FigureFrame>
+      {/* 8. v0.4 MatrixGrid + WeightBars */}
+      <FigureFrame
+        id="kit-matrix"
+        variant="slim"
+        number="KIT 08 / MATRIX & WEIGHTS"
+        title="MatrixGrid · WeightBars"
+      >
+        <SplitStage
+          ratio="balanced"
+          media={
+            <MatrixGrid
+              cornerLabel="↓ Q"
+              rows={matrixTokens}
+              cols={matrixTokens}
+              values={displayedMatrix}
+              activeRow={selectedRow}
+              onSelectRow={setSelectedRow}
+              label="注意力权重热力矩阵，点击任意行查看分布"
+            />
+          }
+          controls={
+            <>
+              <FocalStat
+                kicker={`ROW 0${selectedRow + 1} · ${matrixTokens[selectedRow]}`}
+                value={`${((displayedMatrix[selectedRow].filter((v): v is number => v !== null).reduce((a, b) => Math.max(a, b), 0)) * 100).toFixed(1)}%`}
+                sub={causalMask ? `因果可见 ${selectedRow + 1} 项` : "双向全可见"}
+              />
+              <WeightBars
+                label={`${matrixTokens[selectedRow]} 的归一化权重`}
+                items={matrixTokens.map((tok, c) => {
+                  const val = displayedMatrix[selectedRow][c];
+                  return {
+                    id: `wb-${c}`,
+                    label: tok,
+                    value: val ?? 0,
+                    blocked: val === null,
+                    baseline: showBaseline && causalMask ? fullMatrix[selectedRow][c] : undefined,
+                    color: `var(--ik-data-${(c % 6) + 1})`,
+                  };
+                })}
+              />
+              <Toggle
+                label="启用因果遮罩（屏蔽未来位置）"
+                hint="观察斜纹遮罩如何把被屏蔽项的权重重新分配给可见词"
+                checked={causalMask}
+                onChange={setCausalMask}
+              />
+              <Toggle
+                label="显示双向原权重刻度线（baseline）"
+                checked={showBaseline}
+                disabled={!causalMask}
+                onChange={setShowBaseline}
+              />
+            </>
+          }
+        />
+        <CodePeek
+          label="查看 MatrixGrid + WeightBars 用法代码"
+          code={`import { MatrixGrid, WeightBars } from "@kit";
+
+<MatrixGrid cornerLabel="↓ Q" rows={tokens} cols={tokens} values={matrix} activeRow={row} onSelectRow={setRow} />
+<WeightBars items={tokens.map((t, i) => ({ id: t, label: t, value: matrix[row][i] ?? 0, baseline: full[row][i] }))} />`}
+        />
+      </FigureFrame>
+
+      {/* 9. v0.4 Editorial Grammar: FigureFrame variants + FocalStat + ReadoutList + QuizCheck */}
+      <FigureFrame
+        id="kit-editorial"
+        variant={frameVariant}
+        number="KIT 09 / EDITORIAL"
+        title="FocalStat · ReadoutList · QuizCheck · 图板变体"
+        subtitle="按文章节奏在 default（完整标题栏）、slim（极细单行栏）与 bare（无顶栏）之间自由切换。"
+      >
+        <SplitStage
+          media={
+            <div style={{ padding: "1.4rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <FocalStat kicker="EDITORIAL METRIC" value="94.2%" sub="Δ +3.8% · 印刷级等宽读数" />
+              <p className="ik-note">
+                切换到 <code>slim</code> 或 <code>bare</code> 后，图板立即退去冗余标题壳，让图形与右侧大号衬线主读数直接唱主角。
+              </p>
+              <ReadoutList
+                items={[
+                  { id: "r1", label: "主色变量 --ik-accent", value: activeAccentColor, dotColor: "var(--ik-accent)" },
+                  { id: "r2", label: "辅助暖色 --ik-accent-2", value: "var(--ik-data-2)", dotColor: "var(--ik-accent-2)", tone: "warn" },
+                  { id: "r3", label: "当前主题模式", value: `${themeMode} · ${frameVariant}`, tone: "default" },
+                ]}
+              />
+            </div>
+          }
+          controls={
+            <>
+              <Segmented<FigureFrameVariant>
+                label="切换 FigureFrame variant"
+                value={frameVariant}
+                onChange={setFrameVariant}
+                options={[
+                  { value: "default", label: "default" },
+                  { value: "slim", label: "slim" },
+                  { value: "bare", label: "bare" },
+                ]}
+              />
+              <Slider
+                layout="inline"
+                label="单行滑块 (inline)"
+                value={temp}
+                defaultValue={1.0}
+                min={0.3}
+                max={3.0}
+                step={0.1}
+                format={(v) => v.toFixed(1)}
+                onChange={setTemp}
+              />
+            </>
+          }
+        />
+        <CodePeek
+          label="查看印刷排版与 QuizCheck 用法代码"
+          code={`import { FigureFrame, FocalStat, ReadoutList, QuizCheck } from "@kit";
+
+<FigureFrame variant="slim" number="FIG. 01 / MODEL" title="核心读数">
+  <FocalStat kicker="METRIC" value="94.2%" sub="Δ +3.8%" />
+  <ReadoutList items={[{ label: "参数量", value: "17", dotColor: "var(--ik-accent)" }]} />
+</FigureFrame>
+<QuizCheck badge="CHECK / 01" question="..." options={["A", "B"]} answerIndex={0} explanation="..." />`}
+        />
+      </FigureFrame>
+
+      <QuizCheck
+        badge="CHECK / KIT 09"
+        question="当全屏实验室使用 <Workspace> 时，还需要再往里套一层 <FigureFrame> 吗？"
+        options={["不需要，单层更清爽", "需要再套一层"]}
+        answerIndex={0}
+        explanation="Workspace 本身已具备单层纸面图板样式，直接放工具条和 SplitStage 可避免卡片套卡片。"
+      />
+
+      {/* 10. v0.5 useSpring + CompareCurtain + TimelineScrubber + useUrlState */}
+      <div ref={timelineRootRef}>
+        <FigureFrame
+          id="kit-motion"
+          variant="slim"
+          number="KIT 10 / MOTION, CURTAIN & TIMELINE"
+          title="useSpring · CompareCurtain · TimelineScrubber · useUrlState"
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+            <SplitStage
+              ratio="wide"
+              media={
+                <CompareCurtain
+                  beforeLabel="平滑矢量（高精）"
+                  afterLabel="量化近似（低秩）"
+                  value={kit10Url.state.curtain}
+                  onChange={(curtain) => kit10Url.patch({ curtain })}
+                  before={
+                    <svg viewBox="0 0 460 288" style={{ background: "var(--ik-paper)" }} role="img" aria-label="高精度等密度椭圆">
+                      {[2.1, 1.5, 1.0, 0.55].map((m) => (
+                        <ellipse
+                          key={m}
+                          cx="230"
+                          cy="144"
+                          rx={smoothRx * m}
+                          ry={smoothRy * m}
+                          transform={`rotate(${smoothDeg} 230 144)`}
+                          fill="var(--ik-accent)"
+                          fillOpacity={m === 1 ? 0.16 : 0.05}
+                          stroke="var(--ik-accent)"
+                          strokeWidth={m === 1 ? 2.4 : 1.1}
+                          strokeDasharray={m > 1.2 ? "4 4" : undefined}
+                        />
+                      ))}
+                      <circle cx="230" cy="144" r="4.5" fill="var(--ik-accent)" />
+                    </svg>
+                  }
+                  after={
+                    <svg
+                      viewBox="0 0 460 288"
+                      style={{ background: "color-mix(in srgb, var(--ik-accent-2) 7%, var(--ik-paper))" }}
+                      role="img"
+                      aria-label="低秩近似网格"
+                    >
+                      {Array.from({ length: 12 }, (_, gx) =>
+                        Array.from({ length: 8 }, (_, gy) => {
+                          const cx = 36 + gx * 35;
+                          const cy = 28 + gy * 33;
+                          const dx = cx - 230;
+                          const dy = cy - 144;
+                          const rad = (-smoothDeg * Math.PI) / 180;
+                          const rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+                          const ry = dx * Math.sin(rad) + dy * Math.cos(rad);
+                          const d2 = (rx / Math.max(12, smoothRx)) ** 2 + (ry / Math.max(12, smoothRy)) ** 2;
+                          const alpha = Math.max(0.06, Math.min(0.85, Math.exp(-d2 * 0.75)));
+                          return (
+                            <rect
+                              key={`${gx}-${gy}`}
+                              x={cx - 13}
+                              y={cy - 12}
+                              width="26"
+                              height="24"
+                              rx="3"
+                              fill="var(--ik-accent-2)"
+                              fillOpacity={alpha * 0.65}
+                            />
+                          );
+                        }),
+                      )}
+                    </svg>
+                  }
+                />
+              }
+              controls={
+                <>
+                  <FocalStat
+                    kicker="SPRING MORPH · USE_SPRING"
+                    value={`${smoothRx.toFixed(0)} × ${smoothRy.toFixed(0)}`}
+                    sub={`倾角 ${smoothDeg.toFixed(1)}° · 拉帘 ${kit10Url.state.curtain}%`}
+                  />
+                  <p className="ik-note">
+                    切换下方预设时，长短轴与倾角通过 <code>useSpring</code> 阻尼插值丝滑过渡，并在系统开启「减少动态效果」时自动瞬时到位。
+                  </p>
+                  <Segmented<string>
+                    label="弹簧变形预设"
+                    value={kit10Url.state.shape}
+                    onChange={(shape) => kit10Url.patch({ shape })}
+                    options={[
+                      { value: "circle", label: "正圆" },
+                      { value: "ellipse", label: "斜椭圆" },
+                      { value: "tilted", label: "反倾细长" },
+                    ]}
+                  />
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+                    <button type="button" className="ik-btn" onClick={() => void kit10Url.copyShareUrl()}>
+                      {kit10Url.copied ? "已复制实验链接 ✓" : "复制当前状态链接"}
+                    </button>
+                    <button type="button" className="ik-btn" onClick={() => kit10Url.reset()}>
+                      重置参数 ↺
+                    </button>
+                  </div>
+                </>
+              }
+            />
+
+            <TimelineScrubber
+              step={kit10Url.state.step}
+              maxStep={8}
+              onStepChange={(step) => {
+                setTimelinePlaying(false);
+                kit10Url.patch({ step });
+              }}
+              playing={timelinePlaying}
+              onTogglePlay={() => {
+                if (kit10Url.state.step >= 8) kit10Url.patch({ step: 0 });
+                setTimelinePlaying((p) => !p);
+              }}
+              onReset={() => {
+                setTimelinePlaying(false);
+                kit10Url.patch({ step: 0 });
+              }}
+              milestones={timelineMilestones}
+              status={`阶段 ${kit10Url.state.step} / 8`}
+            />
+
+            <CodePeek
+              label="查看 @kit v0.5 组合用法代码"
+              code={`import { CompareCurtain, TimelineScrubber, useSpring, useUrlState } from "@kit";
+
+const { state, patch, copyShareUrl } = useUrlState("lab", { shape: "ellipse", step: 2 });
+const smoothRx = useSpring(state.shape === "circle" ? 56 : 86);
+
+<CompareCurtain before={<HighResSvg rx={smoothRx} />} after={<QuantizedSvg />} />
+<TimelineScrubber step={state.step} maxStep={8} onStepChange={(step) => patch({ step })} />`}
+            />
+          </div>
+        </FigureFrame>
+      </div>
+
+      {/* 11. v0.6 FlowRibbons + Multi-Template CLI Reference */}
+      <FigureFrame
+        id="kit-ribbons"
+        variant="slim"
+        number="KIT 11 / FLOW RIBBONS"
+        title="FlowRibbons · 编织流线图与多模板脚手架"
+      >
+        <SplitStage
+          ratio="wide"
+          media={
+            <FlowRibbons
+              sources={ribbonSources.map((s, i) => ({
+                id: `src-${i}`,
+                label: s,
+                badge: `${(activeIncoming[i] * 100).toFixed(1)}%`,
+              }))}
+              targets={ribbonTargets.map((t, i) => ({ id: `tgt-${i}`, label: t }))}
+              flows={ribbonFlows}
+              activeTarget={ribbonTarget}
+              onSelectTarget={setRibbonTarget}
+              label="四路特征向四个路由目标的加权流线编织图，点击底部目标可切换聚焦"
+            />
+          }
+          controls={
+            <>
+              <FocalStat
+                kicker={`TARGET 0${ribbonTarget + 1} · ${ribbonTargets[ribbonTarget]}`}
+                value={`${(Math.max(...activeIncoming) * 100).toFixed(1)}%`}
+                sub={`峰值来源 · T = ${ribbonTemp.toFixed(2)}`}
+              />
+              <p className="ik-note">
+                直接点击左侧底部任意目标栏（或用下方按钮切换），高亮它的全部入向流线；调低温度 T 观察路由权重如何迅速向单一来源集中。
+              </p>
+              <Segmented<string>
+                label="聚焦目标节点"
+                size="sm"
+                value={String(ribbonTarget)}
+                onChange={(v) => setRibbonTarget(Number(v))}
+                options={ribbonTargets.map((t, i) => ({ value: String(i), label: t }))}
+              />
+              <Slider
+                layout="inline"
+                label="路由温度 T"
+                value={ribbonTemp}
+                defaultValue={1.0}
+                min={0.35}
+                max={2.4}
+                step={0.05}
+                format={(v) => v.toFixed(2)}
+                onChange={setRibbonTemp}
+              />
+            </>
+          }
+        />
+        <CodePeek
+          label="查看 FlowRibbons 与多模板脚手架命令"
+          code={`import { FlowRibbons } from "@kit";
+
+<FlowRibbons
+  sources={[{ id: "s0", label: "语义", badge: "48.2%" }, ...]}
+  targets={[{ id: "t0", label: "推理" }, ...]}
+  flows={[{ from: 0, to: 1, weight: 0.48 }, ...]}
+  activeTarget={active}
+  onSelectTarget={setActive}
+/>
+
+# 一键生成新交互文章（支持 lab / scrolly / matrix 三种模板）
+npm run interactive:new -- --slug rope-attention --title "旋转位置编码 RoPE" --template matrix`}
         />
       </FigureFrame>
     </div>

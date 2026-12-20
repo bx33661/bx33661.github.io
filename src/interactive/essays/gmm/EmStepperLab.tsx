@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import {
+  FocalStat,
+  ReadoutList,
   Segmented,
   Sparkline,
   SplitStage,
@@ -350,12 +352,10 @@ export default function EmStepperLab() {
           }
           controls={
             <>
-              <div className="ik-focal">
-                <span className="ik-focal-val">{current.logLikelihood.toFixed(1)}</span>
-                <span className="ik-focal-sub">
-                  {current.phase === "M" ? `+${Math.max(0, deltaLL).toFixed(2)} 似然提升` : "对数似然 L(θ)"}
-                </span>
-              </div>
+              <FocalStat
+                value={current.logLikelihood.toFixed(1)}
+                sub={current.phase === "M" ? `+${Math.max(0, deltaLL).toFixed(2)} 似然提升` : "对数似然 L(θ)"}
+              />
 
               <Sparkline
                 height={116}
@@ -370,19 +370,14 @@ export default function EmStepperLab() {
                 ]}
               />
 
-              <div>
-                {current.components.map((comp, k) => (
-                  <div className="ik-read-row" key={k}>
-                    <span>
-                      <i className="gmm-cluster-dot" style={{ background: `var(--ik-data-${k + 1})` }} />
-                      {CLUSTER_LABELS[k]}
-                    </span>
-                    <b>
-                      N = {effectiveCounts[k].toFixed(1)} · π = {(comp.weight * 100).toFixed(0)}%
-                    </b>
-                  </div>
-                ))}
-              </div>
+              <ReadoutList
+                items={current.components.map((comp, k) => ({
+                  id: `cluster-${k}`,
+                  label: CLUSTER_LABELS[k],
+                  dotColor: `var(--ik-data-${k + 1})`,
+                  value: `N = ${effectiveCounts[k].toFixed(1)} · π = ${(comp.weight * 100).toFixed(0)}%`,
+                }))}
+              />
 
               <p className="ik-note">
                 {current.phase === "init" &&
