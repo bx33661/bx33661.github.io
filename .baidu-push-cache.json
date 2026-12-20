@@ -1,12 +1,8 @@
 {
   "pushed": [
     "https://www.bx33661.com/notes/list/",
-    "https://www.bx33661.com/blog/visual-neural-networks/",
-    "https://www.bx33661.com/blog/visual-gradient-descent/",
-    "https://www.bx33661.com/blog/visual-tree-models/",
     "https://www.bx33661.com/blog/jev-gemini-decision-security/",
     "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/",
-    "https://www.bx33661.com/blog/visual-xss-and-csp/",
     "https://www.bx33661.com/blog/introducing-pinwhy/",
     "https://www.bx33661.com/blog/wifi-security-notes/",
     "https://www.bx33661.com/blog/websocket-handshake-message-replay/",
@@ -28,12 +24,8 @@
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
-    "https://www.bx33661.com/blog/visual-neural-networks/": "6c1a095eed97feddfe311c731db189f36c255a77aa37f72e8c84d1af4b742a81",
-    "https://www.bx33661.com/blog/visual-gradient-descent/": "7b231f84136b145c48035dd6e58a60a249d11437fda7744adb52cb68f1209d9c",
-    "https://www.bx33661.com/blog/visual-tree-models/": "029d0a381305485ee2609dc65da0c0b01eafb135ecf689bbc6f2b666fdc3b7d9",
     "https://www.bx33661.com/blog/jev-gemini-decision-security/": "00739bca1c7154a00e6268d833307701747f58eea68d9fb21bc6741ccd0dd6ea",
     "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/": "56d88e251bef6e351b1b697915e240a2efac27cd766766a930000eb2da69fd42",
-    "https://www.bx33661.com/blog/visual-xss-and-csp/": "f852d12d27373ba7f142bd10b336d2a509c0ceb7c593db66a249ae5dc5d4b7cb",
     "https://www.bx33661.com/blog/introducing-pinwhy/": "720d9f8041777e5990e0a61495c01feee6362776a671fe611842b2b6a8cc598b",
     "https://www.bx33661.com/blog/wifi-security-notes/": "db7c16bd2dc24eb1b73d75a1746f60b68913c5e0071fe452b1850752f4a7afea",
     "https://www.bx33661.com/blog/websocket-handshake-message-replay/": "36a3a3a131e18ce5303f28cb93ce3492889c7fb0f72aaf7cd9ea8f74c09205c4",
@@ -53,6 +45,6 @@
     "https://www.bx33661.com/blog/opencode-vulnerability-analysis/": "cb23f757ec8f6a1d3001e15ff4c78b9b9fb317f95939c0a2bfa1776f7ad2b648",
     "https://www.bx33661.com/blog/codeql-learning/": "c025759f3a7758b58e6128007c7c1a31a1895fa4ebd3acb965c65f165ac1158e"
   },
-  "lastPushAt": "2026-12-19T08:04:45.170Z",
+  "lastPushAt": "2026-12-19T13:24:58.235Z",
   "ledgerVersion": 1
 }
