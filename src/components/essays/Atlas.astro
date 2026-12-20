@@ -1,0 +1,117 @@
+---
+import { stations, connections, stationFor, neighbors } from "./network";
+import { labs } from "./routes";
+import "./atlas.css";
+interface Props {
+  trails: { name: string; steps: { cover: string; label: string; href: string }[] }[];
+}
+const { trails } = Astro.props;
+const points = stations.flatMap((s) => {
+  const line = trails.findIndex((t) => t.steps.some((step) => step.cover === s.key));
+  const entry = trails[line]?.steps.find((step) => step.cover === s.key);
+  return entry ? [{ ...s, line, entry }] : [];
+});
+const available = new Set(points.map((s) => s.key));
+const edges = connections.filter((e) => available.has(e.a) && available.has(e.b));
+---
+
+<div class="ax" hidden data-atlas>
+  <div class="ax-field">
+    <div class="ax-bar">
+      <span>机器学习 <b data-tally></b></span>
+      <div class="ax-zoom">
+        <button type="button" aria-label="缩小地图" data-zoom="-1">−</button>
+        <button type="button" aria-label="复位地图" data-zoom="0">100%</button>
+        <button type="button" aria-label="放大地图" data-zoom="1">+</button>
+      </div>
+    </div>
+    <div class="ax-window" role="group" aria-label="机器学习知识地图，放大后可拖动画布">
+      <div class="ax-sheet">
+        <svg class="ax-rails" viewBox="0 0 720 420" preserveAspectRatio="none" aria-hidden="true" fill="none">
+          {
+            edges.map((e) => {
+              const a = stationFor(e.a)!,
+                b = stationFor(e.b)!;
+              return (
+                <path
+                  data-from={a.key}
+                  data-to={b.key}
+                  data-line={points.find((p) => p.key === a.key)?.line}
+                  class:list={["ax-rail", { "ax-cross": e.cross }]}
+                  d={`M${a.x} ${a.y} ${e.via ?? ""} L${b.x} ${b.y}`}
+                />
+              );
+            })
+          }
+        </svg>
+        {
+          points.map((s) => (
+            <button
+              type="button"
+              class="ax-node"
+              data-station-key={s.key}
+              data-line={s.line}
+              aria-pressed="false"
+              aria-controls={"station-" + s.key}
+              style={`left:${(100 * s.x) / 720}%;top:${(100 * s.y) / 420}%`}
+            >
+              <svg
+                viewBox="0 0 32 32"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d={s.icon} />
+              </svg>
+              <>
+                <span>{s.label}</span>
+                <i aria-hidden="true" />
+              </>
+            </button>
+          ))
+        }
+      </div>
+      <div hidden class="ax-preview" aria-hidden="true"></div>
+    </div>
+    <div class="ax-key"><span>学习顺序</span><span>概念关联</span><span>已读完</span><span>阅读中</span></div>
+  </div>
+  <div class="ax-detail" aria-live="polite">
+    {
+      points.map((s) => (
+        <div data-info={s.key} data-line={s.line} hidden id={"station-" + s.key}>
+          <div class="ax-category">
+            <>
+              <span>
+                {trails[s.line].name}　/　{trails[s.line].steps.indexOf(s.entry) + 1}
+              </span>
+              <button type="button" class="ax-done" aria-pressed="false">
+                标为读完
+              </button>
+            </>
+          </div>
+          <h3>{s.entry.label}</h3>
+          <p>{s.question}</p>
+          <div class="ax-open">
+            <a data-read href={s.entry.href}>
+              开始阅读 ↗
+            </a>
+            <a href={s.entry.href + "#" + labs[s.key]}>直接做实验 →</a>
+          </div>
+          <div class="ax-next">
+            {neighbors(s.key, available).map((n) => (
+              <button type="button" data-select={n.key}>
+                <span>{n.relation}</span>
+                <b>{stationFor(n.key)?.label} →</b>
+                <em>{n.reason}</em>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+    <p role="status" class="ax-warning" hidden>浏览器未允许保存，标记只在当前页面有效。</p>
+  </div>
+</div>

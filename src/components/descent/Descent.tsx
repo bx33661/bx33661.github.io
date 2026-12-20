@@ -1,3 +1,4 @@
+import { Glyph, Isolines, Profile } from "./Plates";
 import Workspace from "../interactive/Workspace";
 import { useEffect, useRef, useState } from "react";
 import { Fit, Tangent, Explorer, usePlay, num } from "./Play";
@@ -40,7 +41,7 @@ const sections = [
     text: [
       [
         "右边的切线朝上",
-        "把橙点放在 u = 1.5。往右挪一点，损失上升，导数为正。所以想下坡，就得往左走。试着把位置慢慢拉近零，观察切线怎样变平。",
+        "把位置调到 u = 1.5，看切线旁的三角形。往右挪一点，损失上升，导数为正。所以想下坡，就得往左走。试着把位置慢慢拉近零，观察切线怎样变平。",
       ],
       [
         "换到山谷另一侧",
@@ -54,11 +55,11 @@ const sections = [
     text: [
       [
         "为什么走之字形？",
-        "这条山谷在 y 方向陡，在 x 方向缓。橙点跨过谷底，下一步又被拉回来。把步数拉回零，逐步观察每一次穿越，特别留意 y 的正负号。",
+        "这条山谷在 y 方向陡，在 x 方向缓。等高线图上，橙点是当前位置，金色虚线沿负梯度指向下一步。点「下一步」，观察 y 怎样跨过谷底又被拉回来。靠近终点时，两个标记会重合。",
       ],
       [
         "走得远不等于降得快",
-        "切换到三维视角。横向振荡已经很小，沿着谷底前进的速度却慢了下来。把学习率从 0.18 改成 0.05，再回到同一步数，比较剩余的损失。",
+        "换个角度看同一条路径。上下振荡逐渐减弱，沿着谷底的前进速度也慢了下来。把学习率从 0.18 改成 0.05，再回到同一步数，比较剩余的损失。",
       ],
     ],
   },
@@ -125,17 +126,19 @@ function Hero() {
   const [initial, setInitial] = useState(true);
   const f = fields.peaks,
     run = simulate(f, start, f.rate, "GD", 30);
-  const { step, playing, begin, restart } = usePlay(run.points.length - 1, 7, 280);
+  const { step, playing, begin, restart, jump } = usePlay(run.points.length - 1, 7, 280);
   return (
     <nav className="gd gd-map not-prose" aria-label="梯度下降学习路线">
       <div className="gd-plate" data-pagefind-ignore="">
+        <Isolines />
         <div className="gd-coordinates">
-          <span>FIG. 01　多峰损失曲面</span>
+          <span>FIG. 01　/　多峰损失曲面</span>
           <span>
             η = {f.rate}　 /　 STEP {String(step).padStart(2, "0")}
           </span>
         </div>
         <Terrain
+          atlas
           hero
           field={f}
           flat={flat}
@@ -159,12 +162,21 @@ function Hero() {
             {playing ? "Ⅱ 暂停" : initial || step === run.points.length - 1 ? "重播" : "继续"}
           </button>
           <button onClick={() => view(!flat)}>{flat ? "三维视图" : "等高线"}</button>
+          <Profile
+            losses={run.losses}
+            step={step}
+            jump={(n) => {
+              setInitial(false);
+              jump(n);
+            }}
+          />
           <span>L = {num(run.losses[step])}</span>
         </div>
       </div>
       <div className="gd-route">
         {sections.map((s, i) => (
           <a key={s.name} href={"#descent-" + (i + 1)}>
+            <Glyph index={i} />
             <span>
               <small>0{i + 1}</small>
               {s.title}
@@ -172,6 +184,7 @@ function Hero() {
           </a>
         ))}
         <a href="#descent-9">
+          <Glyph index={8} />
           <span>
             <small>09</small>对照实验
           </span>
@@ -182,38 +195,54 @@ function Hero() {
 }
 function Chapter({ id }: { id: number }) {
   const { name, text } = sections[id - 1];
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
   const [active, choose] = useState(0);
   const second = active === 1;
   useEffect(() => {
     const node = ref.current!;
+    const stage = node.querySelector<HTMLElement>(".gd-stage")!;
+    const steps = node.querySelectorAll(".gd-copy");
     const update = () => {
       const r = node.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return;
-      const steps = node.querySelectorAll(".gd-copy");
-      const mid = Array.from(steps).map((el) => {
-        const b = el.getBoundingClientRect();
-        return b.top + b.height / 2;
-      });
-      choose(innerHeight * (innerWidth < 840 ? 0.78 : 0.5) > (mid[0] + mid[1]) / 2 ? 1 : 0);
+      if (getComputedStyle(stage).position !== "sticky") return;
+      const focus = innerWidth < 840 ? innerHeight * 0.78 : innerHeight * 0.44;
+      const next = steps[1].getBoundingClientRect();
+      choose(next.top < focus && (r.top < 72 || next.top + next.height / 2 < innerHeight * 0.54) ? 1 : 0);
     };
     update();
-    addEventListener("scroll", update, { passive: true });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        update();
+        addEventListener("scroll", update, { passive: true });
+      } else removeEventListener("scroll", update);
+    });
+    observer.observe(node);
     addEventListener("resize", update);
     return () => {
       removeEventListener("scroll", update);
       removeEventListener("resize", update);
+      observer.disconnect();
     };
   }, []);
   function go(i: number) {
     choose(i);
-    ref.current?.querySelectorAll(".gd-copy")[i].scrollIntoView({ block: "center", behavior: "instant" });
+    const copy = ref.current?.querySelectorAll(".gd-copy")[i];
+    if (!copy) return;
+    const stage = ref.current?.querySelector<HTMLElement>(".gd-stage");
+    if (stage && getComputedStyle(stage).position !== "sticky") {
+      ref.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      return;
+    }
+    const r = copy.getBoundingClientRect();
+    window.scrollBy({ top: r.top + r.height / 2 - innerHeight * (innerWidth < 840 ? 0.78 : 0.5), behavior: "instant" });
   }
   return (
-    <section className="gd gd-chapter vx-scrolly-act not-prose" ref={ref} id={"descent-" + id}>
+    <section className="gd gd-chapter vx-scrolly-act not-prose" data-chapter={id} ref={ref} id={"descent-" + id}>
       <div className="gd-stage">
         <header>
           <small>
+            <Glyph index={id - 1} />
             FIG. {String(id + 1).padStart(2, "0")}　{sections[id - 1].title}
           </small>
           <div>
@@ -224,7 +253,7 @@ function Chapter({ id }: { id: number }) {
             ))}
           </div>
         </header>
-        <div className="gd-panel" key={active}>
+        <div className="gd-panel" key={id === 4 || id === 2 ? "landscape" : active}>
           {id === 1 ? (
             <Fit second={second} />
           ) : id === 3 || id === 5 ? (
@@ -248,17 +277,29 @@ function Chapter({ id }: { id: number }) {
     </section>
   );
 }
+function Arena() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const arena = ref.current!;
+    // Keep the floating return button clear of the mobile controls.
+    const observer = new IntersectionObserver(([entry]) => {
+      arena.toggleAttribute("data-in-view", entry.isIntersecting);
+    });
+    observer.observe(arena);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <section ref={ref} className="gd gd-stage gd-arena not-prose" id="descent-9">
+      <Workspace id="optimizer-lab" title="优化路径与收敛曲线">
+        <div className="gd-panel">
+          <Explorer act={9} arena />
+        </div>
+      </Workspace>
+    </section>
+  );
+}
 export default function Descent({ id }: { id: number }) {
   if (id === 0) return <Hero />;
-  if (id === 9)
-    return (
-      <section className="gd gd-stage gd-arena not-prose" id="descent-9">
-        <Workspace id="optimizer-lab" title="优化路径与收敛曲线">
-          <div className="gd-panel">
-            <Explorer act={9} arena />
-          </div>
-        </Workspace>
-      </section>
-    );
+  if (id === 9) return <Arena />;
   return <Chapter id={id} />;
 }

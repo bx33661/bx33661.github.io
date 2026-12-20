@@ -1,0 +1,18 @@
+/* Shared scale; each experiment still owns its data colours. */
+:where(.ie-page, body:has(.ir-shell)) {
+  --edition-display: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --edition-mono: var(--font-cartograph), ui-monospace, monospace;
+  --edition-line: color-mix(in srgb, var(--foreground) 17%, transparent);
+  --edition-hit: 2.75rem;
+  --edition-ease: cubic-bezier(0.22, 0.7, 0.16, 1);
+  --edition-speed: 220ms;
+}
+:where(.ie-page, .ir-shell, .ir-workspace) :is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.ie-page, body:has(.ir-shell)) {
+    --edition-speed: 0s;
+  }
+}

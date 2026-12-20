@@ -6,9 +6,13 @@ import Footer from "@/components/Footer.astro";
 import { SITE } from "@/config";
 import { localeFromPath, localizedPath } from "@/i18n";
 import { getAllPostSlugs } from "@/lib/data-utils";
+import Atlas from "./Atlas.astro";
+import Observatory from "./Observatory";
+import { labs, paths } from "./routes";
 import Experiment from "./Experiment";
 import Plate from "./Plate.astro";
 import "./collection.css";
+import { dials, readout } from "./dials";
 
 const locale = localeFromPath(Astro.url.pathname);
 const en = locale === "en";
@@ -27,6 +31,7 @@ const essays = (await getAllPostSlugs(locale))
       {
         ...info,
         topic,
+        dial: info.cover === "auto" ? null : dials[info.cover],
         label: info.label ?? post.data.title,
         caption: info.caption ?? post.data.description,
         keywords: [post.data.title, ...post.data.tags, info.category].join(" "),
@@ -43,8 +48,18 @@ const essays = (await getAllPostSlugs(locale))
   );
 const groups = new Map<string, number>();
 for (const e of essays) groups.set(e.topic, (groups.get(e.topic) ?? 0) + 1);
-const first = essays[0];
-const showLab = !en && first?.featured && first.cover === "descent";
+const exhibits = essays.filter((item) => !en && item.featured && ["logistic", "descent"].includes(item.cover));
+const trails = en
+  ? []
+  : paths
+      .map((p) => ({
+        ...p,
+        steps: p.keys.flatMap((k, i) => {
+          const item = essays.find((e) => e.cover === k);
+          return item ? [{ ...item, tip: p.tips[i] }] : [];
+        }),
+      }))
+      .filter((p) => p.steps.length > 1);
 const fmt = (n: number) => String(n).padStart(2, "0");
 const search = en ? "Search essays" : "搜索文章";
 const topicLabel = en ? "All topics" : "全部主题";
@@ -57,19 +72,82 @@ const topicLabel = en ? "All topics" : "全部主题";
       <div class="ie-edition">
         <h1>{en ? "Interactive " : "交互"}<em>{en ? "Essays" : "视界"}</em></h1>
         <span>{en ? "BX / VISUAL JOURNAL" : "INTERACTIVE ESSAYS"}</span>
-        {showLab && <a href="#collection">作品图鉴　↓</a>}
+        <i></i>
+        {
+          trails.length > 0 && (
+            <a class="ax-jump" href="#atlas">
+              知识地图 ↓
+            </a>
+          )
+        }
+        {exhibits.length > 0 && <a href="#collection">作品图鉴　{fmt(essays.length)} ↓</a>}
       </div>
+      <a hidden class="ie-return"><span>{en ? "Resume" : "继续上次阅读"}</span><b></b> ↗</a>
       {
-        showLab && (
-          <section class="ie-feature" aria-label="本期实验">
-            <Experiment href={first.href} topic={first.topic} label={first.label} client:load />
+        exhibits.length > 0 && (
+          <section class="ie-feature" aria-label="精选实验">
+            {exhibits.length > 1 && (
+              <div class="ie-switch" role="group" aria-label="切换精选实验">
+                <span>本期精选</span>
+                {exhibits.map((e, i) => (
+                  <button data-show={i} aria-controls={"exhibit-" + i} aria-pressed={i === 0}>
+                    <small>{fmt(i + 1)}</small>
+                    {e.cover === "logistic" ? "夜空观测" : "寻找谷底"}
+                  </button>
+                ))}
+              </div>
+            )}
+            {exhibits.map((e, i) => (
+              <div data-stage={i} data-scene={e.cover} id={"exhibit-" + i} hidden={i !== 0}>
+                {e.cover === "descent" ? (
+                  <Experiment href={e.href} lab={e.href + "#" + labs.descent} client:visible />
+                ) : (
+                  <Observatory href={e.href} lab={e.href + "#" + labs.logistic} client:load />
+                )}
+              </div>
+            ))}
+          </section>
+        )
+      }
+      {
+        trails.length > 0 && (
+          <section id="atlas" class="ie-paths" aria-label="机器学习知识地图">
+            <div class="ie-route-head">
+              <>
+                <h2>
+                  知识地图<small>ATLAS</small>
+                </h2>
+                <div role="group" aria-label="选择路线">
+                  {trails.map((p, i) => (
+                    <button aria-controls="atlas" data-route={i} aria-pressed={i === 0}>
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            </div>
+            <Atlas trails={trails} />
+            {trails.map((p, i) => (
+              <nav id={"track-" + i} data-track={i} aria-label={p.name}>
+                {p.steps.map((step, k) => (
+                  <a href={step.href}>
+                    <small>{fmt(k + 1)}</small>
+                    <div>
+                      <span>{step.tip}</span>
+                      <strong>{step.label}</strong>
+                    </div>
+                    <i aria-hidden="true">{k === p.steps.length - 1 ? "↗" : "→"}</i>
+                  </a>
+                ))}
+              </nav>
+            ))}
           </section>
         )
       }
       <section id="collection" aria-label={en ? "Essay collection" : "文章目录"}>
         <div class="ie-line">
           <h2>{en ? "Collection" : "作品图鉴"}<sup aria-live="polite">{fmt(essays.length)}</sup></h2>
-          <div class="ie-tools" data-compact={essays.length <= 6}>
+          <div class="ie-tools" data-compact={essays.length <= 1}>
             <label class="ie-query">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
                 ><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg
@@ -123,6 +201,13 @@ const topicLabel = en ? "All topics" : "全部主题";
             </div>
           )
         }
+        <p class="ie-guide" hidden>
+          {
+            en
+              ? "Adjust the sliders to explore each cover. Select a title to read."
+              : "动一动封面下方的滑杆，先做个小实验。"
+          }
+        </p>
         <div class="ie-grid">
           {
             essays.map((item, i) => (
@@ -137,27 +222,50 @@ const topicLabel = en ? "All topics" : "全部主题";
                     : undefined
                 }
               >
-                <a href={item.href}>
+                <a class="ie-mainlink" aria-label={item.label} href={item.href}>
                   <div class="ie-cover">
                     <Plate kind={item.cover} index={i} seed={item.href} />
+                    <span class="ie-note" hidden />
                     <span class="ie-index">FIG. {fmt(i + 1)}</span>
                     {item.featured && <span class="ie-pick">{en ? "Featured" : "本期精选"}</span>}
                   </div>
-                  <div class="ie-meta">
-                    <div class="ie-topic">
-                      {item.topic}
-                      <i />
-                      {item.subtitle?.toUpperCase() ?? item.date}
-                    </div>
-                    <h3>
-                      <>
-                        <span>{item.label}</span>
-                        <span aria-hidden="true">↗</span>
-                      </>
-                    </h3>
-                    <p>{item.caption}</p>
-                  </div>
                 </a>
+                {item.dial && item.cover !== "auto" && (
+                  <label hidden class="ie-dial">
+                    <span>{en ? "Layer gap" : item.dial.name}</span>
+                    <input
+                      type="range"
+                      aria-label={item.label + " · " + (en ? "Layer gap" : item.dial.name)}
+                      min={item.dial.min}
+                      max={item.dial.max}
+                      step={item.dial.step}
+                      value={item.dial.start}
+                    />
+                    <output>{readout(item.cover, item.dial.start)}</output>
+                  </label>
+                )}
+                <a href={item.href} class="ie-meta">
+                  <div class="ie-topic">
+                    {item.topic}
+                    <i />
+                    {item.subtitle?.toUpperCase() ?? item.date}
+                  </div>
+                  <h3>
+                    <>
+                      <span>{item.label}</span>
+                      <span aria-hidden="true">↗</span>
+                    </>
+                  </h3>
+                  <p>{item.caption}</p>
+                </a>
+                <div class="ie-shortcuts">
+                  <a class="ie-back" hidden>
+                    {en ? "Resume" : "接着读"} →
+                  </a>
+                  {labs[item.cover] && (
+                    <a href={item.href + "#" + labs[item.cover]}>{en ? "Open lab" : "进入实验室"} ↗</a>
+                  )}
+                </div>
               </article>
             ))
           }

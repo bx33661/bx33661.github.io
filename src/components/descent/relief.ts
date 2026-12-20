@@ -33,17 +33,42 @@ const stops = [
   [198, 222, 202],
   [244, 235, 199],
 ];
-const ink = Array.from({ length: 256 }, (_, i) => {
-  const t = (i / 255) * (stops.length - 1),
-    k = Math.min(stops.length - 2, Math.floor(t));
-  return stops[k].map((c, j) => c + (stops[k + 1][j] - c) * (t - k));
-});
+// Ink, glacier blue, turquoise and sunlit snow. Only the atlas uses
+// this scale: shared gallery thumbnails retain their original palette.
+const alpine = [
+  [9, 30, 72],
+  [21, 65, 140],
+  [22, 107, 177],
+  [17, 153, 175],
+  [86, 193, 180],
+  [166, 217, 194],
+  [246, 220, 152],
+  [255, 247, 215],
+];
+const ramp = (stops: number[][]) =>
+  Array.from({ length: 256 }, (_, i) => {
+    const t = (i / 255) * (stops.length - 1),
+      k = Math.min(stops.length - 2, Math.floor(t));
+    return stops[k].map((c, j) => c + (stops[k + 1][j] - c) * (t - k));
+  });
+const oceanInk = ramp(stops),
+  alpineInk = ramp(alpine);
 const distance = (n: number) => Math.abs(n - Math.round(n));
 
 // Orthographic height-field renderer. For each screen column scan from the near
 // edge to the far edge. Only the part above the existing skyline is visible.
 // A depth buffer maps a tap back to the actual parameter pair, including hills.
-export function render(field: Field, angle: number, flat: boolean, scale: number, dark: boolean, compact: boolean) {
+export function render(
+  field: Field,
+  angle: number,
+  flat: boolean,
+  scale: number,
+  dark: boolean,
+  compact: boolean,
+  atlas = false,
+  cutaway = false,
+) {
+  const ink = atlas ? alpineInk : oceanInk;
   const surface = document.createElement("canvas");
   const width = (surface.width = Math.round(W * scale)),
     height = (surface.height = Math.round(H * scale));
@@ -58,7 +83,7 @@ export function render(field: Field, angle: number, flat: boolean, scale: number
   const unit = flat ? 194 : 205,
     dy = flat ? 194 : 76,
     base = flat ? H / 2 - (compact ? 16 : 9) : 260,
-    amplitude = flat ? 0 : 148;
+    amplitude = flat ? 0 : cutaway ? 163 : 148;
   const inv = (u: number, v: number): XY => [co * u + si * v, co * v - si * u];
   const project = (x: number, y: number, h = 0): XY => [
     W / 2 + unit * (x * co - y * si),
@@ -93,6 +118,26 @@ export function render(field: Field, angle: number, flat: boolean, scale: number
       prevH = sample(co * u + si * near, co * near - si * u);
     let prevY = scale * (base + near * dy - prevH * amplitude),
       top = Math.min(height, Math.round(prevY));
+    // Cut the two visible edges down to the same datum used by the axes.
+    // These are section faces, not valid sample locations; leave depth empty.
+    if (cutaway && !flat) {
+      const datum = base + near * dy + 148 * 0.33;
+      const sideLight = Math.abs(co * u + si * near) > 0.999 ? 0.77 : 1;
+      for (let row = top; row < Math.round(datum * scale); row++) {
+        const p = 4 * (row * width + col),
+          d = datum - (row + 0.5) / scale;
+        const layer = d + 2.4 * Math.sin(u * 8 + d * 0.04) + 3 * Math.cos(u * 4);
+        const seam = distance(layer / 10) < 0.047;
+        const brightness =
+          (0.65 + 0.44 * Math.min(1, d / 90) + 0.065 * Math.sin(layer * 0.55) + 0.045 * Math.cos(col * 0.7)) *
+          sideLight;
+        const edge = d < 2.3 || row - top < 1.4 * scale;
+        pixels[p] = edge ? 94 : 17 * brightness + (seam ? 9 : 0);
+        pixels[p + 1] = edge ? 163 : 59 * brightness + (seam ? 24 : 0);
+        pixels[p + 2] = edge ? 179 : 100 * brightness + (seam ? 24 : 0);
+        pixels[p + 3] = 255;
+      }
+    }
     for (let v = near - step; v > far - step; v -= step) {
       const vv = Math.max(v, far);
       const h = sample(co * u + si * vv, co * vv - si * u);
@@ -111,13 +156,22 @@ export function render(field: Field, angle: number, flat: boolean, scale: number
           const color = ink[clamp(Math.round(e * 255), 0, 255)];
           // Contour weight depends on the local derivative; avoid bright blobs at stationary points.
           const slope = Math.hypot(dx, dz);
-          const contour = flat ? clamp(1 - distance(e * 14) / Math.max(0.00001, slope * 3.5)) * 0.6 : 0;
-          const grid = flat ? 0 : clamp(1 - Math.min(distance(x * 15), distance(y * 15)) / 0.09) * 0.48;
+          const contour =
+            flat || atlas
+              ? clamp(1 - distance(e * (flat ? 14 : 25)) / Math.max(0.00001, slope * (flat ? 3.5 : 5))) *
+                (flat ? 0.6 : 0.52)
+              : 0;
+          const grid = flat
+            ? 0
+            : atlas
+              ? clamp(1 - Math.min(distance(x * 8), distance(y * 8)) / 0.04) * 0.19
+              : clamp(1 - Math.min(distance(x * 15), distance(y * 15)) / 0.09) * 0.48;
           const p = row * width + col;
           depth[p] = d;
           const line = Math.max(grid, contour);
           for (let ch = 0; ch < 3; ch++)
-            pixels[p * 4 + ch] = color[ch] * light * (1 - line) + (246 - 222 * clamp((e - 0.29) / 0.32)) * line;
+            pixels[p * 4 + ch] =
+              color[ch] * light * (1 - line) + (246 - 222 * clamp((e - (atlas ? 0.52 : 0.29)) / 0.32)) * line;
           pixels[p * 4 + 3] = 255;
         }
         top = next;
@@ -177,7 +231,9 @@ export function render(field: Field, angle: number, flat: boolean, scale: number
       barHeight = dy * 1.44,
       y = base - barHeight / 2;
     const grad = ctx.createLinearGradient(0, y + barHeight, 0, y);
-    stops.forEach((rgb, i) => grad.addColorStop(i / (stops.length - 1), "rgb(" + rgb.join(",") + ")"));
+    (atlas ? alpine : stops).forEach((rgb, i, palette) =>
+      grad.addColorStop(i / (palette.length - 1), "rgb(" + rgb.join(",") + ")"),
+    );
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, 10, barHeight);
     text("L", x + 5, y - 20, true);
@@ -188,51 +244,53 @@ export function render(field: Field, angle: number, flat: boolean, scale: number
     }
   } else {
     // Plot a second, horizontal plane under the surface in the same coordinate system.
-    const floor = (x: number, y: number): XY => project(x, y, -0.33);
-    ctx.globalCompositeOperation = "destination-over";
-    for (let i = -8; i <= 8; i++) {
-      const t = i / 8,
-        alpha = i % 8 === 0 ? 0.56 : i === 0 ? 0.35 : 0.16;
-      line(floor(t, -1), floor(t, 1), alpha);
-      line(floor(-1, t), floor(1, t), alpha);
-    }
-    // Project constant-height curves with marching squares on a coarse grid.
-    const intervals = 64;
-    ctx.lineWidth = 1.05;
-    ctx.strokeStyle = dark ? "#83bec8" : "#23647e";
-    ctx.globalAlpha = 0.55;
-    ctx.beginPath();
-    for (let j = 0; j < intervals; j++)
-      for (let i = 0; i < intervals; i++) {
-        const d = 2 / intervals,
-          x = i * d - 1,
-          y = j * d - 1;
-        const corners: XY[] = [
-          [x, y],
-          [x + d, y],
-          [x + d, y + d],
-          [x, y + d],
-        ];
-        const levels = corners.map(([a, b]) => sample(a, b) * 10);
-        for (let k = Math.ceil(Math.min(...levels)); k <= Math.max(...levels); k++) {
-          let pair = false;
-          for (let a = 0; a < 4; a++) {
-            const b = (a + 1) % 4;
-            if (levels[a] < k === levels[b] < k) continue;
-            const t = (k - levels[a]) / (levels[b] - levels[a]);
-            const point = floor(
-              corners[a][0] * (1 - t) + corners[b][0] * t,
-              corners[a][1] * (1 - t) + corners[b][1] * t,
-            );
-            if (pair) ctx.lineTo(...point);
-            else ctx.moveTo(...point);
-            pair = !pair;
+    const floor = (x: number, y: number): XY => project(x, y, (-148 * 0.33) / amplitude);
+    if (!cutaway) {
+      ctx.globalCompositeOperation = "destination-over";
+      for (let i = -8; i <= 8; i++) {
+        const t = i / 8,
+          alpha = i % 8 === 0 ? 0.56 : i === 0 ? 0.35 : 0.16;
+        line(floor(t, -1), floor(t, 1), alpha);
+        line(floor(-1, t), floor(1, t), alpha);
+      }
+      // Project constant-height curves with marching squares on a coarse grid.
+      const intervals = 64;
+      ctx.lineWidth = 1.05;
+      ctx.strokeStyle = dark ? "#83bec8" : "#23647e";
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      for (let j = 0; j < intervals; j++)
+        for (let i = 0; i < intervals; i++) {
+          const d = 2 / intervals,
+            x = i * d - 1,
+            y = j * d - 1;
+          const corners: XY[] = [
+            [x, y],
+            [x + d, y],
+            [x + d, y + d],
+            [x, y + d],
+          ];
+          const levels = corners.map(([a, b]) => sample(a, b) * 10);
+          for (let k = Math.ceil(Math.min(...levels)); k <= Math.max(...levels); k++) {
+            let pair = false;
+            for (let a = 0; a < 4; a++) {
+              const b = (a + 1) % 4;
+              if (levels[a] < k === levels[b] < k) continue;
+              const t = (k - levels[a]) / (levels[b] - levels[a]);
+              const point = floor(
+                corners[a][0] * (1 - t) + corners[b][0] * t,
+                corners[a][1] * (1 - t) + corners[b][1] * t,
+              );
+              if (pair) ctx.lineTo(...point);
+              else ctx.moveTo(...point);
+              pair = !pair;
+            }
           }
         }
-      }
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+    }
     const sx = si >= 0 ? 1 : -1,
       sy = co >= 0 ? 1 : -1;
     const tickLimit = (limit > 3 ? 4 : 1.5) / limit;
@@ -253,10 +311,10 @@ export function render(field: Field, angle: number, flat: boolean, scale: number
     if (Math.abs(si) > 0.3) text(axes[1], two[0] + 12 * sx * sy, two[1] + 24, true);
     const [ax, ay] = floor(-sx, sy);
     const direction = -sx * sy;
-    line([ax, ay], [ax, ay - 197], 0.48);
-    text("L", ax, ay - 213, true);
+    line([ax, ay], [ax, ay - 49 - amplitude], 0.48);
+    text("L", ax, ay - 65 - amplitude, true);
     for (const t of [0, 0.5, 1]) {
-      const tick = ay - amplitude * (0.33 + t);
+      const tick = ay - 148 * 0.33 - amplitude * t;
       line([ax, tick], [ax + direction * 6, tick]);
       if (!compact && ax > 46 && ax < W - 46)
         text(

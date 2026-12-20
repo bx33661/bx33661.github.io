@@ -1,10 +1,18 @@
 import { useRef, useEffect, useState, type PointerEvent } from "react";
 import { render, W, H, type Projection } from "./relief";
-import { type XY, type Field } from "./math";
+import { fields, type XY, type Field } from "./math";
 export const amber = "#f26932";
 export type Trail = { points: XY[]; color: string; active: boolean };
-type Props = { field: Field; flat: boolean; trails: Trail[]; choose: (p: XY) => void; hero?: boolean };
-function paint(canvas: HTMLCanvasElement, view: Projection, trails: Trail[], hero: boolean) {
+type Props = {
+  field: Field;
+  flat: boolean;
+  trails: Trail[];
+  choose: (p: XY) => void;
+  hero?: boolean;
+  atlas?: boolean;
+  forecast?: XY;
+};
+function paint(canvas: HTMLCanvasElement, view: Projection, trails: Trail[], hero: boolean, forecast?: XY) {
   const ctx = canvas.getContext("2d")!;
   ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -53,6 +61,44 @@ function paint(canvas: HTMLCanvasElement, view: Projection, trails: Trail[], her
     if (active) dot(x, y, r + 6, "rgba(250,250,250,.25)");
     dot(x, y, r + 2, "#fff");
     dot(x, y, r, color);
+    if (active && forecast) {
+      const [bx, by] = view.screen(forecast);
+      const distance = Math.hypot(x - bx, y - by);
+      if (distance > 12) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.atan2(by - y, bx - x));
+        // In the plane this is exactly the gradient update. On the
+        // surface mark only the destination, not a chord through the hill.
+        if (view.flat) {
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = "#fff8bb";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(10, 0);
+          ctx.lineTo(distance - 9, 0);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (distance > 37) {
+            ctx.fillStyle = "#ffe99f";
+            ctx.beginPath();
+            ctx.moveTo(distance - 7, 0);
+            ctx.lineTo(distance - 20, -7);
+            ctx.lineTo(distance - 20, 7);
+            ctx.fill();
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(distance, 0, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = "#102f53";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.strokeStyle = "#ffeb99";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     if (hero && Math.hypot(x - ax, y - ay) > 55) {
       const label = (x: number, y: number, value: string, dir: number) => {
         const side = x > 510 ? -1 : x < 150 ? 1 : dir;
@@ -79,10 +125,11 @@ function paint(canvas: HTMLCanvasElement, view: Projection, trails: Trail[], her
     ctx.globalAlpha = 1;
   }
 }
-export default function Terrain({ field, trails, flat, choose, hero = false }: Props) {
+export default function Terrain({ field, trails, flat, choose, hero = false, atlas = false, forecast }: Props) {
   const ref = useRef<HTMLCanvasElement>(null),
     view = useRef<Projection | null>(null);
-  const [angle, setAngle] = useState(0.49),
+  const initialAngle = field === fields.valley ? -1.26 : 0.49;
+  const [angle, setAngle] = useState(initialAngle),
     [drag, setDrag] = useState(false);
   const origin = useRef<{ x: number; y: number; angle: number; moved: boolean } | null>(null);
   const probe = useRef<HTMLOutputElement>(null);
@@ -117,9 +164,9 @@ export default function Terrain({ field, trails, flat, choose, hero = false }: P
     const scale = drag ? 0.8 : Math.min(2, Math.max(1.65, window.devicePixelRatio));
     el.width = W * scale;
     el.height = H * scale;
-    view.current = render(field, angle, flat, scale, dark, compact);
+    view.current = render(field, angle, flat, scale, dark, compact, atlas, hero && atlas);
     if (probe.current) probe.current.hidden = true;
-  }, [angle, drag, field, flat, dark, compact, visible]);
+  }, [angle, drag, field, flat, dark, compact, visible, atlas, hero]);
   const previous = useRef<XY[]>([]);
   useEffect(() => {
     const surface = view.current;
@@ -130,7 +177,7 @@ export default function Terrain({ field, trails, flat, choose, hero = false }: P
     if (!surface || !el) return;
     const n = points.length - 1;
     if (!hero || !n || n !== from.length || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      paint(el, surface, trails, hero);
+      paint(el, surface, trails, hero, forecast);
       return;
     }
     // Only interpolate the cover marker. The experiments display exact, discrete iterates.
@@ -147,7 +194,7 @@ export default function Terrain({ field, trails, flat, choose, hero = false }: P
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [angle, drag, field, flat, dark, compact, visible, trails, hero]);
+  }, [angle, drag, field, flat, dark, compact, visible, trails, hero, atlas, forecast]);
   function move(e: PointerEvent<HTMLCanvasElement>) {
     const o = origin.current;
     if (!o && e.pointerType === "mouse" && probe.current) {
@@ -196,7 +243,7 @@ export default function Terrain({ field, trails, flat, choose, hero = false }: P
         tabIndex={0}
         aria-label={field.title + "。点击地形选择起点，左右键旋转视角，按回车恢复视角。"}
         onKeyDown={(e) => {
-          if (e.key === "Enter") setAngle(0.49);
+          if (e.key === "Enter") setAngle(initialAngle);
           if (!flat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
             e.preventDefault();
             setAngle((a) => a + (e.key === "ArrowRight" ? 0.16 : -0.16));

@@ -1,0 +1,229 @@
+.ls-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  margin: 2.5rem auto;
+  border-block: var(--lr-line);
+}
+.ls-pin {
+  position: sticky;
+  top: max(5rem, calc(50svh - 17rem));
+  padding-block: 1.5rem;
+}
+.ls-sheet {
+  padding: 1rem clamp(0.9rem, 2vw, 1.6rem);
+  border: var(--lr-line);
+  border-radius: 1rem;
+  background: var(--lr-bg);
+  box-shadow: 0 20px 45px -36px #1a355977;
+}
+.ls-tabs,
+.ls-bottom,
+.ls-presets,
+.ls-output {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.ls-tabs {
+  border-bottom: var(--lr-line);
+  gap: 1.3rem;
+}
+.ls-story .ls-tabs button,
+.ls-story .ls-bottom > button {
+  border: none;
+  border-radius: 0;
+  padding: 0.6rem 0.2rem;
+}
+.ls-story .ls-tabs button span {
+  font: 500 0.76rem var(--ir-mono);
+  margin-right: 0.48rem;
+}
+.ls-story .ls-tabs button:is([aria-pressed="true"], :hover),
+.ls-story .ls-bottom > button:hover {
+  background: none;
+  color: var(--ir-tint);
+  box-shadow: inset 0 -2px currentColor;
+}
+.ls-output {
+  justify-content: space-between;
+  margin: 1.1rem 0 0.25rem;
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+.ls-output b {
+  font: 600 clamp(1.12rem, 2.2vw, 1.65rem) var(--ir-mono);
+  color: var(--lr-red);
+}
+.ls-sheet svg {
+  display: block;
+  width: 100%;
+  max-height: 32svh;
+  min-height: 7rem;
+  font: 500 16px var(--ir-mono);
+  fill: currentColor;
+}
+.ls-sheet .lr-slider {
+  margin: 0.55rem 0;
+}
+.ls-sheet .lr-slider b {
+  min-width: 2.8em;
+  text-align: right;
+  color: var(--lr-red);
+}
+.ls-bottom {
+  padding-top: 0.75rem;
+  border-top: var(--lr-line);
+}
+.ls-story .ls-bottom > button {
+  margin-left: auto;
+}
+.ls-bottom span {
+  font-size: 0.84rem;
+}
+.ls-bottom .lr-options {
+  flex-wrap: nowrap;
+}
+.ls-steps {
+  position: relative;
+}
+.ls-steps > div {
+  position: relative;
+  padding: clamp(2rem, 5vh, 4rem) 0 clamp(2rem, 5vh, 4rem) clamp(1.2rem, 2.1vw, 2.2rem);
+  border-left: var(--lr-line);
+  min-height: 42svh;
+}
+.ls-steps > div[aria-current] {
+  box-shadow: -2px 0 var(--ir-tint);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ir-tint) 5%, transparent), transparent);
+}
+.ls-steps h4 {
+  margin: 0.55rem 0;
+  color: var(--lr-ink);
+  font: 800 clamp(1.3rem, 2vw, 1.65rem)/1.4 var(--lr-serif);
+}
+.ls-steps p {
+  line-height: 1.95;
+}
+.ls-math {
+  font:
+    1.48rem/1.75 Georgia,
+    serif;
+  margin: 0.6rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.ls-math b,
+.ls-steps p b {
+  color: var(--lr-red);
+}
+.ls-story .ls-presets button[aria-pressed="true"] {
+  color: var(--ir-tint);
+  background: var(--lr-bg);
+  border-color: currentColor;
+}
+.ls-story .ls-steps > div[aria-current] .ls-math:hover b,
+.ls-story:has(.ls-sheet input:focus-visible) .ls-steps > div[aria-current] .ls-math b {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ls-presets {
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.ls-story .ls-presets button {
+  font: 500 0.82rem var(--ir-mono);
+  padding: 0.54rem 0.72rem;
+  border-radius: 1.25rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ls-trace {
+    animation: ls-in 0.32s var(--edition-ease);
+  }
+  @keyframes ls-in {
+    from {
+      opacity: 0.3;
+      transform: translateY(4px);
+    }
+  }
+}
+@media (max-width: 1020px) {
+  .ls-story {
+    gap: 1.6rem;
+  }
+  .ls-bottom span {
+    display: none;
+  }
+  .ls-tabs {
+    gap: 1rem;
+  }
+}
+@media (max-width: 800px) {
+  .ls-story {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+  .ls-pin {
+    top: 4rem;
+    z-index: 2;
+    padding: 0;
+    background: var(--background);
+  }
+  .ls-pin::before {
+    content: "";
+    position: absolute;
+    inset: -4rem 0 100%;
+    background: linear-gradient(transparent, var(--background));
+    pointer-events: none;
+  }
+  .ls-sheet {
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.65rem;
+  }
+  .ls-output {
+    margin: 0.45rem 0 0;
+    font-size: 0.8rem;
+  }
+  .ls-sheet svg {
+    max-height: 20svh;
+    font-size: 20px;
+  }
+  .ls-sheet .lr-slider {
+    margin: 0;
+  }
+  .ls-tabs {
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+  .ls-story .ls-tabs button,
+  .ls-story .ls-bottom button {
+    font-size: 0.8rem;
+    padding: 0.48rem 0.4rem;
+  }
+  .ls-bottom {
+    padding-top: 0.35rem;
+  }
+  .ls-steps > div {
+    min-height: 0;
+    padding: 1.75rem 0.3rem 1.75rem 1rem;
+  }
+  .ls-steps p {
+    font-size: 0.94rem;
+    line-height: 1.8;
+  }
+  .ls-presets {
+    gap: 0.4rem;
+  }
+  .ls-story .ls-presets button {
+    padding: 0.5rem 0.55rem;
+    font-size: 0.76rem;
+  }
+  .ls-steps {
+    padding-bottom: 1.6rem;
+  }
+}
+@media (max-height: 590px) {
+  .ls-pin {
+    position: static;
+  }
+}

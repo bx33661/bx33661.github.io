@@ -38,8 +38,8 @@ function Weave() {
     r.map((_, i) => {
       const t = r.length === 1 ? 0 : (2 * i) / (r.length - 1) - 1;
       return {
-        x: [39, 168, 324, 480, 608][l] + Math.sin(t * 1.8 + l * 1.4) * (l === 0 || l === 4 ? 0 : 30),
-        y: [188, 195, 184, 181, 182][l] + t * [48, 118, 146, 110, 0][l],
+        x: [38, 166, 325, 482, 612][l] + Math.sin(t * 1.6 + l * 1.65) * (l === 0 || l === 4 ? 0 : 28),
+        y: [198, 196, 203, 196, 194][l] + t * [52, 111, 144, 111, 0][l],
       };
     }),
   );
@@ -58,21 +58,43 @@ function Weave() {
       >
         <defs>
           <linearGradient id="nw-ink">
-            <stop stopColor="#20878a" />
-            <stop offset=".5" stopColor="#3554af" />
-            <stop offset="1" stopColor="#924e98" />
+            <stop stopColor="#008e98" />
+            <stop offset=".49" stopColor="#215ddb" />
+            <stop offset="1" stopColor="#7653ba" />
           </linearGradient>
+          <radialGradient id="nw-orb" cx=".32" cy=".25" r=".82">
+            <stop stopColor="#ffdf9d" />
+            <stop offset=".52" stopColor="#ff913d" />
+            <stop offset="1" stopColor="#d64310" />
+          </radialGradient>
         </defs>
-        {Array.from({ length: 28 }, (_, i) => (
-          <path
-            key={i}
-            d={`M20 ${328 + i * 0.6} C180 ${215 + i * 6} 410 ${465 - i * 7} 632 ${310 + i * 0.95}`}
-            stroke="url(#nw-ink)"
-            opacity=".18"
-            strokeWidth=".75"
-            fill="none"
-          />
-        ))}
+        <g className="nw-legend">
+          {["X", "H₁", "H₂", "H₃", "P"].map((name, k) => (
+            <g key={name}>
+              <path
+                d={`M${[38, 166, 325, 482, 612][k]} 38v325`}
+                stroke="currentColor"
+                opacity=".21"
+                strokeDasharray="2 5"
+              />
+              <text x={[38, 166, 325, 482, 612][k]} y="22" textAnchor="middle">
+                {name}
+              </text>
+            </g>
+          ))}
+        </g>
+        <g fill="none" stroke="url(#nw-ink)" opacity=".15">
+          {Array.from({ length: 48 }, (_, i) => {
+            const k = i / 47;
+            return (
+              <path
+                key={i}
+                strokeWidth=".8"
+                d={`M 5 ${215 - k * 41} C 170 ${-220 + 825 * k} 224 ${548 - 650 * k} 344 ${198 + 143 * Math.sin(k * 6.28)} C 450 ${228 + 145 * Math.sin(k * 6.28)} 530 ${-50 + 510 * k} 645 ${177 + k * 34}`}
+              />
+            );
+          })}
+        </g>
         {[false, true].map((active) => (
           <g key={String(active)} fill="none">
             {net.map((layer, l) =>
@@ -81,14 +103,14 @@ function Weave() {
                   if ((pick[l] === j && pick[l + 1] === i) !== active) return null;
                   const b = points[l + 1][i];
                   const strength = Math.abs(back ? grad[l][i][j] * 5 : w[j] * a[l][j]);
-                  const d = `M${x} ${y} C${x + 78} ${y + 28 * Math.sin(l + i * 0.23)} ${b.x - 78} ${b.y - 30 * Math.cos(l + j * 0.24)} ${b.x} ${b.y}`;
+                  const d = `M${x} ${y} C${x + 84} ${y + 10 * Math.sin(i)} ${b.x - 84} ${b.y - 12 * Math.cos(j)} ${b.x} ${b.y}`;
                   return (
                     <g key={l + "-" + i + "-" + j}>
                       <path
                         d={d}
-                        stroke={active ? "#f37a24" : "currentColor"}
-                        opacity={active ? 1 : Math.min(0.48, 0.07 + strength * 0.43)}
-                        strokeWidth={active ? 4 : 1.05}
+                        stroke={active ? "#ef6320" : ["#008f99", "#0876c3", "#4753b6", "#7551ae"][l]}
+                        opacity={active ? 1 : Math.min(0.66, 0.125 + strength * 0.75)}
+                        strokeWidth={active ? 4.5 : 1.12}
                       />
                       {active && (
                         <path
@@ -113,25 +135,39 @@ function Weave() {
             const r = hot ? 10 : 3 + Math.abs(a[l][i]) * 4;
             return (
               <g key={l + "-" + i}>
-                <circle cx={x} cy={y} r={r + 3} fill="var(--nn-bg)" opacity=".85" />
-                <circle cx={x} cy={y} r={r} fill={hot ? "#f37a24" : a[l][i] > 0 ? "#148e94" : "#4359ad"} />
-                {hot && <circle cx={x} cy={y} r="3" fill="white" />}
+                <circle cx={x} cy={y} r={r + 2} fill="var(--nn-bg)" opacity=".85" />
+                <circle cx={x} cy={y} r={r} fill={hot ? "url(#nw-orb)" : a[l][i] > 0 ? "#148e94" : "#4359ad"} />
+                {hot && <circle cx={x} cy={y} r="15" fill="none" stroke="#f67a31" strokeWidth="1.25" />}
               </g>
             );
           }),
         )}
-        <text x="12" y="112">
+        <text x="26" y="117">
           x₁
         </text>
-        <text x="12" y="267">
+        <text x="26" y="289">
           x₂
         </text>
-        <text x="635" y="148" textAnchor="end">
-          p = {p.toFixed(2)}
+        <text x="639" y="136" textAnchor="end">
+          p = {p.toFixed(3)}
         </text>
+        <g className="nw-legend">
+          <text x="6" y="385">
+            {back ? "← BACKWARD" : "FORWARD →"}
+          </text>
+          <text x="644" y="385" textAnchor="end">
+            {back ? "∂L/∂w" : "a · w"} = {(back ? grad[3][0][pick[3]] : net[3][0][pick[3]] * a[3][pick[3]]).toFixed(4)}
+          </text>
+        </g>
       </svg>
       <div>
-        <button onClick={() => flip(!back)}>{back ? "← 反向传播" : "前向传播 →"}</button>
+        <div className="nw-switch">
+          {["前向传播", "反向传播"].map((v, i) => (
+            <button key={v} aria-pressed={back === Boolean(i)} onClick={() => flip(Boolean(i))}>
+              {v}
+            </button>
+          ))}
+        </div>
         <label>
           输入 x₁
           <input
@@ -164,9 +200,9 @@ export function Atlas() {
         ))}
       </nav>
       <footer>
-        <span>沿图探索　/　7 个关卡　/　16 步推演</span>
+        <span>2 → 12 → 12 → 12 → 1　 /　 全连接网络</span>
         <span>
-          ● 正激活　<span style={{ color: "#6873d4" }}>● 负激活</span>　<span className="nw-orange">━ 局部强连接</span>
+          ● 正激活　<span style={{ color: "#6873d4" }}>● 负激活</span>　<span className="nw-orange">━ 选中路径</span>
         </span>
       </footer>
     </div>
@@ -174,11 +210,11 @@ export function Atlas() {
 }
 const stories = [
   [
-    ["最多能判对几个？", "拖动两个权重，让分界线转起来。底色是网络的猜测，圆点是正确答案。把颜色配对，试着拿到四分。"],
     [
-      "把整条线平移",
-      "两个权重保持不变，只改偏置。每救回一个角，看看对角的点发生了什么。两组点有同一个中心，一条直线分不开。",
+      "最多能判对几个？",
+      "底色是预测，圆点是标签。初始偏置为 −0.7，有三个点落在同色区域。转动分界线，能不能再救回最后一个点？",
     ],
+    ["把整条线平移", "保持你刚才选的两个权重，只改偏置。试着让两个橙点都判对，再看两颗蓝点能否同时留在另一侧。"],
   ],
   [
     ["在零点折一下", "左右拖动输入。ReLU 把负数变成零，正数原样通过。橙线的斜率告诉你，一点小变化能传过去多少。"],
@@ -187,27 +223,33 @@ const stories = [
   [
     [
       "先算两个隐藏节点",
-      "输入是 1 和 −1。第一行权重是 0.5 和 −0.5，算出来的分数是 1。经过 tanh，变成 0.762。试着改第一条边，第二个节点会跟着变吗？",
+      "两条路共用输入 (1, −1)。初始时，上路做减法，下路做加法。试试选下路，改动 w₂₁，哪个节点仍然保持原值？",
     ],
-    ["让两条路汇合", "输出层拿上面的数减去下面的数，再用 Sigmoid 压到 0 和 1 之间。橙色概率超过一半，这次猜对了。"],
-    ["把预测交给裁判", "正确答案是橙色。概率越接近 1，代价越小。先记住损失值，等反向传播结束，再回来对照。"],
+    ["让两条路汇合", "输出层用上路减下路。把下路的权重调到 1.5，两个隐藏值就会相等。此时预测是多少？"],
+    [
+      "把预测交给裁判",
+      "按「恢复初值」，橙色概率为 68.17%。模型猜对了，损失却仍有 0.3832。记住这个数，第五节我们会试着把它降下来。",
+    ],
   ],
   [
     [
       "如果正确答案是橙色",
       "沿曲线拖动概率。0.51 和 0.99 都猜对了，但前者的损失更大。把概率拉到左端，看看自信地猜错有多贵。",
     ],
-    ["同一个预测，换个答案", "现在真值是蓝色。模型仍报出 68% 的橙色概率。曲线左右翻转了，因为这次该奖励的是 1 − p。"],
+    [
+      "同一个预测，换个答案",
+      "保持刚才的概率，把正确答案换成蓝色。曲线左右翻转了，因为这次奖励的是 1 − p。看输出分数的梯度是否也换了方向。",
+    ],
   ],
   [
-    ["先问输出层", "橙色是 1，预测只有 0.682。二者相减得到 −0.318。这是损失对输出分数的导数。沿橙色箭头倒着看。"],
     [
-      "回到第一条边",
-      "依次乘上输出权重、tanh 的斜率和输入值。拖动 w，留意梯度的大小。初值下，负梯度指向增大 w 的方向。",
+      "先问输出层",
+      "按「恢复初值」。橙色是 1，预测约为 0.6817。相减得到 −0.3183，说明增加输出分数可以降低损失。两条路应该一起增大吗？",
     ],
+    ["回到第一条边", "点「下路」，再逐个点击四个因子。是哪一项翻转了符号？哪一项让激活为零的下路反而传回更强的信号？"],
     [
       "一起向下走一步",
-      "保持旧权重算完整张网的梯度，再用学习率 0.2 同时更新。按「应用这一步」，比较更新前后的损失。反向传播负责算，梯度下降负责改。",
+      "学习率固定为 0.2。先选「只改这条边」，再选「全部参数」。两次都从同一组旧参数出发。比较两次损失，差额能算在这条边头上吗？",
     ],
   ],
   [
@@ -218,7 +260,10 @@ const stories = [
     ],
   ],
   [
-    ["用两次预测验算", "把第一条权重分别往两边挪 ε，量出损失的高度差。两点间的割线就是一个独立的斜率估计。"],
+    [
+      "用两次预测验算",
+      "选中任意一个参数，往两边各挪 ε。橙色割线只用这两次预测，不看反向传播。试试激活为零的下路，分别选它的入边和出边。",
+    ],
     ["把两个点拉近", "缩小 ε，看数值结果逐渐逼近反传结果。继续缩小，浮点数舍入又可能让误差变大。"],
   ],
 ];

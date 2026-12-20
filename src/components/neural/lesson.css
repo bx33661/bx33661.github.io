@@ -768,3 +768,191 @@ html[data-theme="dark"] .nw-map footer > span:last-child {
     font-size: 0.78rem;
   }
 }
+.nw-art .nw-legend text {
+  font: 600 13px var(--nw-mono);
+  letter-spacing: 0.08em;
+  fill: var(--nn-accent);
+}
+.nn .nw-switch,
+.nw-choices {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.nw-art > div {
+  border-top: 1px solid var(--nn-line);
+  padding-top: 0.75rem;
+  margin-top: 1rem;
+  justify-content: space-between;
+}
+.nn .nw-switch button,
+.nn .nw-choices button {
+  border-radius: 2rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.nn .nw-switch button[aria-pressed="true"],
+.nn .nw-choices button[aria-pressed="true"] {
+  background: var(--nn-accent);
+  color: var(--nn-bg);
+}
+.nw-choices {
+  margin-bottom: 0.8rem;
+  flex-wrap: wrap;
+}
+.nw-choices button:last-child:not([aria-pressed]) {
+  margin-left: auto;
+}
+.nw-stage .nw-choices label {
+  margin: 0;
+}
+.nw-stage .nn-equation {
+  font-size: 0.92rem;
+}
+.nw-stage .ir-formula p {
+  min-height: 3em;
+}
+.nw-stage > svg {
+  max-height: 30vh;
+}
+.nw-stage .ir-formula bdi {
+  color: var(--nn-accent);
+  font-weight: 700;
+}
+.nw-board {
+  top: 5rem;
+}
+.nn .nw-stage label {
+  margin-bottom: 0;
+}
+.nw-stage .nw-choices + svg text {
+  font-size: 16px;
+}
+@media (max-width: 1100px) {
+  .nn .nw-switch button,
+  .nn .nw-choices button {
+    padding: 0.4rem 0.55rem;
+  }
+  .nw-art label {
+    min-width: 47%;
+  }
+}
+@media (max-width: 540px) {
+  .nw-art > div {
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+  .nw-art label {
+    flex: 1;
+    justify-content: space-between;
+    min-width: 8rem;
+  }
+  .nw-art input {
+    flex: 1;
+    min-width: 3rem;
+  }
+  .nn .nw-switch,
+  .nw-choices {
+    gap: 0.25rem;
+  }
+  .nn .nw-switch button,
+  .nn .nw-choices button {
+    font-size: 0.76rem;
+    padding: 0.36rem 0.54rem;
+  }
+  .nw-art .nw-legend text {
+    font-size: 19px;
+  }
+  .nw-stage .nn-equation {
+    font-size: 0.82rem;
+    padding: 0.5rem;
+  }
+  .nw-stage {
+    padding: 0.75rem;
+  }
+  .nw-stage .nw-choices + svg text {
+    font-size: 18px;
+  }
+  .nw-stage .ir-formula p {
+    font-size: 0.82rem;
+    margin-bottom: 0;
+  }
+  .nw-board header button {
+    padding: 0.2rem 0.43rem;
+  }
+  .nw-board header {
+    padding: 0.6rem 0.75rem;
+  }
+  .nw-stage .nn-equation + button {
+    margin-top: 0.5rem;
+  }
+}
+@media (max-width: 370px) {
+  .nw-stage .nw-choices button {
+    padding: 0.2rem 0.35rem;
+    font-size: 0.71rem;
+  }
+  .nw-board header svg {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .post-page:has(.nw-map) .post-title {
+    font-size: clamp(1.85rem, 8.8vw, 2.7rem);
+    max-width: 5em;
+    text-wrap: balance;
+  }
+  .post-page:has(.nw-map) .post-kicker:after {
+    content: none;
+  }
+  .post-page:has(.nw-map) .post-description {
+    font-size: 0.95rem;
+    line-height: 1.75;
+  }
+  .post-page:has(.nw-map) .post-hero-split {
+    margin-top: 0.85rem;
+    gap: 0.65rem;
+  }
+  .post-page:has(.nw-map) .post-header {
+    padding-top: 0.45rem;
+  }
+  .nn .nw-art > div {
+    margin-top: 0.5rem;
+    padding-top: 0.4rem;
+  }
+}
+@media (min-width: 841px) and (max-height: 820px) {
+  .nw-stage {
+    padding: 0.9rem 1.2rem;
+  }
+  .nw-board header {
+    padding: 0.65rem 1rem;
+  }
+  .nw-stage > svg {
+    max-height: 26vh;
+    margin-bottom: 0.8rem;
+  }
+}
+.post-page:has(.nw-map) #article table {
+  font-variant-numeric: tabular-nums;
+}
+.post-page:has(.nw-map) #article table th {
+  color: var(--nn-accent);
+}
+@media (max-width: 540px) {
+  .post-page:has(.nw-map) #article .article-table-scroll > table {
+    width: 100%;
+    font-size: 0.8rem;
+  }
+  .post-page:has(.nw-map) #article table :is(th, td) {
+    padding: 0.6rem 0.24rem;
+    vertical-align: middle;
+  }
+  .post-page:has(.nw-map) #article table .katex {
+    font-size: 1em;
+  }
+  .post-page:has(.nw-map) #article table td:last-child {
+    font-weight: 650;
+    color: var(--nn-accent);
+  }
+}

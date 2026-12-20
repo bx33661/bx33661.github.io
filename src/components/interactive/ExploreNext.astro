@@ -2,6 +2,8 @@
 import type { CollectionEntry } from "astro:content";
 import { localeFromPath, localizedPath } from "@/i18n";
 import { getAllPostSlugs } from "@/lib/data-utils";
+import { stationFor } from "../essays/network";
+import { labs, paths } from "../essays/routes";
 import Plate from "../essays/Plate.astro";
 interface Props {
   post: CollectionEntry<"blog">;
@@ -10,6 +12,8 @@ const { post } = Astro.props;
 const locale = localeFromPath(Astro.url.pathname),
   en = locale === "en";
 const info = post.data.interactive!;
+const path = paths.find((p) => p.keys.includes(info.cover))?.keys ?? [];
+const after = path[path.indexOf(info.cover) + 1];
 const next = (await getAllPostSlugs(locale))
   .flatMap(({ slug, post: item }) => {
     const meta = item.data.interactive;
@@ -23,11 +27,13 @@ const next = (await getAllPostSlugs(locale))
           },
         ];
   })
-  .sort((a, b) => Number(b.category === info.category) - Number(a.category === info.category))
+  .sort(
+    (a, b) =>
+      Number(b.cover === after) - Number(a.cover === after) ||
+      Number(b.category === info.category) - Number(a.category === info.category),
+  )
   .slice(0, 2);
-const lab = ({ linear: "lr-lab", pca: "pc-lab", kmeans: "km-lab", neural: "signal-8", descent: "descent-9", trees: "tree-8" } as Record<string, string>)[
-  info.cover
-];
+const lab = labs[info.cover];
 ---
 
 <section class="ir-end" id="explore-next" data-pagefind-ignore>
@@ -52,7 +58,69 @@ const lab = ({ linear: "lr-lab", pca: "pc-lab", kmeans: "km-lab", neural: "signa
       ))
     }
   </div>
+  {
+    !en && stationFor(info.cover) && (
+      <div class="ax-footer">
+        <button hidden type="button" data-complete aria-pressed="false">
+          标为读完
+        </button>
+        <a href={localizedPath("/interactive/", locale) + "?station=" + info.cover + "#atlas"}>在知识地图中查看 ↗</a>
+        <span role="status" hidden>
+          浏览器未允许保存，标记只在当前页面有效。
+        </span>
+      </div>
+    )
+  }
   <a class="ir-home" href={localizedPath("/interactive/", locale)}
     >←　{en ? "All interactive essays" : "返回交互视界"}</a
   >
 </section>
+<style>
+  .ax-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+    color: var(--ir-tint);
+    font-weight: 600;
+    font-size: 0.94rem;
+  }
+  .ax-footer button {
+    border: var(--ir-rule);
+    border-radius: 2rem;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+  }
+  .ax-footer button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--ir-tint) 10%, transparent);
+  }
+</style>
+<script>
+  import { onAstroPage } from "@/scripts/astro-lifecycle";
+  import { readingState } from "../essays/completion";
+  onAstroPage((signal) => {
+    const button = document.querySelector<HTMLButtonElement>(".ax-footer [data-complete]");
+    if (!button) return;
+    const progress = readingState();
+    const path = location.pathname;
+    const show = () => {
+      const done = progress.done(path);
+      button.textContent = done ? "✓ 已读完" : "标为读完";
+      button.setAttribute("aria-pressed", String(done));
+    };
+    button.hidden = false;
+    show();
+    button.addEventListener(
+      "click",
+      () => {
+        if (!progress.toggle(path)) button.parentElement!.querySelector<HTMLElement>("[role=status]")!.hidden = false;
+        show();
+      },
+      { signal },
+    );
+    window.addEventListener("storage", show, { signal });
+    window.addEventListener("pageshow", show, { signal });
+  });
+</script>

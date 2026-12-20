@@ -1,8 +1,11 @@
 ---
 import { samples, cell, colors, hubs, nearest } from "../kmeans/model";
+import { train as nights } from "../logistic/model";
+import { cutoff } from "./dials";
 import { cloud } from "../pca/model";
+import { attend, ribbon, hues, lane } from "../attention/model";
 interface Props {
-  kind: "linear" | "pca" | "kmeans" | "neural" | "descent" | "trees" | "browser" | "auto";
+  kind: "attention" | "logistic" | "linear" | "pca" | "kmeans" | "neural" | "descent" | "trees" | "browser" | "auto";
   seed: string;
   index: number;
 }
@@ -12,7 +15,7 @@ const gradient = "ie-fill-" + index;
 const points: Array<{ x: number; y: number; parent: number; layer: number; hot: boolean }> = [];
 function fork(x: number, y: number, parent: number, layer: number, hot: boolean) {
   const id = points.push({ x, y, parent, layer, hot }) - 1;
-  if (layer >= 4 || (layer === 3 && id % 3 === 0 && !hot)) return;
+  if (layer >= 4) return;
   for (const dir of [-1, 1]) {
     fork(
       x + dir * (138 / 2 ** layer),
@@ -32,6 +35,56 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 <svg viewBox="0 0 640 400" aria-hidden="true" class="ie-art" fill="none">
   {
+    kind === "attention" && (
+      <>
+        <rect width="640" height="400" fill="#e6f1ef" />
+        {range(5).map(i=>range(5).map(j=><path d={ribbon(i,j,1.5)} fill={hues[i]} opacity=".24"/>))}
+        {attend().weights.map((w,i)=><path data-weft={i} d={ribbon(i,3,3+65*w)} fill={hues[i]} opacity=".82"/>)}
+        {range(5).map(i=><g>
+          <circle cx={lane(i)} cy="94" r="17" fill={hues[i]} stroke="white" stroke-width="4"/>
+          <circle cx={lane(i)} cy="306" r={i===3?21:12} fill={i===3?"#d9542c":"#416271"} stroke="white" stroke-width="4"/>
+        </g>)}
+      </>
+    )
+  }
+  {
+    kind === "logistic" && (
+      <g>
+        <defs>
+          <linearGradient id={gradient} x1="0" x2="1" y1="1" y2="0">
+            <>
+              <stop stop-color="#663b55" />
+              <stop offset=".45" stop-color="#1e2546" />
+              <stop offset="1" stop-color="#158899" />
+            </>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="400" fill={"url(#" + gradient + ")"} />
+        {range(19).map((i) => (
+          <path
+            d={"M" + (14 + i * 35) + " 0l-400 400M" + (14 + i * 35) + " 400l400 -400"}
+            stroke="#e6fdff"
+            opacity=".2"
+          />
+        ))}
+        <path data-boundary d={cutoff(50)} stroke="#ffd890" stroke-width="4" class="ie-trace" pathLength="1" />
+        {nights.map((r) => (
+          <g transform={"translate(" + (46 + 54 * r.x) + " " + (364 - 32 * r.y) + ")"}>
+            {r.hit ? (
+              <path d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14" fill="#a2fffd" />
+            ) : (
+              <circle r="7" stroke="#ffbe94" stroke-width="3" />
+            )}
+          </g>
+        ))}
+        <>
+          <circle cx="370" cy="236" r="29" stroke="#fff" stroke-width="2" />
+          <path d="M370 190v92M324 236h92" stroke="#fff" stroke-width="2" />
+        </>
+      </g>
+    )
+  }
+  {
     kind === "linear" && (
       <g>
         <rect width="640" height="400" fill="#41212f" />
@@ -44,7 +97,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
         ))}
         <path d="M40 348L600 52V186L40 214Z" fill="#ffad76" opacity=".16" />
         <rect x="292" y="40" width="56" height="320" fill="#ffdaaf" opacity=".1" />
-        {[148, 125, 104, 82, 65, 43, 28, 14].map((h, i) => (
+        {[148, 125, 104, 82, 65, 43, 28, 14.8].map((h, i) => (
           <path
             d={"M40 " + (200 + h) + "L600 " + (200 - h)}
             stroke={i === 7 ? "#79efd3" : "#ffc287"}
@@ -52,9 +105,9 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
             opacity={i === 0 || i === 7 ? 1 : 0.62}
           />
         ))}
-        <path d="M516 40V360" stroke="#fff" stroke-dasharray="5 6" stroke-width="2" />
-        {[96.4, 190.2].map((y, i) => (
-          <circle cx="516" cy={y} r="10" stroke="#fff" stroke-width="3" fill={i ? "#65dbce" : "#f48251"} />
+        <path data-cursor d="M516 40V360" stroke="#fff" stroke-dasharray="5 6" stroke-width="2" />
+        {[96.4, 189.64].map((y, i) => (
+          <circle data-reading cx="516" cy={y} r="10" stroke="#fff" stroke-width="3" fill={i ? "#65dbce" : "#f48251"} />
         ))}
       </g>
     )
@@ -62,28 +115,38 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   {
     kind === "pca" && (
       <g transform="translate(320 200)">
-        <rect x="-320" y="-200" width="640" height="400" fill="#1c254b" />
-        {range(5).map((i) => (
-          <ellipse rx={55 + 37 * i} ry={(55 + 37 * i) / 3} transform="rotate(-32)" stroke="#99c6ff" opacity=".38" />
-        ))}
-        {range(72).map((i) => (
-          <path
-            transform={"rotate(" + i * 5 + ")"}
-            d={i % 6 ? "M0 165v6" : "M0 162v14"}
-            stroke="#cccfff"
-            opacity=".65"
-          />
-        ))}
-        {cloud.map((p) => (
-          <path d={"M" + p.x * 42 + " " + -p.y * 42 + "V0"} stroke="#ffcc86" opacity=".46" stroke-dasharray="3 4" />
-        ))}
-        <path d="M-246 0H246" stroke="#ffcb88" stroke-width="3" />
-        {cloud.map((p) => (
-          <g>
-            <circle cx={p.x * 42} cy={-p.y * 42} r="5" fill="#7cbbff" stroke="#fafaff" />
-            <circle cx={p.x * 42} r="4" fill="#ffcb88" />
+        <>
+          <rect x="-320" y="-200" width="640" height="400" fill="#1c254b" />
+          <g transform="scale(.8)">
+            {range(5).map((i) => (
+              <ellipse rx={55 + 37 * i} ry={(55 + 37 * i) / 3} transform="rotate(-32)" stroke="#99c6ff" opacity=".38" />
+            ))}
+            {range(72).map((i) => (
+              <path
+                transform={"rotate(" + i * 5 + ")"}
+                d={i % 6 ? "M0 165v6" : "M0 162v14"}
+                stroke="#cccfff"
+                opacity=".65"
+              />
+            ))}
+            {cloud.map((p) => (
+              <path
+                data-ray
+                d={"M" + p.x * 42 + " " + -p.y * 42 + "V0"}
+                stroke="#ffcc86"
+                opacity=".46"
+                stroke-dasharray="3 4"
+              />
+            ))}
+            <path data-axis d="M-246 0H246" stroke="#ffcb88" stroke-width="3" />
+            {cloud.map((p) => (
+              <g>
+                <circle cx={p.x * 42} cy={-p.y * 42} r="5" fill="#7cbbff" stroke="#fafaff" />
+                <circle data-foot cx={p.x * 42} r="4" fill="#ffcb88" />
+              </g>
+            ))}
           </g>
-        ))}
+        </>
       </g>
     )
   }
@@ -99,16 +162,26 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
               stroke={colors[i]}
               stroke-dasharray="4 5"
             />
-            {range(8).map((j) => (
-              <ellipse cx={p.x} cy={p.y} rx={18 + j * 16} ry={14 + j * 9} stroke={colors[i]} opacity=".22" />
-            ))}
+            <g data-rings={i}>
+              {range(8).map((j) => (
+                <ellipse cx={p.x} cy={p.y} rx={18 + j * 16} ry={14 + j * 9} stroke={colors[i]} opacity=".22" />
+              ))}
+            </g>
           </g>
         ))}
         {samples().map((p) => (
-          <circle cx={p.x} cy={p.y} r="5.5" fill={colors[nearest(p, hubs)]} stroke="#fff" stroke-width="1.4" />
+          <circle
+            data-town
+            cx={p.x}
+            cy={p.y}
+            r="5.5"
+            fill={colors[nearest(p, hubs)]}
+            stroke="#fff"
+            stroke-width="1.4"
+          />
         ))}
         {hubs.map((p, i) => (
-          <g>
+          <g data-station={i}>
             <circle class="ie-mean" cx={p.x} cy={p.y} r="16" fill={colors[i]} stroke="white" stroke-width="3" />
             <path d={`M${p.x - 6} ${p.y}h12m-6 -6v12`} stroke="white" stroke-width="3" />
           </g>
@@ -126,6 +199,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
               col.map((b, j) => (
                 <path
                   class="ie-synapse"
+                  data-link={l + "-" + i + "-" + j}
                   style={"--delay:" + l * 0.18 + "s"}
                   d={`M${a.x} ${a.y} C${a.x + 70} ${a.y} ${b.x - 70} ${b.y} ${b.x} ${b.y}`}
                   stroke={(i + j) % 3 ? "#1649a0" : "#cb582e"}
@@ -138,7 +212,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
           )}
         {columns.map((col, l) =>
           col.map((a, i) => (
-            <g>
+            <g data-node={l + "-" + i}>
               <circle {...{ cx: a.x, cy: a.y }} r="16" stroke="#204476" fill="#f7fbff" stroke-width="2" />
               <circle cx={a.x} cy={a.y} r={6 + ((i + l) % 6)} fill={(i + l) % 3 ? "#2057ac" : "#ed7737"} />
             </g>
@@ -209,23 +283,25 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
               />
             );
           })}
-          <path d="M210 96 C239 93 268 157 285 200 S315 276 345 279" stroke="white" stroke-width="8" />
-          <path
-            class="ie-trace"
-            d="M210 96 C239 93 268 157 285 200 S315 276 345 279"
-            stroke="#ed6131"
-            stroke-width="5"
-            pathLength="1"
-          />
-          {[
-            [210, 96],
-            [251, 128],
-            [285, 200],
-            [309, 254],
-            [345, 279],
-          ].map(([x, y], i) => (
-            <circle cx={x} cy={y} r={i === 4 ? 10 : 6} fill="#ef6232" stroke="#fff" stroke-width="3" />
-          ))}
+          <g data-trail>
+            <path d="M210 96 C239 93 268 157 285 200 S315 276 345 279" stroke="white" stroke-width="8" />
+            <path
+              class="ie-trace"
+              d="M210 96 C239 93 268 157 285 200 S315 276 345 279"
+              stroke="#ed6131"
+              stroke-width="5"
+              pathLength="1"
+            />
+            {[
+              [210, 96],
+              [251, 128],
+              [285, 200],
+              [309, 254],
+              [345, 279],
+            ].map(([x, y], i) => (
+              <circle cx={x} cy={y} r={i === 4 ? 10 : 6} fill="#ef6232" stroke="#fff" stroke-width="3" />
+            ))}
+          </g>
         </g>
       </>
     )
@@ -243,6 +319,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
           return (
             <path
               class="ie-branch"
+              data-parent={parent}
               style={"--level:" + layer}
               pathLength="1"
               d={"M" + p.x + " " + p.y + "C" + p.x + " " + (p.y + 34) + " " + x + " " + (y - 36) + " " + x + " " + y}
@@ -252,7 +329,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
           );
         })}
         {points.map(({ x, y, layer, hot }) => (
-          <g class="ie-bud" style={"--level:" + layer}>
+          <g class="ie-bud" data-depth={layer} style={"--level:" + layer}>
             <circle
               cx={x}
               cy={y}
@@ -284,7 +361,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
           ))}
         </g>
         {[2, 1, 0].map((i) => (
-          <g class="ie-glass" style={"--level:" + i}>
+          <g class="ie-glass" data-pane={i} style={"--level:" + i}>
             <g transform={"translate(" + (280 + i * 53) + " " + (78 + i * 2) + ") skewY(18)"}>
               <rect
                 x="-136"

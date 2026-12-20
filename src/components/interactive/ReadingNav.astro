@@ -130,7 +130,7 @@ const chapters = main.length ? main : headings;
         else a.removeAttribute("aria-current");
       });
       const current = links[index];
-      article.querySelectorAll<HTMLAnchorElement>(".nw-map nav a, .km-intro nav a, .pc-intro nav a, .lr-intro nav a").forEach((a, i) => {
+      article.querySelectorAll<HTMLAnchorElement>(".at-cover nav a, .nw-map nav a, .km-intro nav a, .pc-intro nav a, .lr-intro nav a").forEach((a, i) => {
         if (i === index) a.setAttribute("aria-current", "step");
         else a.removeAttribute("aria-current");
         a.classList.toggle("ir-past", i < index);
@@ -139,7 +139,10 @@ const chapters = main.length ? main : headings;
       shell.querySelector(".ir-num")!.textContent = current
         ? String(index + 1).padStart(2, "0") + " / " + String(links.length).padStart(2, "0")
         : "";
-      if (current) writeStorage(() => localStorage, key, current.dataset.section!);
+      if (current) {
+        writeStorage(() => localStorage, key, current.dataset.section!);
+        writeStorage(() => localStorage, "bx:reading:last", location.pathname);
+      }
     });
     track();
   });

@@ -225,7 +225,7 @@ export function Fit({ second }: { second: boolean }) {
 }
 export function Tangent({ rateMode, second }: { rateMode: boolean; second: boolean }) {
   const [start, place] = useState(second && !rateMode ? -1.25 : 1.5);
-  const [rate, setRate] = useState(second ? 1.6 : 0.4);
+  const [rate, setRate] = useState(second && rateMode ? 1.6 : 0.4);
   const all = Array.from({ length: 17 }, (_, i) => start * (1 - rate) ** i);
   const max = Math.min(
     16,
@@ -236,6 +236,9 @@ export function Tangent({ rateMode, second }: { rateMode: boolean; second: boole
     loss = (u * u) / 2;
   const x = (v: number) => 240 + 93 * v,
     y = (v: number) => 222 - 80 * v;
+  const nextU = u - rate * u;
+  const fillId = rateMode ? "gd-steps-fill" : "gd-slope-fill";
+  const offset = u > 0 ? -0.56 : 0.56;
   const shape = Array.from({ length: 101 }, (_, i) => {
     const t = (i - 50) * 0.045;
     return x(t) + "," + y((t * t) / 2);
@@ -253,6 +256,11 @@ export function Tangent({ rateMode, second }: { rateMode: boolean; second: boole
           u
         </text>
         <defs>
+          <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1">
+            <stop stopColor="var(--gd-blue)" stopOpacity=".05" />
+            <stop offset=".56" stopColor="var(--gd-blue)" stopOpacity=".12" />
+            <stop offset="1" stopColor="var(--gd-blue)" stopOpacity=".26" />
+          </linearGradient>
           <clipPath id={rateMode ? "gd-steps" : "gd-slope"}>
             <rect x="30" y="15" width="423" height="209" />
           </clipPath>
@@ -272,7 +280,27 @@ export function Tangent({ rateMode, second }: { rateMode: boolean; second: boole
         ))}
         <path d="M240 15V222" stroke="currentColor" opacity=".4" strokeDasharray="3 5" />
         <g clipPath={"url(#" + (rateMode ? "gd-steps" : "gd-slope") + ")"}>
-          <polyline points={shape} stroke="var(--gd-blue)" strokeWidth={2.2} fill="none" />
+          <polygon points={shape + " 450,224 30,224"} fill={"url(#" + fillId + ")"} />
+          {Array.from({ length: 10 }, (_, i) => (
+            <polyline
+              key={i}
+              points={shape}
+              stroke="var(--gd-blue)"
+              opacity=".14"
+              fill="none"
+              transform={"translate(0 " + 11 * (i + 1) + ")"}
+            />
+          ))}
+          <polyline points={shape} stroke="var(--gd-blue)" strokeWidth={2.8} fill="none" />
+          {!rateMode && (
+            <path
+              d={`M${x(u)} ${y(loss)} H${x(u + offset)} V${y(loss + offset * u)}Z`}
+              stroke="var(--gd-amber)"
+              strokeDasharray="4 3"
+              fill={amber}
+              fillOpacity=".17"
+            />
+          )}
           {rateMode ? (
             <polyline
               points={all
@@ -290,11 +318,21 @@ export function Tangent({ rateMode, second }: { rateMode: boolean; second: boole
               x2={x(u + 0.86)}
               y2={y(loss + 0.86 * u)}
               stroke={amber}
-              strokeWidth="1.8"
+              strokeWidth="2.3"
             />
           )}
         </g>
         <line x1={x(u)} x2={x(u)} y1={y(loss)} y2="222" stroke={amber} strokeDasharray="3 4" />
+        {Math.abs(u - nextU) > 0.09 && Math.abs(nextU) < 2.22 && (
+          <g stroke="var(--gd-amber)" strokeWidth="1.7" fill="none">
+            <path
+              d={`M${x(u)} 214H${x(nextU)}m${Math.sign(u - nextU) * 6} -4L${x(nextU)} 214l${Math.sign(u - nextU) * 6} 4`}
+            />
+            <circle cx={x(nextU)} cy={y((nextU * nextU) / 2)} r="4" fill="var(--gd-card)" />
+            <path d={`M${x(nextU)} ${y((nextU * nextU) / 2)}V214`} strokeDasharray="2 4" opacity=".66" />
+          </g>
+        )}
+        <circle cx={x(u)} cy={y(loss)} r={12} fill={amber} opacity=".22" />
         {rateMode &&
           all.slice(0, step).map((v, i) => {
             const next = all[i + 1],
@@ -374,11 +412,15 @@ export function Tangent({ rateMode, second }: { rateMode: boolean; second: boole
         </>
       )}
       {player}
-      <p>
-        {step === max && max < 16
-          ? "下一步越出图窗，停止绘制。"
-          : "第 " + step + " 步　·　u ← u − " + rate + " × " + num(u)}
-      </p>
+      <div className="gd-equation">
+        <span>
+          u<sub>{step + 1}</sub> = (1 − η) u<sub>{step}</sub>
+        </span>
+        <span>
+          (1 − {rate}) × {u < 0 ? "(" + num(u) + ")" : num(u)} ≈ <b>{num(nextU)}</b>
+        </span>
+        {step === max && max < 16 && <span>下一步越出图窗，停止绘制。</span>}
+      </div>
     </>
   );
 }
@@ -392,6 +434,10 @@ export function Explorer({ act, second = false, arena = false }: { act: number; 
   const field = fields[land];
   const initialPoint: XY = arena && field === fields.saddle ? [0.8, 0.04] : field.start;
   const [flat, plane] = useState(arena || sample || (act === 2 && second) || (act === 4 && !second));
+  // Changing the viewing angle must not restart a numerical experiment.
+  useEffect(() => {
+    if (act === 2 || act === 4) plane(act === 2 ? second : !second);
+  }, [act, second]);
   const [origin, place] = useState<XY>(field.start);
   const [rate, setRate] = useState(field.rate);
   const [batch, setBatch] = useState(second ? 4 : 1);
@@ -400,7 +446,7 @@ export function Explorer({ act, second = false, arena = false }: { act: number; 
   const max = arena ? 120 : 60;
   const { step, jump, player } = usePlay(
     max,
-    arena ? 15 : act === 2 ? 0 : act === 8 ? 0 : second ? 12 : 5,
+    arena ? 15 : act === 2 || act === 4 || act === 8 ? 0 : second ? 12 : 5,
     arena ? 105 : 195,
   );
   const list = useMemo(
@@ -418,6 +464,10 @@ export function Explorer({ act, second = false, arena = false }: { act: number; 
     () => list.map((m) => simulate(field, origin, rate, m, max, batch)),
     [list, field, rate, origin, max, batch],
   );
+  const upper = useMemo(
+    () => (arena ? 2 * Math.ceil(Math.log10(Math.max(1, ...runs.flatMap((r) => r.losses))) / 2) : 0),
+    [arena, runs],
+  );
   const index = list.indexOf(method),
     current = runs[index],
     last = Math.min(step, current.points.length - 1);
@@ -427,6 +477,7 @@ export function Explorer({ act, second = false, arena = false }: { act: number; 
     place(p);
     jump(0);
   }
+  const next = current.points[step + 1];
   const paths = runs
     .map((run, i) => ({
       points: run.points.slice(0, step + 1),
@@ -445,7 +496,14 @@ export function Explorer({ act, second = false, arena = false }: { act: number; 
       </div>
       <div className="gd-deck">
         <div>
-          <Terrain field={field} trails={paths} flat={flat} choose={reset} />
+          <Terrain
+            atlas
+            forecast={act === 4 ? next : undefined}
+            field={field}
+            trails={paths}
+            flat={flat}
+            choose={reset}
+          />
           <p className="gd-hint">
             {stopped(current) ? (
               method + " 已越界，保留最后一个可见点"
@@ -493,7 +551,10 @@ export function Explorer({ act, second = false, arena = false }: { act: number; 
                 return (
                   <button key={m} aria-pressed={m === method} onClick={() => select(m)}>
                     <i style={{ background: palette[i] }} />
-                    {m}
+                    <span className="gd-method">
+                      {m}
+                      <Trace losses={r.losses} color={palette[i]} upper={upper} step={step} max={max} />
+                    </span>
                     <span>{num(Math.min(...r.losses.slice(0, step + 1)))}</span>
                     <b>{stopped(r) ? "越界" : num(value)}</b>
                   </button>
@@ -513,6 +574,23 @@ export function Explorer({ act, second = false, arena = false }: { act: number; 
                 [stopped(current) ? "已越界" : "损失 L", num(current.losses[last])],
               ]}
             />
+          )}
+          {act === 4 && (
+            <div className="gd-equation">
+              <span>
+                θ<sub>{step + 1}</sub> = θ<sub>{step}</sub> − η ∇L
+              </span>
+              {next ? (
+                <span>
+                  下一步{" "}
+                  <b>
+                    ({num(next[0])}, {num(next[1])})
+                  </b>
+                </span>
+              ) : (
+                <span>{current.escaped ? "下一步越界" : "演示结束"}</span>
+              )}
+            </div>
           )}
           {sample && (
             <Choices
@@ -550,13 +628,53 @@ export function Explorer({ act, second = false, arena = false }: { act: number; 
           {player}
         </div>
       </div>
-      {arena && <Convergence runs={runs} selected={index} step={step} max={max} jump={jump} solo={solo} />}
+      {arena && (
+        <Convergence upper={upper} runs={runs} selected={index} step={step} max={max} jump={jump} solo={solo} />
+      )}
     </>
   );
 }
 
-// Use the same log axis across all methods, even when a curve is isolated.
+// Small multiples and the main chart share the same log scale, including
+// the 1e-8 display floor. A diverging run ends at its last valid sample.
+const logHeight = (value: number, upper: number) => (Math.log10(Math.max(value, 1e-8)) + 8) / (upper + 8);
+function Trace({
+  losses,
+  color,
+  upper,
+  step,
+  max,
+}: {
+  losses: number[];
+  color: string;
+  upper: number;
+  step: number;
+  max: number;
+}) {
+  const points = useMemo(
+    () => losses.map((v, i) => [(2 + (96 * i) / max).toFixed(2), (22 - 20 * logHeight(v, upper)).toFixed(2)]),
+    [losses, max, upper],
+  );
+  const marker = points[step];
+  return (
+    <svg
+      className="gd-trace"
+      aria-hidden="true"
+      viewBox="0 0 100 24"
+      preserveAspectRatio="none"
+      fill="none"
+      stroke={color}
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+    >
+      <polyline points={points.join(" ")} opacity=".38" strokeDasharray="2 2" />
+      <polyline points={points.slice(0, step + 1).join(" ")} />
+      {marker && <circle cx={marker[0]} cy={marker[1]} r="1.7" fill={color} />}
+    </svg>
+  );
+}
 function Convergence({
+  upper,
   runs,
   selected,
   step,
@@ -564,6 +682,7 @@ function Convergence({
   jump,
   solo,
 }: {
+  upper: number;
   runs: Run[];
   selected: number;
   step: number;
@@ -571,7 +690,6 @@ function Convergence({
   jump: (n: number) => void;
   solo: boolean;
 }) {
-  const upper = Math.max(0, 2 * Math.ceil(Math.log10(Math.max(1, ...runs.flatMap((r) => r.losses))) / 2));
   const ticks = Array.from({ length: 5 + upper / 2 }, (_, i) => upper - i * 2);
   const [width, setWidth] = useState(980);
   useEffect(() => {
@@ -584,7 +702,7 @@ function Convergence({
     right = width - 18,
     bottom = 190;
   const x = (i: number) => left + ((right - left) * i) / max;
-  const y = (value: number) => bottom - ((Math.log10(Math.max(value, 1e-8)) + 8) * (bottom - 14)) / (upper + 8);
+  const y = (value: number) => bottom - logHeight(value, upper) * (bottom - 14);
   const scrub = (clientX: number, el: SVGSVGElement) => {
     const box = el.getBoundingClientRect();
     jump(Math.round(((((clientX - box.left) * width) / box.width - left) * max) / (right - left)));

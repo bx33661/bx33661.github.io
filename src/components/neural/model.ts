@@ -8,8 +8,7 @@ export function activate(x: number, m: Mode) {
 export function slope(a: number, m: Mode) {
   return m === "tanh" ? 1 - a * a : m === "ReLU" ? Number(a > 0) : m === "Linear" ? 1 : a * (1 - a);
 }
-function random() {
-  let seed = 126;
+function random(seed = 126) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
 export function init(depth: number, width: number): Net {
@@ -21,11 +20,11 @@ export function init(depth: number, width: number): Net {
     );
   });
 }
-export function dataset(kind: string): Sample[] {
-  const rand = random();
+export function dataset(kind: string, validation = false): Sample[] {
+  const rand = random(validation ? 9181 : 126);
   return Array.from({ length: 96 }, (_, i) => {
     const c = i % 2,
-      t = (Math.floor(i / 2) + 1) / 48;
+      t = (Math.floor(i / 2) + (validation ? 0.5 : 1)) / 48;
     if (kind === "异或") {
       const x = rand() * 1.8 - 0.9,
         y = rand() * 1.8 - 0.9;
@@ -81,4 +80,33 @@ export function gradient(net: Net, data: Sample[], mode: Mode, lambda = 0) {
 }
 export function update(net: Net, grad: Net, rate: number) {
   return net.map((layer, l) => layer.map((w, i) => w.map((v, j) => v - rate * grad[l][i][j])));
+}
+
+// One case throughout chapters 3–7. Rows are receivers; the last column is the bias.
+export const example: Sample[] = [[1, -1, 1]];
+export function toy(top = 0.5, bottom = 0.5): Net {
+  return [
+    [
+      [top, -0.5, 0],
+      [bottom, 0.5, 0],
+    ],
+    [[1, -1, 0]],
+  ];
+}
+
+export function trace(net: Net, row: number) {
+  const { a, p } = forward(net, [1, -1], "tanh");
+  const { grad, loss } = gradient(net, example, "tanh");
+  const all = update(net, grad, 0.2);
+  const single = net.map((layer) => layer.map((weights) => [...weights]));
+  single[0][row][0] = all[0][row][0];
+  return { loss, grad, all, single, factors: [p - 1, net[1][0][row], 1 - a[1][row] ** 2, 1] };
+}
+
+// Perturb just one coordinate and evaluate the objective without calling backprop.
+export function probe(net: Net, l: number, i: number, j: number, offset: number) {
+  const copy = net.map((layer) => layer.map((weights) => [...weights]));
+  copy[l][i][j] += offset;
+  const { z } = forward(copy, [1, -1], "tanh");
+  return Math.log1p(Math.exp(-z)); // target is always 1 in this example
 }

@@ -1,0 +1,35 @@
+---
+import Sky from "./Sky";
+import { names } from "./model";
+import "../linear/essay.css";
+import "./essay.css";
+const icons = [
+  "M2 27C22 27 10 5 30 5M16 2V30",
+  "M2 3Q15 45 30 3M8 16l5 2 -1 -5",
+  "M2 4L30 28M2 28L30 4M16 16v14",
+  "M3 3h26v26H3ZM16 3v26M3 16h26",
+  "M3 3v26h26M4 26L28 2M7 20l4 -2 4 1 4 -7 6 -3",
+  "M11 3h10M13 3v10L4 28h24L19 13V3M9 20h14",
+];
+---
+
+<div class="lr lr-intro lo-intro not-prose">
+  <div class="lr-glass">
+    <Sky client:load />
+  </div>
+  <nav aria-label="实验导航">
+    {
+      names.map((n, i) => (
+        <a href={"#lo-" + (i === 5 ? "lab" : i + 1)}>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d={icons[i]} />
+          </svg>
+          <span>
+            <small>0{i + 1} </small>
+            {n}
+          </span>
+        </a>
+      ))
+    }
+  </nav>
+</div>

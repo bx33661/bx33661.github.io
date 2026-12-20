@@ -2,7 +2,22 @@ import Workspace from "../interactive/Workspace";
 import { parseConfig, type Config } from "./config";
 import { Atlas, Story } from "./Atlas";
 import { useState, useEffect, useRef } from "react";
-import { activate, slope, forward, gradient, update, init, dataset, type Net, type Mode, type Sample } from "./model";
+import {
+  example,
+  probe,
+  toy,
+  trace,
+  activate,
+  slope,
+  forward,
+  gradient,
+  update,
+  init,
+  dataset,
+  type Net,
+  type Mode,
+  type Sample,
+} from "./model";
 import "./lesson.css";
 const blue = "#2476cc",
   orange = "#de6129";
@@ -26,7 +41,7 @@ function Slider({
   return (
     <label>
       {name}
-      <b>{value.toFixed(step === 1 ? 0 : 2)}</b>
+      <b>{value.toFixed(step === 1 ? 0 : step < 0.001 ? 4 : 2)}</b>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(+e.target.value)} />
     </label>
   );
@@ -84,10 +99,10 @@ function Plane({
     </div>
   );
 }
-function Single({ s }: { s: number }) {
+function Single() {
   const [a, A] = useState(1),
     [b, B] = useState(-1),
-    [c, C] = useState(s ? -0.7 : 0.3);
+    [c, C] = useState(-0.7);
   const data: Sample[] = [
     [-0.65, -0.65, 0],
     [0.65, 0.65, 0],
@@ -147,80 +162,112 @@ function Curve({ s }: { s: number }) {
     </>
   );
 }
-const toy = (w: number) => [
-  [
-    [w, -0.5, 0],
-    [0.5, 0.5, 0],
-  ],
-  [[1, -1, 0]],
-];
-const example: Sample[] = [[1, -1, 1]];
+// The islands hydrate at different times. Only client interactions write to this
+// page-local snapshot; scroll position and update previews stay chapter-local.
+const initial = { top: 0.5, bottom: 0.5, row: 0 };
+let snapshot = initial;
+const listeners = new Set<(state: typeof initial) => void>();
+function useCase() {
+  const [state, set] = useState(initial);
+  useEffect(() => {
+    listeners.add(set);
+    set(snapshot);
+    return () => {
+      listeners.delete(set);
+    };
+  }, []);
+  function change(patch: Partial<typeof initial>) {
+    snapshot = { ...snapshot, ...patch };
+    listeners.forEach((notify) => notify(snapshot));
+  }
+  return { ...state, net: toy(state.top, state.bottom), change };
+}
+const fixed = (x: number) => x.toFixed(4);
+const rows = ["w₁₁", "w₂₁"];
 function Flow({ s }: { s: number }) {
+  const { net, row, change } = useCase();
   const [factor, choose] = useState(0);
-  const [w, W] = useState(0.5);
-  const net = toy(w),
-    { a, p } = forward(net, [1, -1], "tanh");
-  const { grad, loss } = gradient(net, example, "tanh");
-  const updated = update(net, grad, 0.2);
-  const after = gradient(updated, example, "tanh").loss;
-  const h = a[1][0],
-    g = grad[0][0][0];
-  const [applied, apply] = useState(false);
-  const show = s === 5 && applied;
-  const result = forward(updated, [1, -1], "tanh");
-  const values = [[1, -1], show ? result.a[1] : [h, 0], [show ? result.p : p], [show ? after : loss]];
-  const y = (l: number, i: number) => (l < 2 ? 102 + i * 124 : 164);
-  const hot = [0, 1, 2, 2, 0, 0][s],
-    color = s < 3 ? blue : orange;
-  const captions = [
-    `h₁ = tanh(${fmt(w)} + 0.5) = ${fmt(h)}`,
-    `p = σ(h₁ − h₂) = ${fmt(p)}`,
-    `L = −ln p = ${fmt(loss)}`,
-    `δ = p − 1 = ${fmt(p - 1)}`,
-    `∂L/∂w = ${fmt(p - 1)} × 1 × ${fmt(1 - h * h)} × 1 = ${fmt(g)}`,
-    `w → ${fmt(updated[0][0][0])}　 L: ${fmt(loss)} → ${fmt(after)}`,
+  const [preview, show] = useState(0);
+  const { loss, grad, all, single, factors } = trace(net, row);
+  const g = grad[0][row][0];
+  const shown = s === 5 ? [net, single, all][preview] : net;
+  const { a, p, z } = forward(shown, [1, -1], "tanh");
+  const currentLoss = gradient(shown, example, "tanh").loss;
+  const w = net[0][row][0],
+    h = a[1][row];
+  const back = s >= 3 && s < 5;
+  const values = [a[0], a[1], [back ? z : p], [currentLoss]];
+  const y = (l: number, i: number) => (l < 2 ? 78 + 116 * i : 136);
+  const color = back ? orange : blue;
+  const eq = [
+    "h" + (row ? "₂" : "₁") + " = tanh(" + fixed(w) + (row ? " − 0.5" : " + 0.5") + ") = " + fixed(h),
+    "s = h₁ − h₂ = " + fixed(z) + "　·　p = σ(s) = " + fixed(p),
+    "L = −ln(" + fixed(p) + ") ≈ " + fixed(currentLoss),
+    "∂L/∂s = " + fixed(p) + " − 1 = " + fixed(p - 1),
   ];
   return (
     <>
-      <svg viewBox="0 0 580 300">
+      <div className="nw-choices">
+        {rows.map((name, i) => (
+          <button key={name} aria-pressed={row === i} onClick={() => change({ row: i })}>
+            {i ? "下路" : "上路"} {name}
+          </button>
+        ))}
+        <button
+          onClick={() => {
+            change(initial);
+            show(0);
+            choose(0);
+          }}
+        >
+          恢复初值
+        </button>
+      </div>
+      <svg
+        viewBox="0 0 540 252"
+        role="img"
+        aria-label={eq[s] ?? (s === 4 ? rows[row] + " 的梯度 " + fixed(g) : "更新预览，损失 " + fixed(currentLoss))}
+      >
         {values.map((r, l) => (
-          <g key={l} transform={`translate(${58 + 154 * l} 0)`}>
-            <text y="31" textAnchor="middle">
-              {["输入 x", "隐藏 h", "预测 p", "损失 L"][l]}
+          <g key={l} transform={`translate(${48 + 148 * l} 0)`}>
+            <text y="21" textAnchor="middle">
+              {["输入 x", "隐藏 h", back ? "分数 s" : "预测 p", "损失 L"][l]}
             </text>
             {r.map((v, i) => (
               <g key={i}>
                 {values[l + 1]?.map((_, j) => {
-                  const active = s === 4 ? i === 0 && j === 0 : s === 5 || l === hot;
+                  const picked = l === 0 ? i === 0 && j === row : l === 1 ? i === row : true;
+                  const active = s === 4 ? picked : s === 5 ? preview === 2 || picked : l === (back ? 2 : s);
+                  const emphasized = picked && (s === 0 || s === 1);
+                  const focus = s === 4 && picked && l === [2, 1, -1, 0][factor];
                   const yy = y(l, i),
                     to = y(l + 1, j);
+                  const d = `M34 ${yy} C76 ${yy} 72 ${to} 114 ${to}`;
                   return (
-                    <g key={j}>
+                    <g key={j} opacity={active ? (picked || s === 5 ? 1 : 0.48) : picked ? 0.62 : 0.25}>
+                      {focus && <path d={d} stroke={color} strokeWidth="12" fill="none" opacity=".18" />}
                       <path
-                        d={`M35 ${yy} C80 ${yy} 74 ${to} 119 ${to}`}
-                        stroke={
-                          s === 4 && active && l === [2, 1, 0, 0][factor] ? blue : active ? color : "currentColor"
-                        }
-                        opacity={active ? 1 : 0.2}
-                        strokeWidth={s === 4 && active && l === [2, 1, 0, 0][factor] ? 5 : active ? 3 : 1.5}
+                        d={d}
+                        stroke={active ? color : "currentColor"}
+                        strokeWidth={focus || emphasized ? 4 : active ? 2.7 : 1.3}
                         fill="none"
-                        className={active ? "nw-dash" : ""}
-                        style={{ animationDirection: s < 3 ? "normal" : "reverse" }}
+                        className={active && s !== 5 ? "nw-dash" : ""}
+                        style={{ animationDirection: back ? "reverse" : "normal" }}
                       />
                       {active && (
-                        <path d={s < 3 ? `M108 ${to - 6}l12 6-12 6Z` : `M46 ${yy - 6}l-12 6 12 6Z`} fill={color} />
+                        <path d={back ? `M45 ${yy - 5}l-11 5 11 5Z` : `M103 ${to - 5}l11 5-11 5Z`} fill={color} />
                       )}
                     </g>
                   );
                 })}
                 <circle
                   cy={y(l, i)}
-                  r="35"
-                  fill={s === 4 && i === 0 && l === [2, 1, 1, 0][factor] ? "#4695df36" : "var(--nn-bg)"}
+                  r="34"
+                  fill="var(--nn-bg)"
                   stroke={color}
-                  strokeWidth="1.6"
+                  strokeWidth={s === 4 && factor === 2 && l === 1 && row === i ? 6 : l === 1 && row === i ? 2.6 : 1}
                 />
-                <circle cy={y(l, i)} r="30" fill={color} opacity={l <= s + 1 ? 0.13 : 0.02} />
+                <circle cy={y(l, i)} r="30" fill={color} opacity={l === 1 && row === i ? 0.18 : 0.06} />
                 <text y={y(l, i) + 6} textAnchor="middle">
                   {l <= s + 1 ? fmt(v) : "?"}
                 </text>
@@ -228,91 +275,84 @@ function Flow({ s }: { s: number }) {
             ))}
           </g>
         ))}
-        <text x="136" y="87" textAnchor="middle">
-          {s === 4 ? fmt(g) : "w"}
+        {row === 1 && <path d="M122 67 L122 123" stroke={color} strokeDasharray="2 3" />}
+        <text x="122" y="59" textAnchor="middle">
+          {rows[row]}={fmt(shown[0][row][0])}
         </text>
-        <text x="290" y="109">
-          {show ? fmt(updated[1][0][0]) : "+1"}
-        </text>
-        <text x="290" y="235">
-          −1
-        </text>
-        <text x="290" y="284" textAnchor="middle">
-          {s < 3
-            ? "前向　→　计算预测"
-            : s === 5
-              ? show
-                ? "更新后　·　η = 0.2"
-                : "更新前　·　η = 0.2"
-              : "←　反向　·　传递梯度"}
-        </text>
+        {[0, 1].map((i) => (
+          <g key={i} opacity={row === i ? 1 : 0.65}>
+            <text x="274" y={i ? 208 : 74} textAnchor="middle">
+              {fmt(shown[1][0][i])}
+            </text>
+          </g>
+        ))}
       </svg>
       {s === 4 ? (
         <div className="ir-formula">
           <div>
-            {["p − y", "v₁", "1 − h₁²", "x₁"].map((v, i) => (
+            {["p − y", row ? "v₂" : "v₁", row ? "1 − h₂²" : "1 − h₁²", "x₁"].map((name, i) => (
               <button
-                key={v}
+                key={name}
                 aria-pressed={factor === i}
                 onClick={() => choose(i)}
                 onFocus={() => choose(i)}
                 onMouseEnter={() => choose(i)}
               >
-                {v}
-                <span>{fmt([p - 1, 1, 1 - h * h, 1][i])}</span>
+                {name}
+                <span>{fixed(factors[i])}</span>
               </button>
             ))}
           </div>
           <p aria-live="polite">
-            ∂L/∂w = {fmt(g)}　·　
+            ∂L/∂{rows[row]} = <bdi>{fixed(g)}</bdi>　·　
             {
               [
-                "预测误差：概率距目标 1 还有多远。",
-                "输出权重：隐藏信号传给输出的倍数。",
-                "局部斜率：tanh 越平，传回的梯度越弱。",
-                "输入值：这条边接收的第一个特征。",
+                "损失对分数的斜率。",
+                row ? "输出权重为负，方向翻转。" : "输出权重为正，方向不变。",
+                "tanh 的局部斜率。",
+                "输入为 1，保留符号和大小。",
               ][factor]
             }
           </p>
         </div>
+      ) : s === 5 ? (
+        <div>
+          <div className="nw-choices">
+            {["更新前", "只改这条边", "全部参数"].map((name, i) => (
+              <button key={i} aria-pressed={preview === i} onClick={() => show(i)}>
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="nn-equation" aria-live="polite">
+            {rows[row]}：{fixed(w)} → {fixed(shown[0][row][0])}
+            <br />
+            损失：{fixed(loss)} → {fixed(currentLoss)}
+          </div>
+        </div>
       ) : (
         <div className="nn-equation" aria-live="polite">
-          {captions[s]}
+          {eq[s]}
         </div>
       )}
-      {s === 5 ? (
-        <div className="nn-row">
-          <button className="nn-primary" onClick={() => apply(!show)}>
-            {show ? "回看更新前" : "应用这一步"}
-          </button>
-          第一条边 w = {fmt(show ? updated[0][0][0] : w)}
-        </div>
-      ) : (
-        <>
-          <Slider
-            name="第一条边 w"
-            value={w}
-            set={(n) => {
-              apply(false);
-              W(n);
-            }}
-            max={2}
-          />
-          <button
-            onClick={() => {
-              apply(false);
-              W(0.5);
-            }}
-          >
-            恢复初值
-          </button>
-        </>
+      {s !== 5 && (
+        <Slider
+          name={"权重 " + rows[row]}
+          value={w}
+          set={(n) => {
+            show(0);
+            change(row ? { bottom: n } : { top: n });
+          }}
+          max={2}
+        />
       )}
     </>
   );
 }
 function Loss({ s }: { s: number }) {
-  const [p, P] = useState(0.68);
+  const { net } = useCase();
+  const [custom, P] = useState<number | null>(null);
+  const p = custom ?? forward(net, [1, -1], "tanh").p;
   const loss = (q: number) => -Math.log(s ? 1 - q : q);
   return (
     <>
@@ -352,9 +392,11 @@ function Loss({ s }: { s: number }) {
         </text>
       </svg>
       <div className="nn-equation">
-        {s ? "真值 0　−ln(1 − p)" : "真值 1　−ln p"} = {fmt(loss(p))}
+        {s ? "真值 0　−ln(1 − p)" : "真值 1　−ln p"} = {fixed(loss(p))}
+        <br />p = {fixed(p)}　·　∂L/∂s = {fixed(p - (s ? 0 : 1))}
       </div>
-      <Slider name="预测橙色的概率 p" min={0.01} max={0.99} step={0.01} value={p} set={P} />
+      <Slider name="预测橙色的概率 p" min={0.01} max={0.99} step={0.0001} value={Number(fixed(p))} set={P} />
+      <button onClick={() => P(null)}>跟随第 3 节</button>
     </>
   );
 }
@@ -397,44 +439,85 @@ function Branch({ s }: { s: number }) {
     </>
   );
 }
+const labels = ["w₁₁", "w₁₂", "b₁", "w₂₁", "w₂₂", "b₂", "v₁", "v₂", "c"];
 function Check({ s }: { s: number }) {
-  const [e, E] = useState(s ? -5 : -0.3);
-  const eps = 10 ** e;
-  const loss = (x: number) => gradient(toy(x), example, "tanh").loss;
-  const exact = gradient(toy(0.5), example, "tanh").grad[0][0][0];
-  const n = (loss(0.5 + eps) - loss(0.5 - eps)) / (2 * eps);
-  const Y = (w: number) => 230 - 300 * (loss(w) - 0.24);
+  const { net, row, change } = useCase();
+  const [chosen, select] = useState<number | null>(null);
+  const index = chosen ?? row * 3;
+  const l = Number(index >= 6),
+    i = index >= 3 && index < 6 ? 1 : 0,
+    j = index % 3;
+  const [exp, set] = useState<Partial<Record<number, number>>>({});
+  const e = exp[s] ?? (s ? -5 : -0.3),
+    eps = 10 ** e;
+  const loss = (d: number) => probe(net, l, i, j, d);
+  const exact = gradient(net, example, "tanh").grad[l][i][j];
+  const n = (loss(eps) - loss(-eps)) / (2 * eps);
+  const curve = Array.from({ length: 161 }, (_, k) => loss((k - 80) / 80));
+  const center = curve[80],
+    mid = (loss(eps) + loss(-eps)) / 2;
+  const span = Math.max(
+    0.001,
+    ...curve.map((v) => Math.abs(v - center)),
+    Math.abs(exact),
+    Math.abs(mid - center) + Math.abs(n),
+  );
+  const Y = (v: number) => 120 - (88 * (v - center)) / span;
   return (
     <>
-      <svg viewBox="0 0 520 280">
-        <path d="M30 245H496 M250 26V248" stroke="currentColor" opacity=".25" />
+      <div className="nw-choices">
+        <label>
+          参数
+          <select value={index} onChange={(ev) => select(+ev.target.value)}>
+            {labels.map((label, k) => (
+              <option key={k} value={k}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          onClick={() => {
+            change(initial);
+            select(null);
+            set({});
+          }}
+        >
+          恢复初值
+        </button>
+      </div>
+      <svg viewBox="0 0 520 252" role="img" aria-label="蓝线为单参数损失，橙线为割线，虚线为反传切线">
+        <path d="M30 120H490 M260 26V218" stroke="currentColor" opacity=".25" />
         <polyline
-          points={Array.from({ length: 221 }, (_, i) => 2 * i + 30 + "," + Y((i - 110) / 110 + 0.5)).join(" ")}
+          points={curve.map((v, k) => 30 + (k * 460) / 160 + "," + Y(v)).join(" ")}
           stroke={blue}
-          strokeWidth="3"
+          strokeWidth="4"
           fill="none"
         />
+        <path d={`M30 ${Y(mid - n)} L490 ${Y(mid + n)}`} stroke={orange} strokeWidth="2.5" />
         <path
-          d={`M30 ${Y(0.5) + 300 * exact} L470 ${Y(0.5) - 300 * exact}`}
+          d={`M30 ${Y(center - exact)} L490 ${Y(center + exact)}`}
           stroke="currentColor"
-          strokeDasharray="4 4"
-        />
-        <path
-          d={`M30 ${Y(0.5 - eps) + 300 * n * (1 - eps)} L470 ${Y(0.5 + eps) - 300 * n * (1 - eps)}`}
-          stroke={orange}
-          strokeWidth="2"
+          strokeWidth="1.8"
+          strokeDasharray="4 5"
         />
         {[-1, 1].map((d) => (
-          <circle key={d} r="6" fill={orange} cx={250 + 220 * d * eps} cy={Y(0.5 + d * eps)} />
+          <circle key={d} r="6" fill={orange} cx={260 + 230 * d * eps} cy={Y(loss(d * eps))} />
         ))}
-        <text x="250" y="266" textAnchor="middle">
-          w = 0.5
+        <text x="260" y="241" textAnchor="middle">
+          {labels[index]} = {fmt(net[l][i][j])}
         </text>
-        <text x="35" y="22">
-          L(w)
+        <text x="30" y="241">
+          −1
+        </text>
+        <text x="465" y="241">
+          +1
+        </text>
+        <text x="30" y="20">
+          L = {fixed(center)}
         </text>
       </svg>
-      <Slider name="步距 ε = 10 的幂次" min={-15} max={0} step={0.1} value={e} set={E} />
+      <Slider name="步距 ε = 10 的幂次" min={-15} max={0} step={0.1} value={e} set={(v) => set({ ...exp, [s]: v })} />
       <div className="nn-equation">
         反传 {exact.toFixed(7)}　差分 {n.toFixed(7)}
         <br />
@@ -570,25 +653,35 @@ function Lab() {
     H([]);
     N(init(d, w));
   }
-  function step() {
+  function step(steps = 1) {
     if (history.length >= limit) return;
-    const next = update(net, grad, rate);
-    if (next.some((layer) => layer.some((w) => w.some((v) => !Number.isFinite(v) || Math.abs(v) > 100)))) {
-      play(false);
-      warn(true);
-      return;
+    let current = net;
+    const losses = [...history];
+    for (let k = 0; k < steps && losses.length < limit; k++) {
+      const res = k === 0 ? { grad, loss } : gradient(current, data, mode, reg);
+      const next = update(current, res.grad, rate);
+      if (next.some((layer) => layer.some((w) => w.some((v) => !Number.isFinite(v) || Math.abs(v) > 100)))) {
+        play(false);
+        warn(true);
+        return;
+      }
+      current = next;
+      losses.push(res.loss);
     }
     warn(false);
-    N(next);
-    H([...history, loss]);
-    if (history.length + 1 === limit) play(false);
+    N(current);
+    H(losses);
+    if (losses.length === limit) play(false);
   }
   useEffect(() => {
     if (!running) return;
-    const timer = setTimeout(step, 42);
+    const timer = setTimeout(() => step(), 42);
     return () => clearTimeout(timer);
   });
-  const accuracy = data.filter(([x, y, c]) => Number(forward(net, [x, y], mode).p >= 0.5) === c).length;
+  const valid = dataset(kind, true);
+  const [inspect, inspectValidation] = useState(false);
+  const count = (points: Sample[]) =>
+    points.filter(([x, y, c]) => Number(forward(net, [x, y], mode).p >= 0.5) === c).length;
   return (
     <>
       <div className="nn-row">
@@ -664,36 +757,57 @@ function Lab() {
           <Plane
             net={net}
             mode={mode}
-            data={data}
-            add={(x, y) => {
-              if (data.length < 160) {
-                setData([...data, [x, y, pen]]);
-                reset();
-              }
-            }}
+            data={inspect ? valid : data}
+            add={
+              inspect
+                ? undefined
+                : (x, y) => {
+                    if (data.length < 160) {
+                      setData([...data, [x, y, pen]]);
+                      reset();
+                    }
+                  }
+            }
           />
           <div className="nn-row">
-            <button aria-pressed={pen === 0} onClick={() => P(0)}>
-              添蓝点
+            <button aria-pressed={!inspect} onClick={() => inspectValidation(false)}>
+              训练集
             </button>
-            <button aria-pressed={pen === 1} onClick={() => P(1)}>
-              添橙点
+            <button aria-pressed={inspect} onClick={() => inspectValidation(true)}>
+              验证集
             </button>
-            {data.length} / 160
           </div>
+          {!inspect ? (
+            <div className="nn-row">
+              <button aria-pressed={pen === 0} onClick={() => P(0)}>
+                添蓝点
+              </button>
+              <button aria-pressed={pen === 1} onClick={() => P(1)}>
+                添橙点
+              </button>
+              {data.length} / 160
+            </div>
+          ) : (
+            <p>96 个验证点 · 只读，不参与更新</p>
+          )}
         </div>
         <Circuit
           key={depth + "-" + width}
           net={net}
           mode={mode}
-          x={data[data.length - 1][0]}
-          y={data[data.length - 1][1]}
+          x={(inspect ? valid : data).at(-1)![0]}
+          y={(inspect ? valid : data).at(-1)![1]}
         />
       </div>
       <div className="nn-row">
         {unstable && <span role="alert">更新过大，已暂停。请降低学习率或重置权重。</span>}
-        <strong>第 {history.length} 步</strong>目标值 {loss.toFixed(4)}　训练准确率{" "}
-        {((100 * accuracy) / data.length).toFixed(1)}%
+        <strong>第 {history.length} 步</strong>目标值 {loss.toFixed(4)}　
+        <span>
+          训练 {count(data)} / {data.length}
+        </span>
+        <span>
+          验证 {count(valid)} / {valid.length}
+        </span>
       </div>
       <svg viewBox="0 0 640 76" aria-label="训练目标随更新次数的变化，底线为零">
         <path d="M0 74H640" stroke="currentColor" opacity=".35" />
@@ -710,8 +824,11 @@ function Lab() {
         <button className="nn-primary" disabled={history.length >= limit} onClick={() => play(!running)}>
           {running ? "暂停" : history.length >= limit ? "已达上限" : "开始训练"}
         </button>
-        <button disabled={running || history.length >= limit} onClick={step}>
+        <button disabled={running || history.length >= limit} onClick={() => step()}>
           单步
+        </button>
+        <button disabled={running || history.length >= limit} onClick={() => step(50)}>
+          +50 步
         </button>
         <button onClick={() => reset()}>重置权重</button>
         <button
@@ -745,19 +862,19 @@ export default function Lesson({ id }: { id: number }) {
       view={(s) => {
         switch (id) {
           case 1:
-            return <Single key={s} s={s} />;
+            return <Single />;
           case 2:
             return <Curve key={s} s={s} />;
           case 3:
             return <Flow s={s} />;
           case 4:
-            return <Loss key={s} s={s} />;
+            return <Loss s={s} />;
           case 5:
             return <Flow s={s + 3} />;
           case 6:
             return <Branch s={s} />;
           default:
-            return <Check key={s} s={s} />;
+            return <Check s={s} />;
         }
       }}
     />

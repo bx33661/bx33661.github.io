@@ -1,7 +1,8 @@
+@import "./edition.css";
 body:has(.ir-shell) {
   --ir-tint: var(--accent);
-  --ir-rule: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
-  --ir-mono: var(--font-cartograph), ui-monospace, monospace;
+  --ir-rule: 1px solid var(--edition-line);
+  --ir-mono: var(--edition-mono);
   --ir-paper: color-mix(in srgb, var(--background) 85%, var(--foreground) 4%);
 }
 body:has(.ir-shell[data-kind="trees"]) {
@@ -16,7 +17,7 @@ body:has(.ir-shell[data-kind="descent"]) {
   top: 0;
   z-index: 45;
   margin: 0 auto 1.6rem;
-  transition: transform 0.28s;
+  transition: transform var(--edition-speed) var(--edition-ease);
   background: var(--ir-paper);
   backdrop-filter: blur(22px);
   border-bottom: var(--ir-rule);
@@ -62,8 +63,8 @@ body:has(.ir-shell[data-kind="descent"]) {
 .ir-actions button {
   justify-content: center;
   border-radius: 50%;
-  width: 2.55rem;
-  height: 2.55rem;
+  width: var(--edition-hit);
+  height: var(--edition-hit);
   cursor: pointer;
 }
 .ir-shell :is(a, button, summary):hover,
@@ -371,4 +372,28 @@ html:has(.ir-workspace:modal) {
 }
 .nw-map nav a.ir-past small:after {
   content: " ✓";
+}
+
+.ir-workspace .ir-workhead button {
+  min-height: var(--edition-hit);
+  font-weight: 600;
+  transition: background-color var(--edition-speed) var(--edition-ease);
+}
+.ir-workspace .ir-workhead strong {
+  font-family: var(--edition-mono);
+  font-variant-numeric: tabular-nums;
+}
+.ir-workspace input[type="range"] {
+  min-height: 2rem;
+}
+.ir-workspace .ir-workhead {
+  gap: 0.6rem;
+}
+.ir-workspace .ir-workhead button {
+  flex: none;
+}
+.ir-shell .ir-actions button:focus-visible,
+.ir-workspace :is(button, input):focus-visible {
+  outline: 2px solid var(--ir-tint);
+  outline-offset: 3px;
 }

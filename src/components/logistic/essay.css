@@ -1,0 +1,110 @@
+body:has(.ir-shell[data-kind="logistic"]) {
+  --ir-tint: #106881;
+  background-image:
+    radial-gradient(ellipse at 75% 10%, #64cbd538, transparent 60%), linear-gradient(#6e92c61f, transparent);
+  background-size: 100% 57rem;
+  background-repeat: no-repeat;
+}
+html[data-theme="dark"] body:has(.ir-shell[data-kind="logistic"]) {
+  --ir-tint: #92e6f1;
+}
+.post-page:has(.lr-intro.lo-intro) {
+  --lr-ink: #182f46;
+  --lr-paper: #fcfdfb;
+  --lr-w: min(48vw, 39rem);
+}
+html[data-theme="dark"] .post-page:has(.lr-intro.lo-intro) {
+  --lr-ink: #e1f1ff;
+  --lr-paper: #101f2f;
+}
+.lo,
+.lo-intro {
+  --lr-sea: #02776a;
+  --lr-red: #bb4b22;
+}
+.post-page:has(.lo-intro) .post-title {
+  max-width: 6em;
+}
+@media (min-width: 930px) {
+  .post-page:has(.lr-intro.lo-intro) .post-header {
+    min-height: calc(var(--lr-w) * 0.65 + 12rem);
+  }
+  .post-page:has(.lo-intro .sky-input[open]) .post-header {
+    min-height: calc(var(--lr-w) * 0.65 + 16rem);
+  }
+}
+.lo-intro .sky-input summary {
+  margin: 0;
+  display: list-item;
+}
+.lo .lo-chart {
+  font-size: 18px;
+}
+.lo .lr-table > div {
+  grid-template-columns: 0.55fr 0.85fr 1fr 1fr 1.3fr;
+  padding: 0.53rem 0.25rem;
+}
+.lo .lr-tools {
+  gap: 0.7rem;
+}
+.lo-matrix,
+.lo-nights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.lo-matrix b {
+  display: block;
+  font: 600 1.5rem var(--ir-mono);
+}
+.lo-nights {
+  grid-template-columns: repeat(10, 1fr);
+  gap: clamp(0.15rem, 0.5vw, 0.55rem);
+}
+.lo-nights span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  color: var(--lr-red);
+  border-radius: 16%;
+  background: var(--lr-pale);
+  font-size: clamp(0.85rem, 1.7vw, 1.4rem);
+}
+.lo-nights [data-hit="1"] {
+  color: var(--lr-sea);
+}
+.lo-nights [data-lit="true"] {
+  background: var(--lr-ink);
+  color: var(--lr-bg);
+}
+.lo-bins > div {
+  display: grid;
+  grid-template-columns: 1.25fr 0.68fr 1fr 1fr;
+  text-align: right;
+  padding: 0.38rem 0;
+  border-bottom: var(--lr-line);
+  font: 500 0.87rem var(--ir-mono);
+}
+.lo-bins > div span:first-child {
+  text-align: left;
+}
+.lo details {
+  margin: 0.4rem 0;
+}
+.lo summary {
+  cursor: pointer;
+}
+@media (max-width: 580px) {
+  .lo .lo-chart text {
+    font-size: 21px;
+  }
+  .lo-bins > div {
+    font-size: 0.78rem;
+  }
+  .lo .ir-workhead {
+    gap: 0.3rem;
+  }
+  .lo .lr-table > div {
+    font-size: 0.76rem;
+  }
+}
