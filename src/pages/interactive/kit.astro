@@ -3,28 +3,34 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import { SITE } from "@/config.ts";
-import Showcase from "@kit/Showcase";
+import Rosette from "@/interactive/playground/Rosette";
+import Quickstart from "@/interactive/playground/Quickstart";
+import Playground from "@/interactive/playground/Playground";
+import { localKitDrafts } from "@/interactive/playground/drafts";
+import "@/interactive/playground/studio.css";
+const drafts = await localKitDrafts();
 ---
 
 <Layout
-  title={`Interactive Kit | ${SITE.title}`}
-  description="内部交互组件库（@kit）原语与设计令牌样本间。"
+  title={`交互图谱 · Interactive Kit 2.0 | ${SITE.title}`}
+  description="交互视界的组件与实验示例，探索图形、参数和叙事如何联动。"
   noindex={true}
 >
   <Header />
-  <main id="main-content" class="app-layout pb-16" data-pagefind-ignore>
-    <header style="padding: 2rem 0 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem;">
-      <p style="font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; margin: 0 0 0.4rem;">
-        @kit · Interactive Component Library
-      </p>
-      <h1 style="font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 0.5rem;">交互组件库样本间</h1>
-      <p style="margin: 0 0 0.9rem; opacity: 0.78; max-width: 46rem; line-height: 1.65;">
-        这里集中展示 <code>src/interactive/kit/</code> 的所有通用交互原语、跨岛状态工具和明暗主题适配。本页已设置
-        <code>noindex</code> 与 <code>data-pagefind-ignore</code>，不进入站点检索。
-      </p>
-      <a href="/interactive/" style="font-weight: 600; font-size: 0.9rem;">← 返回交互视界</a>
-    </header>
-    <Showcase client:load />
+  <main id="main-content" class="pg-page ik-scope" data-pagefind-ignore>
+    <Rosette client:load />
+    <Playground client:load />
+    <Quickstart client:load />
+    {
+      drafts.length > 0 && (
+        <section class="pg-drafts" aria-label="本地草稿">
+          <h2>本地草稿</h2>
+          {drafts.map(({ slug, post }) => (
+            <a href={`/interactive/kit/preview/${slug}/`}>{post.data.title} ↗</a>
+          ))}
+        </section>
+      )
+    }
   </main>
   <Footer />
 </Layout>

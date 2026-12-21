@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { computeRibbonGeometry, type RibbonFlowInput } from "../math/ribbons";
+import { computeRibbonGeometry, type RibbonFlowInput } from "../math/ribbons.js";
 
 export interface RibbonNode {
   id: string;
@@ -56,7 +56,7 @@ export function FlowRibbons({
     <svg
       viewBox={`0 0 ${width} ${height}`}
       fill="none"
-      role="img"
+      role={onSelectTarget ? "group" : "img"}
       aria-label={label}
       className={["ik-svg-stage ik-ribbons", className].filter(Boolean).join(" ")}
     >

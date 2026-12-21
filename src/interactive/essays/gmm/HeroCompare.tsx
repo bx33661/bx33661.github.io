@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { EssayHero, SvgStage, clamp, createPlot, lerp, useSpring, type EssayHeroChapter } from "@kit";
+import { EssayHero, SvgStage, clamp, createPlot, lerp, svgNumber, useSpring, type EssayHeroChapter } from "@kit";
 import {
   BAY_POINTS,
   FITTED_GMM_3,
@@ -129,11 +129,12 @@ export default function HeroCompare() {
       const circleR = idx === 2 ? 0.68 : 1.02;
       const mx = lerp(kmCenter.x, comp.mx, t);
       const my = lerp(kmCenter.y, comp.my, t);
-      const rx = lerp(circleR, eig.rx, t);
-      const ry = lerp(circleR, eig.ry, t);
-      const angleDeg = lerp(0, eig.angleDeg, t);
-      const center = plot.toScreen(mx, my);
-      return { idx, mx, my, rx, ry, angleDeg, center, color: HERO_HEX[idx] };
+      const rx = svgNumber(lerp(circleR, eig.rx, t));
+      const ry = svgNumber(lerp(circleR, eig.ry, t));
+      const angleDeg = svgNumber(lerp(0, eig.angleDeg, t));
+      const point = plot.toScreen(mx, my);
+      const center = { x: svgNumber(point.x), y: svgNumber(point.y) };
+      return { idx, rx, ry, angleDeg, center, color: HERO_HEX[idx] };
     });
   }, [km, plot, t]);
 
@@ -300,8 +301,8 @@ export default function HeroCompare() {
               return (
                 <circle
                   key={i}
-                  cx={s.x}
-                  cy={s.y}
+                  cx={svgNumber(s.x)}
+                  cy={svgNumber(s.y)}
                   r="3.2"
                   fill={blendRgb(blended)}
                   stroke="#091529"

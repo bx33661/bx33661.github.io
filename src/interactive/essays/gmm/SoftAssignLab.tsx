@@ -1,233 +1,347 @@
-import { useMemo, useState } from "react";
+import { memo, useId, useMemo, useState } from "react";
 import {
+  Annotation,
+  Challenge,
+  Derivation,
   DragHandle,
+  Experiment,
   FigureFrame,
   FormulaLine,
+  LinkedHighlight,
+  MathLabel,
+  Observation,
+  PredictFirst,
   Slider,
   SplitStage,
   SvgStage,
   WeightBars,
   createPlot,
-  snap,
+  svgNumber,
+  useExperiment,
+  type ExperimentMetric,
+  type ExperimentSpec,
 } from "@kit";
-import {
-  CLUSTER_LABELS,
-  WORKED_COMPONENTS,
-  WORKED_POINT,
-  eigenEllipse,
-  gaussianPdf2d,
-  responsibilities,
-} from "./model";
+import { CLUSTER_LABELS, WORKED_COMPONENTS, eigenEllipse } from "./model";
+import { example, makeContour, normalizeProbe, probeAt, trial, type Probe } from "./softModel";
 import "./gmm.css";
 
-const NAMEPLATE_OFFSETS: ReadonlyArray<readonly [number, number]> = [
-  [-18, 22],
-  [22, -16],
-  [0, -24],
+const spec: ExperimentSpec<Probe> = {
+  id: "gmm-soft",
+  revision: 1,
+  defaults: example,
+  normalize: normalizeProbe,
+};
+const pct = (n: number) => (100 * n).toFixed(1) + "%";
+// Avoid false zeros in a mixture with positive density and false ties around the crossover.
+function posterior(n: number) {
+  if (n < 0.001) return "<0.1%";
+  if (n > 0.999) return ">99.9%";
+  return Math.abs(n - 0.5) <= 0.01 ? (n * 100).toFixed(2) + "%" : pct(n);
+}
+const format = (v: number | string) => pct(Number(v));
+const coordinates = (p: Probe) => "(" + p.x.toFixed(1) + ", " + p.y.toFixed(1) + ")";
+const metrics: ExperimentMetric<Probe>[] = [
+  { label: "浮标位置", value: coordinates, raw: (p) => [p.x, p.y] },
+  { label: "暖流先验", value: (p) => p.prior, format },
+  ...CLUSTER_LABELS.map((label, index) => ({
+    label: label + "后验",
+    value: (p: Probe) => probeAt(p).gamma[index],
+    format: (v: number | string) => posterior(Number(v)),
+  })),
 ];
+const plot = createPlot({
+  width: 480,
+  height: 368,
+  pad: { left: 30, right: 30, top: 22, bottom: 26 },
+  xDomain: [-4.2, 4.2],
+  yDomain: [-2.8, 3.6],
+});
+const labels = [
+  { x: 109, y: 240 },
+  { x: 382, y: 102 },
+  { x: 131, y: 55 },
+];
+// The prior and the buoy move; the component densities stay fixed.
+const fields = WORKED_COMPONENTS.map((c, i) => ({
+  center: plot.toScreen(c.mx, c.my),
+  axis: eigenEllipse(c.cov),
+  color: "var(--ik-data-" + (i + 1) + ")",
+}));
+const xTicks = [-4, -2, 0, 2, 4];
+const yTicks = [-2, 0, 2];
+const radii = Array.from({ length: 16 }, (_, i) => (i + 1) / 8);
+
+const CurrentChart = memo(function CurrentChart() {
+  const id = useId();
+  const unit = plot.x.to(1) - plot.x.to(0); // Same scale on both axes.
+  return (
+    <g pointerEvents="none">
+      <g stroke="var(--ik-line)" strokeWidth=".8" fill="none">
+        <path d="M30 22H450V342H30Z" />
+        {xTicks.map((n) => (
+          <path key={n} d={`M${plot.x.to(n)} 22V342`} />
+        ))}
+        {yTicks.map((n) => (
+          <path key={n} d={`M30 ${plot.y.to(n)}H450`} />
+        ))}
+      </g>
+      <g stroke="var(--ik-ink)" strokeOpacity=".44" fill="none" strokeWidth=".9">
+        {Array.from({ length: 41 }, (_, i) => (
+          <path key={i} transform={`translate(${40 + i * 10} 0)`} d={i % 5 ? "M0 22v3M0 342v-3" : "M0 22v6M0 342v-6"} />
+        ))}
+        {Array.from({ length: 31 }, (_, i) => (
+          <path
+            key={i}
+            transform={`translate(0 ${32 + i * 10})`}
+            d={i % 5 === 2 ? "M30 0h6M450 0h-6" : "M30 0h3M450 0h-3"}
+          />
+        ))}
+      </g>
+      {xTicks.map((n) => (
+        <MathLabel key={n} x={plot.x.to(n)} y={360} size={11}>
+          {n}
+        </MathLabel>
+      ))}
+      {yTicks.map((n) => (
+        <MathLabel key={n} x={22} y={plot.y.to(n) + 4} anchor="end" size={11}>
+          {n}
+        </MathLabel>
+      ))}
+      {fields.map(({ center, axis, color }, i) => (
+        <g key={i} transform={`translate(${center.x} ${center.y}) rotate(${svgNumber(-axis.angleDeg)})`}>
+          {/* Each Gaussian is tinted relative to its own peak: exp(−r² / 2). */}
+          <defs>
+            <radialGradient id={id + i}>
+              {[0, 0.5, 1, 1.5, 2].map((r) => (
+                <stop key={r} offset={r / 2} stopColor={color} stopOpacity={svgNumber(0.38 * Math.exp((-r * r) / 2))} />
+              ))}
+            </radialGradient>
+          </defs>
+          <ellipse rx={svgNumber(unit * 2 * axis.rx)} ry={svgNumber(unit * 2 * axis.ry)} fill={`url(#${id + i})`} />
+          {radii.map((r) => (
+            <ellipse
+              key={r}
+              rx={svgNumber(unit * r * axis.rx)}
+              ry={svgNumber(unit * r * axis.ry)}
+              fill="none"
+              stroke={color}
+              strokeOpacity={r === 1 ? 0.95 : r % 0.5 === 0 ? 0.67 : 0.38}
+              strokeWidth={r === 1 ? 1.45 : r % 0.5 === 0 ? 0.9 : 0.65}
+              strokeDasharray={r === 2 ? "3 4" : undefined}
+            />
+          ))}
+        </g>
+      ))}
+    </g>
+  );
+});
+
+const density = (n: number) => (n < 0.0001 ? n.toExponential(2) : n.toFixed(5));
+const fixed = probeAt(example);
+const verified = probeAt(trial);
 
 export default function SoftAssignLab() {
-  const [pt, setPt] = useState<{ x: number; y: number }>({ x: WORKED_POINT.x, y: WORKED_POINT.y });
-  const [w0, setW0] = useState(0.5);
-
-  const plot = useMemo(
+  const session = useExperiment(spec);
+  const { current, patch, reference } = session;
+  const { x, y, prior } = current;
+  const { gamma, pdf, total, leader } = probeAt(current);
+  const saved = reference && probeAt(reference);
+  const [focus, setFocus] = useState(false);
+  const curveId = useId();
+  const contour = useMemo(() => makeContour(), []);
+  const path = useMemo(
     () =>
-      createPlot({
-        width: 450,
-        height: 330,
-        pad: 26,
-        xDomain: [-4.2, 4.2],
-        yDomain: [-2.8, 3.6],
-      }),
-    [],
+      contour(prior)
+        .map((pair) => plot.pathFromPoints(pair))
+        .join(""),
+    [contour, prior],
   );
-
-  const components = useMemo(() => {
-    const rest = 1 - w0;
-    const w1 = rest * 0.7;
-    const w2 = rest * 0.3;
-    return [
-      { ...WORKED_COMPONENTS[0], weight: w0 },
-      { ...WORKED_COMPONENTS[1], weight: w1 },
-      { ...WORKED_COMPONENTS[2], weight: w2 },
-    ];
-  }, [w0]);
-
-  const pdfs = useMemo(() => components.map((c) => gaussianPdf2d(pt.x, pt.y, c)), [components, pt]);
-  const weighted = useMemo(() => components.map((c, i) => c.weight * pdfs[i]), [components, pdfs]);
-  const gammas = useMemo(() => responsibilities(pt.x, pt.y, components), [components, pt]);
-  const denom = weighted.reduce((a, b) => a + b, 0);
-
-  const ptScreen = plot.toScreen(pt.x, pt.y);
-  const pxPerX = plot.innerWidth / 8.4;
-  const pxPerY = plot.innerHeight / 6.4;
-
+  const pt = plot.toScreen(x, y);
+  const fixedPoint = x === example.x && y === example.y;
+  const gap = Math.abs(gamma[0] - gamma[1]);
   return (
-    <div className="essay-gmm">
+    <div className="essay-gmm not-prose">
       <FigureFrame id="gmm-soft" variant="slim" number="FIG. 02 / E-STEP" title="软归属 · 贝叶斯后验">
-        <SplitStage
-          media={
-            <SvgStage
-              width={plot.width}
-              height={plot.height}
-              label="三个高斯分量的等密度椭圆、概率拉力连线与可拖拽探测点"
-              onDrag={(screenPt) => {
-                const d = plot.toData(screenPt.x, screenPt.y);
-                setPt(plot.clampData(snap(d.x, 0.1), snap(d.y, 0.1)));
-              }}
-            >
-              {/* Subtle coordinate crosshairs */}
-              <g stroke="var(--ik-ink)" opacity="0.1" strokeWidth="1">
-                {[-2, 0, 2].map((x) => (
-                  <line
-                    key={`gx-${x}`}
-                    x1={plot.x.to(x)}
-                    y1={plot.pad.top}
-                    x2={plot.x.to(x)}
-                    y2={plot.height - plot.pad.bottom}
-                  />
-                ))}
-                {[-2, 0, 2].map((y) => (
-                  <line
-                    key={`gy-${y}`}
-                    x1={plot.pad.left}
-                    y1={plot.y.to(y)}
-                    x2={plot.width - plot.pad.right}
-                    y2={plot.y.to(y)}
-                  />
-                ))}
-              </g>
-
-              {/* Ellipses & direct cluster nameplates */}
-              {components.map((comp, idx) => {
-                const c = plot.toScreen(comp.mx, comp.my);
-                const eig = eigenEllipse(comp.cov);
-                const color = `var(--ik-data-${idx + 1})`;
-                const [ox, oy] = NAMEPLATE_OFFSETS[idx];
-                return (
-                  <g key={idx}>
-                    {[2, 1].map((mult) => (
-                      <ellipse
-                        key={mult}
-                        cx={c.x}
-                        cy={c.y}
-                        rx={eig.rx * mult * pxPerX}
-                        ry={eig.ry * mult * pxPerY}
-                        transform={`rotate(${-eig.angleDeg} ${c.x} ${c.y})`}
-                        fill={color}
-                        fillOpacity={mult === 1 ? 0.14 : 0.04}
-                        stroke={color}
-                        strokeWidth={mult === 1 ? 2 : 1.1}
-                        strokeDasharray={mult === 2 ? "4 4" : undefined}
-                      />
-                    ))}
-                    {/* Live probability tug-of-war sightline */}
-                    <line
-                      x1={ptScreen.x}
-                      y1={ptScreen.y}
-                      x2={c.x}
-                      y2={c.y}
-                      stroke={color}
-                      strokeWidth={0.8 + gammas[idx] * 3.2}
-                      strokeDasharray={gammas[idx] < 0.15 ? "3 4" : undefined}
-                      opacity={0.18 + gammas[idx] * 0.78}
-                    />
-                    <circle cx={c.x} cy={c.y} r="4.5" fill={color} stroke="var(--ik-paper)" strokeWidth="1.8" />
-                    <text
-                      x={c.x + ox}
-                      y={c.y + oy}
-                      textAnchor="middle"
-                      fontSize="12"
-                      fontWeight="700"
-                      fill={color}
-                    >
-                      {CLUSTER_LABELS[idx]}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Corner coordinate stamp */}
-              <text
-                x={plot.width - 14}
-                y={plot.height - 10}
-                textAnchor="end"
-                fontSize="11.5"
-                fontFamily="var(--ik-font-mono)"
-                fontWeight="600"
-                fill="var(--ik-ink-muted)"
-              >
-                x = ({pt.x.toFixed(1)}, {pt.y.toFixed(1)})
-              </text>
-
-              <DragHandle
-                x={ptScreen.x}
-                y={ptScreen.y}
-                label="待判定浮标位置"
-                stepX={0.2}
-                stepY={0.2}
-                valueText={`x1=${pt.x.toFixed(1)}, x2=${pt.y.toFixed(1)}`}
-                onNudge={(dx, dy) => setPt((prev) => plot.clampData(snap(prev.x + dx, 0.1), snap(prev.y + dy, 0.1)))}
-              />
-            </SvgStage>
-          }
-          controls={
+        <PredictFirst
+          question="浮标停在 (0.2, 0.2)，暖流先验从 50% 降到 25%。谁的后验最高？"
+          options={CLUSTER_LABELS}
+          answerIndex={verified.leader}
+          verifyLabel="代入验证"
+          onVerify={() => {
+            session.pin(example);
+            patch(trial);
+          }}
+          onRetry={() => {
+            session.pin(null);
+            patch(example);
+          }}
+          explanation={
             <>
-              <h3 className="gmm-panel-h3">浮标属于哪股洋流？</h3>
-              <p className="ik-note">
-                拖动画布里的准星穿过交界带，或调节先验权重 π₁，看三条拉力的粗细如何重新分配。
-              </p>
-
-              <WeightBars
-                label="当前浮标的后验责任度分布"
-                items={CLUSTER_LABELS.map((name, i) => ({
-                  id: `gmm-soft-${i}`,
-                  label: name,
-                  value: gammas[i],
-                  color: `var(--ik-data-${i + 1})`,
-                }))}
-              />
-
-              <Slider
-                layout="inline"
-                label="暖流先验 π₁"
-                value={w0}
-                defaultValue={0.5}
-                min={0.1}
-                max={0.85}
-                step={0.05}
-                format={(v) => v.toFixed(2)}
-                onChange={setW0}
-              />
-
-              <FormulaLine
-                parts={[
-                  "γ₁ = (",
-                  { value: w0.toFixed(2), tone: "accent" },
-                  " × ",
-                  { value: pdfs[0].toFixed(4) },
-                  ") / ",
-                  { value: denom.toFixed(4) },
-                  " = ",
-                  { value: `${(gammas[0] * 100).toFixed(1)}%`, tone: "accent" },
-                ]}
-              />
-
-              <div>
-                <button
-                  type="button"
-                  className="ik-btn"
-                  onClick={() => {
-                    setPt({ x: WORKED_POINT.x, y: WORKED_POINT.y });
-                    setW0(0.5);
-                  }}
-                >
-                  回到例点 (0.2, 0.2)
-                </button>
-              </div>
+              先验降至 25% 时，暖流的后验从 {pct(fixed.gamma[0])} 降到 {pct(verified.gamma[0])}。寒流的先验同时升到
+              52.5%，于是反超。
             </>
           }
         />
+        <Experiment session={session} metrics={metrics}>
+          <SplitStage
+            media={
+              <SvgStage
+                width={plot.width}
+                height={plot.height}
+                label="浮标的三组等密度线与暖寒等概率线，拖动浮标或按方向键微调"
+                onDrag={(p) => patch(plot.toData(p.x, p.y), "point")}
+              >
+                <g className="gmm-field" opacity={focus ? 0.28 : 1}>
+                  <CurrentChart />
+                  {fields.map(({ center, color }, i) => (
+                    <path
+                      key={i}
+                      d={`M${pt.x} ${pt.y}L${center.x} ${center.y}`}
+                      stroke={color}
+                      strokeWidth={svgNumber(1 + gamma[i] * 3.2)}
+                      strokeDasharray={gamma[i] < 0.15 ? "3 4" : undefined}
+                      opacity={svgNumber(0.28 + gamma[i] * 0.72)}
+                    />
+                  ))}
+                </g>
+                <g id={curveId}>
+                  <path
+                    d={path}
+                    fill="none"
+                    stroke="var(--ik-paper)"
+                    strokeWidth={focus ? 5 : 3.2}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={path}
+                    fill="none"
+                    stroke="var(--ik-ink)"
+                    opacity={focus ? 1 : 0.68}
+                    strokeWidth={focus ? 2.4 : 1.1}
+                    strokeLinecap="round"
+                  />
+                </g>
+                {WORKED_COMPONENTS.map((c, i) => (
+                  <Annotation
+                    key={i}
+                    {...labels[i]}
+                    target={plot.toScreen(c.mx, c.my)}
+                    color={"var(--ik-data-" + (i + 1) + ")"}
+                    size={13}
+                  >
+                    {CLUSTER_LABELS[i]}
+                  </Annotation>
+                ))}
+                <MathLabel x={436} y={51} anchor="end" size={13}>
+                  x = {coordinates(current)}
+                </MathLabel>
+                <path
+                  transform={`translate(${pt.x} ${pt.y})`}
+                  d="M-23 0h10M13 0h10M0 -23v10M0 13v10"
+                  stroke="var(--ik-ink)"
+                  strokeWidth="1.3"
+                  opacity=".79"
+                  pointerEvents="none"
+                />
+                <DragHandle
+                  color={fields[leader].color}
+                  x={pt.x}
+                  y={pt.y}
+                  label="待判定浮标位置"
+                  hitRadius={34}
+                  axis={{ min: -4.2, max: 4.2, value: x }}
+                  stepX={0.1}
+                  stepY={0.1}
+                  valueText={coordinates(current)}
+                  onNudge={(dx, dy) => patch({ x: x + dx, y: y + dy }, "point")}
+                />
+              </SvgStage>
+            }
+            controls={
+              <>
+                <h3 className="gmm-panel-h3">浮标属于哪股洋流？</h3>
+                <div className="ik-note">
+                  拖动浮标，或只调先验。点击突出显示
+                  <LinkedHighlight active={focus} controls={curveId} onChange={setFocus}>
+                    暖寒等概率线
+                  </LinkedHighlight>
+                  （γ₁ = γ₂）。线上也可能是港湾漩涡占优。
+                </div>
+                <WeightBars
+                  label="当前浮标的后验责任度分布"
+                  format={posterior}
+                  items={CLUSTER_LABELS.map((label, i) => ({
+                    id: label,
+                    label,
+                    value: gamma[i],
+                    baseline: saved?.gamma[i],
+                  }))}
+                />
+                <Slider
+                  label="暖流先验 π₁"
+                  value={prior}
+                  min={0.1}
+                  max={0.85}
+                  step={0.005}
+                  alignMarks
+                  marks={[
+                    { value: 0.1, label: "10%" },
+                    { value: 0.25, label: "25%" },
+                    { value: 0.5, label: "50%" },
+                    { value: 0.85, label: "85%" },
+                  ]}
+                  format={pct}
+                  onChange={(v) => patch({ prior: v }, "prior")}
+                />
+                <FormulaLine
+                  parts={[
+                    "γ₁ = (",
+                    { value: prior.toFixed(3), tone: "accent" },
+                    " × ",
+                    { value: density(pdf[0]) },
+                    ") / ",
+                    { value: density(total) },
+                    " = ",
+                    { value: posterior(gamma[0]), tone: "accent" },
+                  ]}
+                />
+                <Observation>
+                  {CLUSTER_LABELS[leader]}占 {posterior(gamma[leader])}。暖寒相差
+                  {gap < 0.0001 ? "不到 0.01" : " " + (100 * gap).toFixed(gap < 0.01 ? 2 : 1)} 个百分点。
+                </Observation>
+                <div>
+                  <button type="button" className="ik-btn" onClick={() => patch(example)}>
+                    回到例点 (0.2, 0.2)
+                  </button>
+                </div>
+              </>
+            }
+          />
+          <Challenge
+            goal="回到例点，只调先验，让暖流和寒流的后验相差不到 1 个百分点。"
+            complete={fixedPoint && gap < 0.01}
+            hint="先试 25% 与 50%，再在两者之间缩小范围。可用方向键微调 0.5 个百分点。"
+            success={"在例点，先验为 " + pct(prior) + " 时，已经很接近交界线。"}
+          />
+          <Derivation
+            title="为什么临界值不是 50%？"
+            steps={[
+              {
+                expression: "γ₁ = γ₂  ⇔  π₁ f₁ = π₂ f₂",
+                reason: "两个后验的分母相同。f₁、f₂ 是例点处的暖流和寒流密度。",
+              },
+              {
+                expression: "π₂ = 0.7 (1 − π₁)",
+                reason: "实验始终把剩余权重按 7∶3 分给寒流和港湾。港湾参与归一化，但比较两项时分母消掉了。",
+              },
+              {
+                expression: "π₁* = 0.7 f₂ / (f₁ + 0.7 f₂) ≈ " + pct(fixed.crossover),
+                reason:
+                  "代入例点的密度。由于这里暖流密度更大，暖流不需要一半的先验权重就能追平寒流。移动浮标后，临界值也会改变。",
+              },
+            ]}
+          />
+        </Experiment>
       </FigureFrame>
     </div>
   );

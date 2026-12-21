@@ -1,4 +1,4 @@
-import type { PlotSystem } from "../math/scale";
+import type { PlotSystem } from "../math/scale.js";
 
 export interface GridAxesProps {
   plot: PlotSystem;
@@ -33,6 +33,8 @@ export function GridAxes({
   const right = plot.width - plot.pad.right;
   const top = plot.pad.top;
   const bottom = plot.height - plot.pad.bottom;
+  // On small screens the axis type grows to 17 units. Use the extra gutter when it exists.
+  const yLabelX = Math.max(13, Math.min(21, left - 36));
 
   const [x0, x1] = plot.x.domain;
   const [y0, y1] = plot.y.domain;
@@ -101,7 +103,7 @@ export function GridAxes({
         <text
           className="ik-axis-label"
           x={left + plot.innerWidth / 2}
-          y={plot.height - 3}
+          y={plot.height - (plot.pad.bottom >= 45 ? 8 : 3)}
           textAnchor="middle"
           fontSize="11"
           fill="var(--ik-ink-muted)"
@@ -112,12 +114,12 @@ export function GridAxes({
       {yLabel && (
         <text
           className="ik-axis-label"
-          x={13}
+          x={yLabelX}
           y={top + plot.innerHeight / 2}
           textAnchor="middle"
           fontSize="11"
           fill="var(--ik-ink-muted)"
-          transform={`rotate(-90 13 ${top + plot.innerHeight / 2})`}
+          transform={`rotate(-90 ${yLabelX} ${top + plot.innerHeight / 2})`}
         >
           {yLabel}
         </text>

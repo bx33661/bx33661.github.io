@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "jsx": "react-jsx",
+    "strict": true,
+    "declaration": true,
+    "noEmitOnError": true,
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": true,
+    "types": ["react"],
+    "rootDir": "../../src/interactive/kit",
+    "outDir": "./dist"
+  },
+  "files": ["../../src/interactive/kit/public.ts"]
+}

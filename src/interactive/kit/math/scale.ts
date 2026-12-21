@@ -4,6 +4,12 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(hi, Math.max(lo, value));
 }
 
+/** Stabilize only rendered coordinates across JS engines. Never round model inputs or outputs. */
+export function svgNumber(value: number): number {
+  const rounded = Number(value.toFixed(5));
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
 export function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }

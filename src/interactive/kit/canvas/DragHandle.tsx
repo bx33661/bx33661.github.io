@@ -12,6 +12,8 @@ export interface DragHandleProps {
   stepY?: number;
   onNudge?: (dx: number, dy: number) => void;
   valueText?: string;
+  /** Numeric keyboard coordinate, in data units when supplied. */
+  axis?: { value: number; min: number; max: number };
   /** Optional SVG viewBox coordinates to drop dashed projection lines onto X/Y axes. */
   dropTo?: { x?: number; y?: number };
 }
@@ -28,6 +30,7 @@ export function DragHandle({
   stepY = 1,
   onNudge,
   valueText,
+  axis,
   dropTo,
 }: DragHandleProps) {
   function handleKeyDown(e: KeyboardEvent<SVGGElement>) {
@@ -69,6 +72,9 @@ export function DragHandle({
         tabIndex={onNudge ? 0 : undefined}
         role={onNudge ? "slider" : undefined}
         aria-label={label}
+        aria-valuenow={onNudge ? (axis?.value ?? x) : undefined}
+        aria-valuemin={onNudge ? (axis?.min ?? 0) : undefined}
+        aria-valuemax={onNudge ? (axis?.max ?? Math.max(100, Math.ceil(x))) : undefined}
         aria-valuetext={valueText}
         data-active={active}
         onKeyDown={handleKeyDown}

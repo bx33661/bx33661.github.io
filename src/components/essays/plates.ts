@@ -98,7 +98,9 @@ export function mountDials(root: HTMLElement, signal: AbortSignal) {
           if (!cover.isConnected) return;
           const r = cover.getBoundingClientRect();
           if (!r.width) return;
-          render(Math.round(spec.min + (spec.max - spec.min) * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))));
+          const fraction = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+          const ticks = Math.round((fraction * (spec.max - spec.min)) / spec.step);
+          render(Math.min(spec.max, Number((spec.min + ticks * spec.step).toFixed(10))));
         });
       },
       { signal },

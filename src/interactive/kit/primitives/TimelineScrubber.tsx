@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { ToolMark } from "./ToolMark.js";
 
 export interface TimelineMilestone {
   step: number;
@@ -39,7 +40,8 @@ export function TimelineScrubber({
         <div className="ik-timeline-actions">
           {onTogglePlay && (
             <button type="button" className="ik-btn ik-btn--primary" onClick={onTogglePlay}>
-              {playing ? "⏸ 暂停" : "▶ 播放"}
+              <ToolMark name={playing ? "pause" : "play"} />
+              {playing ? "暂停" : "播放"}
             </button>
           )}
           <button
@@ -49,7 +51,7 @@ export function TimelineScrubber({
             aria-label="上一步"
             onClick={() => onStepChange(Math.max(0, step - 1))}
           >
-            ←
+            <ToolMark name="previous" />
           </button>
           <button
             type="button"
@@ -58,11 +60,12 @@ export function TimelineScrubber({
             aria-label="下一步"
             onClick={() => onStepChange(Math.min(maxStep, step + 1))}
           >
-            →
+            <ToolMark name="next" />
           </button>
           {onReset && (
             <button type="button" className="ik-btn" onClick={onReset}>
-              复位 ↺
+              <ToolMark name="reset" />
+              复位
             </button>
           )}
         </div>

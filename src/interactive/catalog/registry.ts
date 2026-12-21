@@ -1,3 +1,4 @@
+import { essayManifests } from "../essays/index.ts";
 import { dials, readout, type Dial } from "../../components/essays/dials.ts";
 import { labs } from "../../components/essays/routes.ts";
 import { builtinDrivers } from "./builtinDrivers.ts";
@@ -35,22 +36,15 @@ for (const key of Object.keys(dials) as Dial[]) {
   });
 }
 
-// Auto-discover essay manifests under src/interactive/essays/*/manifest.ts in Vite/Astro builds.
-const metaWithGlob = import.meta as ImportMeta & {
-  glob?: <T>(pattern: string, opts: { eager: true }) => Record<string, T>;
-};
-if (typeof metaWithGlob.glob === "function") {
-  const discovered = metaWithGlob.glob<{ default?: EssayManifest; manifest?: EssayManifest }>(
-    "../essays/*/manifest.ts",
-    { eager: true },
-  );
-  for (const mod of Object.values(discovered)) {
-    const manifest = mod.manifest ?? mod.default;
-    if (manifest?.id) {
-      const existing = registry.get(manifest.id);
-      registry.set(manifest.id, existing ? { ...existing, ...manifest } : manifest);
-    }
-  }
+for (const manifest of essayManifests) {
+  registry.set(manifest.id, { ...registry.get(manifest.id), ...manifest });
+}
+
+// "auto" describes the artwork, not the identity of the article. Keep the
+// scaffold's manifest usable without adding its slug to a central enum.
+export function resolveCover(cover: string, slug: string): string {
+  const id = slug.replace(/^visual-/, "");
+  return cover === "auto" && registry.has(id) ? id : cover;
 }
 
 export function registerEssay(manifest: EssayManifest): void {

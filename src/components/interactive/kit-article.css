@@ -1,0 +1,96 @@
+/* EssayHero — Reusable Magazine-Spread Split Cover Architecture */
+body:has(.ik-hero) {
+  --ir-tint: var(--ik-accent);
+  background-image:
+    radial-gradient(
+      ellipse 64% 36rem at 76% 13rem,
+      var(--ik-hero-glow-1, color-mix(in srgb, var(--ik-accent) 18%, transparent)),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 36rem 24rem at 28% 20rem,
+      var(--ik-hero-glow-2, color-mix(in srgb, var(--ik-accent-2) 12%, transparent)),
+      transparent
+    );
+  background-size: 100% 60rem;
+  background-repeat: no-repeat;
+}
+
+.post-page:has(.ik-hero) {
+  --ik-hero-w: min(49vw, 41rem);
+  max-width: 82rem;
+}
+
+.post-page:has(.ik-hero) .post-header {
+  max-width: none;
+  min-height: calc(var(--ik-hero-w) * 0.64 + 10.5rem);
+  margin: 0 auto 1.6rem;
+  padding: 1.8rem calc(var(--ik-hero-w) + 3.4rem) 1.2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.post-page:has(.ik-hero) .post-title {
+  font: 800 clamp(2.15rem, 3.6vw, 3.5rem)/1.3 var(--ik-font-serif);
+  color: var(--ik-ink);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.post-page:has(.ik-hero) .post-kicker::after {
+  content: " /　 MACHINE LEARNING";
+}
+
+.post-page:has(.ik-hero) .post-hero-split {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1.2rem;
+  margin-top: 1.15rem;
+}
+
+.post-page:has(.ik-hero) .post-description {
+  font-size: 1.04rem;
+  line-height: 1.9;
+  max-width: 26em;
+}
+
+.post-page:has(.ik-hero) .post-meta {
+  flex-flow: row wrap;
+  gap: 0.45rem 1rem;
+}
+
+.post-page:has(.ik-hero) .post-header-bar {
+  margin: 1.35rem 0 0;
+  padding-bottom: 0;
+}
+
+.post-page:has(.ik-hero) #article > h2 {
+  font: 800 clamp(1.5rem, 2.4vw, 2.02rem)/1.45 var(--ik-font-serif);
+  color: var(--ik-ink);
+  letter-spacing: -0.028em;
+  border-top: 1px solid var(--ik-line);
+  border-bottom: none;
+  padding-top: 1.7rem;
+  margin-top: 4.2rem;
+}
+
+.post-page .post-reading #article > :is(.ik-scope, :has(> .ik-scope)) {
+  max-width: none;
+}
+
+@media (min-width: 930px) {
+  .post-page .ik-hero-stage {
+    position: absolute;
+    top: 1.55rem;
+    right: 1rem;
+    width: var(--ik-hero-w);
+  }
+}
+@media (max-width: 929px) {
+  .post-page:has(.ik-hero) .post-header {
+    min-height: 0;
+    padding: 1.4rem 0 0;
+    margin-bottom: 1.1rem;
+  }
+}

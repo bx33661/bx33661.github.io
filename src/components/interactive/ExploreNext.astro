@@ -4,7 +4,8 @@ import { localeFromPath, localizedPath } from "@/i18n";
 import { getAllPostSlugs } from "@/lib/data-utils";
 import { stationFor } from "../essays/network";
 import { paths } from "../essays/routes";
-import { getLabAnchor } from "@/interactive/catalog/registry";
+import { getLabAnchor, resolveCover } from "@/interactive/catalog/registry";
+import "./kit-article.css";
 import Plate from "../essays/Plate.astro";
 interface Props {
   post: CollectionEntry<"blog">;
@@ -34,7 +35,7 @@ const next = (await getAllPostSlugs(locale))
       Number(b.category === info.category) - Number(a.category === info.category),
   )
   .slice(0, 2);
-const lab = getLabAnchor(info.cover, info.lab);
+const lab = getLabAnchor(resolveCover(info.cover, post.data.slug ?? post.id), info.lab);
 ---
 
 <section class="ir-end" id="explore-next" data-pagefind-ignore>

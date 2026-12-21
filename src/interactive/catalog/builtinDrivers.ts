@@ -1,4 +1,5 @@
 import type { PlateDriver } from "./registry.ts";
+import { cutoff, probe } from "../../components/essays/dials.ts";
 
 const all = (card: HTMLElement, selector: string) => Array.from(card.querySelectorAll<SVGElement>(selector));
 const one = (card: HTMLElement, selector: string) => card.querySelector<SVGElement>(selector)!;
@@ -19,10 +20,7 @@ export const builtinDrivers: Record<string, () => Promise<PlateDriver>> = {
   },
 
   logistic: async () => {
-    const [{ sigmoid, score, reference }, { cutoff }] = await Promise.all([
-      import("../../components/logistic/model.ts"),
-      import("../../components/essays/dials.ts"),
-    ]);
+    const { sigmoid, score, reference } = await import("../../components/logistic/model.ts");
     return (card) => {
       const line = one(card, "[data-boundary]");
       return (v) => {
@@ -33,7 +31,6 @@ export const builtinDrivers: Record<string, () => Promise<PlateDriver>> = {
   },
 
   linear: async () => {
-    const { probe } = await import("../../components/essays/dials.ts");
     return (card) => {
       const line = one(card, "[data-cursor]");
       const dots = all(card, "[data-reading]");
@@ -160,31 +157,6 @@ export const builtinDrivers: Record<string, () => Promise<PlateDriver>> = {
         const offset = Number(el.dataset.pane) - 1;
         move(el, offset * (v - 40), -offset * (v - 40) * 0.65);
       });
-    };
-  },
-
-  gmm: async () => (card) => {
-    const specs = [
-      { cx: 230, cy: 235, rx: 148, ry: 44, rot: -32, circleR: 84 },
-      { cx: 418, cy: 192, rx: 136, ry: 46, rot: 28, circleR: 82 },
-      { cx: 306, cy: 106, rx: 64, ry: 50, rot: -10, circleR: 58 },
-    ];
-    const rings = all(card, "[data-gmm-ring]");
-    return (v) => {
-      const t = v / 100;
-      for (const el of rings) {
-        const idx = Number(el.dataset.gmmIdx);
-        const s = specs[idx];
-        if (!s) continue;
-        const mult = el.dataset.gmmRing === "outer" ? 1.42 : 1;
-        const rx = (s.circleR + (s.rx - s.circleR) * t) * mult;
-        const ry = (s.circleR + (s.ry - s.circleR) * t) * mult;
-        const rot = s.rot * t;
-        el.setAttribute("rx", rx.toFixed(1));
-        el.setAttribute("ry", ry.toFixed(1));
-        el.setAttribute("transform", `rotate(${rot.toFixed(1)} ${s.cx} ${s.cy})`);
-      }
-      return v < 30 ? "正圆硬切分" : v < 75 ? "协方差过渡" : "椭圆软归属";
     };
   },
 };

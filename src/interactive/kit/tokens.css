@@ -6,7 +6,7 @@
   --ik-surface-subtle: color-mix(in srgb, var(--ik-bg) 90%, var(--ik-ink, #172026) 4%);
   --ik-paper-recess: color-mix(in srgb, var(--ik-bg) 96%, var(--ik-ink, #172026) 2.5%);
   --ik-ink: var(--foreground, #172026);
-  --ik-ink-muted: color-mix(in srgb, var(--ik-ink) 58%, transparent);
+  --ik-ink-muted: color-mix(in srgb, var(--ik-ink) 68%, transparent);
   --ik-line: color-mix(in srgb, var(--ik-ink) 12%, transparent);
   --ik-line-strong: color-mix(in srgb, var(--ik-ink) 24%, transparent);
 
@@ -45,7 +45,7 @@
   --ik-surface-subtle: color-mix(in srgb, var(--ik-bg) 86%, #ffffff 6%);
   --ik-paper-recess: color-mix(in srgb, var(--ik-bg) 96%, #000000 18%);
   --ik-ink: var(--foreground, #e8eef2);
-  --ik-ink-muted: color-mix(in srgb, var(--ik-ink) 60%, transparent);
+  --ik-ink-muted: color-mix(in srgb, var(--ik-ink) 68%, transparent);
   --ik-line: color-mix(in srgb, var(--ik-ink) 14%, transparent);
   --ik-line-strong: color-mix(in srgb, var(--ik-ink) 26%, transparent);
 
@@ -74,7 +74,7 @@
     --ik-surface-subtle: color-mix(in srgb, var(--ik-bg) 86%, #ffffff 6%);
     --ik-paper-recess: color-mix(in srgb, var(--ik-bg) 96%, #000000 18%);
     --ik-ink: var(--foreground, #e8eef2);
-    --ik-ink-muted: color-mix(in srgb, var(--ik-ink) 60%, transparent);
+    --ik-ink-muted: color-mix(in srgb, var(--ik-ink) 68%, transparent);
     --ik-line: color-mix(in srgb, var(--ik-ink) 14%, transparent);
     --ik-line-strong: color-mix(in srgb, var(--ik-ink) 26%, transparent);
 

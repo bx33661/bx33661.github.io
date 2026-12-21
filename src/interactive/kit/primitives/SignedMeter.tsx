@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { clamp } from "../math/scale";
+import { clamp } from "../math/scale.js";
 
 export interface SignedMeterProps {
   label: string;

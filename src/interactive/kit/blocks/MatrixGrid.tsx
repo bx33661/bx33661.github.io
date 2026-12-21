@@ -17,7 +17,7 @@ export interface MatrixGridProps {
   className?: string;
 }
 
-const defaultFormat = (v: number) => `${(v * 100).toFixed(1)}%`;
+const defaultFormat = (v: number) => v === 1 ? "100%" : `${(v * 100).toFixed(1)}%`;
 
 function isBlocked(val: number | null | undefined): val is null | undefined {
   return val === null || val === undefined || !Number.isFinite(val);

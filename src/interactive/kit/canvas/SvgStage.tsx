@@ -89,7 +89,7 @@ export function SvgStage({
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      role="img"
+      role={isInteractive ? "group" : "img"}
       aria-label={label}
       className={["ik-svg-stage", isInteractive ? "ik-svg-stage--interactive" : "", className]
         .filter(Boolean)

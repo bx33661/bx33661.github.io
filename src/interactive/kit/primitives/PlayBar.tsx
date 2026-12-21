@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ToolMark } from "./ToolMark.js";
 
 export interface PlayBarProps {
   playing: boolean;
@@ -35,7 +36,8 @@ export function PlayBar({
     <div className={["ik-playbar", className].filter(Boolean).join(" ")}>
       <div className="ik-playbar-group">
         <button type="button" className="ik-btn ik-btn--primary" aria-pressed={playing} onClick={onToggle}>
-          {playing ? `⏸ ${pauseLabel}` : `▶ ${playLabel}`}
+          <ToolMark name={playing ? "pause" : "play"} />
+          {playing ? pauseLabel : playLabel}
         </button>
         {onStep && (
           <button type="button" className="ik-btn" onClick={onStep}>
@@ -44,6 +46,7 @@ export function PlayBar({
         )}
         {onReset && (
           <button type="button" className="ik-btn" onClick={onReset}>
+            <ToolMark name="reset" />
             {resetLabel}
           </button>
         )}

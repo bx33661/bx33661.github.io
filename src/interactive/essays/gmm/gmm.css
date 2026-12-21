@@ -34,7 +34,9 @@ html[data-theme="dark"] .post-page:has(.essay-gmm-hero) {
 .post-page:has(.essay-gmm-hero) .post-title::after {
   content: "Gaussian Mixture Models & EM";
   display: block;
-  font: italic 600 0.44em/1.45 Georgia, serif;
+  font:
+    italic 600 0.44em/1.45 Georgia,
+    serif;
   letter-spacing: -0.02em;
   margin-top: 0.42rem;
   color: var(--ik-accent);
@@ -202,5 +204,55 @@ html[data-theme="dark"] .essay-gmm {
 
   .gmm-hero-presets {
     margin-left: auto;
+  }
+}
+
+/* In a narrow column, keep the geographic labels legible at the rendered SVG scale. */
+#gmm-soft .ik-slider-mark {
+  font-size: 0.8rem;
+}
+#gmm-soft .ik-controls {
+  gap: 0.76rem;
+}
+#gmm-soft .ik-slider-marks {
+  margin-block: -0.05rem -0.25rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #gmm-soft .gmm-field {
+    transition: opacity 180ms ease-out;
+  }
+}
+#gmm-soft .ik-drag-core {
+  stroke: var(--ik-paper);
+}
+#gmm-soft .ik-formula {
+  padding-inline: 0.72rem;
+}
+@container (max-width: 24rem) {
+  #gmm-soft .ik-math-label {
+    font-size: 18px;
+    stroke-width: 4.5px;
+  }
+  #gmm-soft .ik-drag-core {
+    r: 10px;
+  }
+}
+@media (max-width: 38rem) {
+  #gmm-soft .ik-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  #gmm-soft .ik-predict-row {
+    gap: 0.55rem;
+  }
+  #gmm-soft .ik-predict-row > [role="group"] {
+    flex: 1 0 100%;
+  }
+  #gmm-soft .ik-predict-row > [role="group"] button {
+    flex: auto;
+  }
+  #gmm-soft .ik-predict-row > .ik-action {
+    width: 100%;
   }
 }

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { createPlot } from "../math/scale";
+import { createPlot, svgNumber } from "../math/scale.js";
 
 export interface SparklineSeries {
   id: string;
@@ -39,6 +39,12 @@ export function Sparkline({
 }: SparklineProps) {
   const gradId = `ik-spark-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const maxLen = Math.max(2, ...series.map((s) => s.values.length));
+  // The marker and the legend describe the same sample, even for unequal series.
+  const cursor =
+    cursorIndex !== undefined && Number.isFinite(cursorIndex)
+      ? Math.max(0, Math.min(maxLen - 1, Math.round(cursorIndex)))
+      : undefined;
+  const indexFor = (s: SparklineSeries) => Math.min(cursor ?? s.values.length - 1, s.values.length - 1);
   const mapY = (v: number) => (logScale ? Math.log10(Math.max(1e-6, v)) : v);
 
   const allY = series.flatMap((s) => s.values.map(mapY));
@@ -84,14 +90,20 @@ export function Sparkline({
 
         {primaryAreaPath && <path d={primaryAreaPath} fill={`url(#${gradId})`} />}
 
+        {cursor !== undefined && (
+          <path
+            d={`M${svgNumber(plot.x.to(cursor))} ${plot.pad.top}V${baselineY}`}
+            stroke="var(--ik-ink-muted)"
+            opacity=".65"
+            strokeWidth="1"
+            strokeDasharray="3 4"
+          />
+        )}
         {series.map((item, sIdx) => {
           const stroke = item.color ?? SERIES_COLORS[sIdx % SERIES_COLORS.length];
           const pts = item.values.map((v, i) => ({ x: i, y: mapY(v) }));
           const d = plot.pathFromPoints(pts);
-          const markerIdx =
-            cursorIndex !== undefined && item.values.length > 0
-              ? Math.max(0, Math.min(item.values.length - 1, cursorIndex))
-              : -1;
+          const markerIdx = cursor === undefined ? -1 : indexFor(item);
           const marker = markerIdx >= 0 ? plot.toScreen(markerIdx, mapY(item.values[markerIdx])) : null;
 
           return (
@@ -118,12 +130,20 @@ export function Sparkline({
       <div className="ik-sparkline-legend">
         {series.map((item, sIdx) => {
           const color = item.color ?? SERIES_COLORS[sIdx % SERIES_COLORS.length];
-          const lastVal = item.values[item.values.length - 1];
+          const value = item.values[indexFor(item)];
           return (
             <span key={item.id} className="ik-legend-item">
-              <i style={{ background: color }} />
+              <i
+                style={{
+                  background: item.dashed
+                    ? `repeating-linear-gradient(90deg, ${color} 0 5px, transparent 5px 8px)`
+                    : color,
+                }}
+              />
               <span>{item.label}</span>
-              {lastVal !== undefined && <b>{lastVal.toFixed(3)}</b>}
+              {value !== undefined && (
+                <b>{value !== 0 && Math.abs(value) < 0.001 ? value.toExponential(1) : value.toFixed(3)}</b>
+              )}
             </span>
           );
         })}

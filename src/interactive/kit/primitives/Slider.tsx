@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from "react";
+import { ToolMark } from "./ToolMark.js";
 
 export interface SliderMark {
   value: number;
@@ -16,6 +17,8 @@ export interface SliderProps {
   unit?: string;
   defaultValue?: number;
   marks?: ReadonlyArray<SliderMark>;
+  /** Use only for sparse numeric ticks. The default keeps longer preset labels in a wrapping row. */
+  alignMarks?: boolean;
   layout?: "stacked" | "inline";
   disabled?: boolean;
   ariaValueText?: string;
@@ -33,6 +36,7 @@ export function Slider({
   unit,
   defaultValue,
   marks,
+  alignMarks = false,
   layout = "stacked",
   disabled = false,
   ariaValueText,
@@ -75,7 +79,7 @@ export function Slider({
               onClick={() => onChange(defaultValue)}
               aria-label={`重置${label}`}
             >
-              ↺
+              <ToolMark name="reset" />
             </button>
           )}
         </span>
@@ -120,12 +124,14 @@ export function Slider({
         onChange={(e) => onChange(Number(e.target.value))}
       />
       {marks && marks.length > 0 && (
-        <div className="ik-slider-marks">
+        <div className="ik-slider-marks" data-aligned={alignMarks}>
           {marks.map((mark) => (
             <button
               key={mark.value}
               type="button"
               className="ik-slider-mark"
+              data-edge={mark.value === min ? "min" : mark.value === max ? "max" : undefined}
+              style={alignMarks ? { left: `${(100 * (mark.value - min)) / span}%` } : undefined}
               disabled={disabled}
               data-active={Math.abs(value - mark.value) <= step / 2}
               onClick={() => onChange(mark.value)}

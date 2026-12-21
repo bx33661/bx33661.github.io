@@ -1,0 +1,574 @@
+/* v2 · Grammar for annotated figures, in-text parameters and notebooks. */
+.ik-scope,
+.ik-scope *,
+.ik-scope *::before,
+.ik-scope *::after {
+  box-sizing: border-box;
+}
+.ik-scope :where(button, summary) {
+  cursor: pointer;
+}
+.ik-scope :where(button:disabled) {
+  cursor: default;
+}
+.ik-scope :where(button, input, select) {
+  font-family: inherit;
+  color: inherit;
+}
+.ik-frame:has(.ik-scrolly) {
+  overflow: clip;
+}
+/* A story leaves space for the reader to pass through each step. Keep the
+   compact layout for short captions or limited space (landscape phones). */
+@media screen and (min-height: 40rem) {
+  .ik-scrolly[data-pace="story"] .ik-scrolly-steps {
+    gap: clamp(1.5rem, 12svh, 8rem);
+    padding-block: 7svh 14svh;
+  }
+  .ik-scrolly[data-pace="story"] .ik-scrolly-step {
+    min-height: clamp(7rem, 20svh, 13rem);
+    scroll-margin-top: 12svh;
+  }
+  .ik-scrolly[data-pace="story"] .ik-scrolly-visual {
+    position: sticky;
+    top: 5rem;
+    z-index: 1;
+    background: var(--ik-paper);
+  }
+  .ik-scrolly[data-pace="story"] .ik-svg-stage {
+    max-height: 32svh;
+    margin-inline: auto;
+  }
+}
+.ik-math-label {
+  font-family: var(--ik-font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  stroke: var(--ik-paper);
+  stroke-linejoin: round;
+  stroke-width: 3.5px;
+  paint-order: stroke;
+}
+.ik-key {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font: 500 0.78rem/1.5 var(--ik-font-mono);
+  color: var(--ik-ink);
+}
+.ik-key i {
+  position: relative;
+  flex: 1;
+  height: 0.4rem;
+  border-radius: 8px;
+}
+.ik-key b {
+  position: absolute;
+  width: 0.2rem;
+  top: -0.19rem;
+  bottom: -0.19rem;
+  background: var(--ik-ink);
+  box-shadow: 0 0 0 1px var(--ik-paper);
+  transform: translateX(-50%);
+}
+
+.ik-inline,
+.ik-linked {
+  font: inherit;
+  color: var(--ik-accent);
+  border: 0;
+  border-bottom: 1px dashed currentColor;
+  background: color-mix(in srgb, var(--ik-accent) 6%, transparent);
+  padding: 0 0.25em;
+  margin: 0 0.18em;
+  cursor: pointer;
+}
+.ik-linked:is(:hover, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--ik-accent) 15%, transparent);
+  border-bottom-style: solid;
+}
+.ik-inline {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: 0.45em;
+  white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--ik-accent) 23%, transparent);
+  border-radius: 2rem;
+  padding: 0 0.68em;
+  gap: 0.74em;
+  font: 650 0.97em/1.9 var(--ik-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.ik-inline input {
+  width: 5.4em;
+  margin: 0;
+  height: 2.15rem;
+  appearance: none;
+  background: transparent;
+  accent-color: var(--ik-accent);
+  cursor: ew-resize;
+}
+.ik-inline:focus-within,
+.ik-linked:focus-visible {
+  outline: 2px solid var(--ik-accent);
+  outline-offset: 3px;
+}
+/* One focus ring around the value and the track, including outside the blog. */
+.ik-inline:focus-within input:focus-visible {
+  outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ik-scene {
+    animation: ik-enter 290ms var(--ik-ease) both;
+  }
+  @keyframes ik-enter {
+    from {
+      opacity: 0.15;
+      transform: translateY(4px);
+    }
+  }
+}
+.ik-tool-mark {
+  flex: none;
+  vertical-align: middle;
+  width: 1.1em;
+  height: 1.1em;
+}
+.ik-experiment {
+  min-width: 0;
+}
+.ik-log,
+.ik-derive,
+.ik-predict,
+.ik-challenge,
+.ik-observation {
+  font: 500 0.92rem/1.72 var(--ik-font-sans);
+  color: var(--ik-ink);
+  font-variant-numeric: tabular-nums;
+}
+.ik-log {
+  container: ik-log / inline-size;
+  border-top: 1px solid var(--ik-line);
+  margin-top: 1.45rem;
+  padding-top: 1rem;
+}
+.ik-log-tools,
+.ik-reference-title,
+.ik-reference-title > div,
+.ik-log-tools [role="group"],
+.ik-predict-row,
+.ik-predict-row [role="group"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.85rem;
+}
+.ik-log-tools {
+  justify-content: space-between;
+}
+.ik-log-tools [role="group"] {
+  gap: 0.3rem;
+}
+.ik-log button,
+.ik-predict button,
+.ik-derive button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  border: 1px solid transparent;
+  padding: 0.38rem 0.84rem;
+  border-radius: var(--ik-radius-md);
+  color: var(--ik-ink);
+  background: transparent;
+  min-height: 2.38rem;
+  font: 600 0.85rem/1.4 var(--ik-font-sans);
+  white-space: nowrap;
+  transition:
+    background-color var(--ik-speed),
+    color var(--ik-speed),
+    border-color var(--ik-speed);
+}
+.ik-log button {
+  padding-inline: 0.66rem;
+}
+.ik-log-tools button[aria-label] {
+  width: 2.36rem;
+  border-radius: 50%;
+  border-color: var(--ik-line);
+}
+.ik-log button:enabled:hover,
+.ik-predict button:enabled:hover,
+.ik-derive button:enabled:hover {
+  background: color-mix(in srgb, var(--ik-accent) 9%, transparent);
+  color: var(--ik-accent);
+}
+.ik-log button:disabled,
+.ik-action:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.ik-predict button[aria-pressed="true"],
+.ik-predict button[aria-pressed="true"]:enabled:hover {
+  background: var(--ik-ink);
+  color: var(--ik-paper);
+  box-shadow: var(--ik-shadow-sm);
+}
+.ik-log .ik-log-compare button:first-child,
+.ik-derive button.ik-action {
+  background: color-mix(in srgb, var(--ik-accent) 7%, transparent);
+  color: var(--ik-accent);
+}
+.ik-log .ik-log-compare button:first-child:hover,
+.ik-derive button.ik-action:hover {
+  border-color: color-mix(in srgb, var(--ik-accent) 50%, transparent);
+}
+.ik-log-index,
+.ik-log-note,
+.ik-share-manual {
+  font: 550 0.8rem/1.65 var(--ik-font-mono);
+}
+.ik-log-index {
+  min-width: 6ch;
+  text-align: center;
+}
+.ik-log button[data-confirm="true"] {
+  color: var(--ik-neg);
+  border-color: currentColor;
+  background: var(--ik-paper);
+}
+.ik-log-note:not(:empty),
+.ik-share-manual {
+  display: block;
+  margin-top: 0.6rem;
+}
+.ik-share-manual input {
+  width: 100%;
+  border: 1px solid var(--ik-line);
+  background: var(--ik-paper);
+  padding: 0.55rem;
+}
+.ik-reference {
+  padding: 0.95rem 1.15rem 1.15rem;
+  border-radius: var(--ik-radius-lg);
+  background: color-mix(in srgb, var(--ik-accent) 4.5%, var(--ik-paper));
+  margin-bottom: 0.9rem;
+}
+.ik-reference-title {
+  gap: 0.3rem;
+}
+.ik-reference-title > div {
+  gap: 0.65rem;
+  margin-right: auto;
+  white-space: nowrap;
+}
+.ik-reference-title strong:last-of-type,
+.ik-reference dd strong {
+  color: var(--ik-accent);
+}
+.ik-reference dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.3rem), 1fr));
+  gap: 1.1rem;
+  margin: 0.72rem 0 0;
+}
+.ik-reference dt {
+  font-size: 0.79rem;
+  color: var(--ik-ink-muted);
+}
+.ik-reference dd {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  overflow-wrap: anywhere;
+  margin: 0.24rem 0 0;
+  font: 500 0.86rem/1.6 var(--ik-font-mono);
+}
+.ik-reference dd [aria-hidden] {
+  color: var(--ik-ink-muted);
+}
+.ik-predict {
+  margin-bottom: clamp(1.1rem, 2vw, 1.65rem);
+}
+.ik-predict-row > strong {
+  flex: 1 1 16rem;
+  font: 740 clamp(1.06rem, 1.5vw, 1.25rem)/1.6 var(--ik-font-serif);
+  text-wrap: pretty;
+}
+.ik-predict-row [role="group"] {
+  gap: 0.13rem;
+  padding: 0.21rem;
+  border-radius: 0.78rem;
+  background: color-mix(in srgb, var(--ik-ink) 5.5%, var(--ik-paper));
+}
+.ik-predict button.ik-action {
+  min-height: 2.75rem;
+  padding-inline: 1.15rem;
+  border: 1px solid var(--ik-line-strong);
+}
+.ik-predict button.ik-action:enabled {
+  background: var(--ik-accent);
+  color: var(--ik-paper);
+  border-color: transparent;
+}
+.ik-predict button.ik-action:enabled:hover {
+  background: var(--ik-ink);
+}
+.ik-explain {
+  margin: 0.8rem 0 0;
+  text-wrap: pretty;
+}
+.ik-explain b,
+.ik-observation b,
+.ik-challenge b {
+  color: var(--ik-accent);
+}
+.ik-observation {
+  display: flex;
+  align-items: baseline;
+  gap: 0.82rem;
+}
+.ik-observation b {
+  flex: none;
+  font-size: 0.88em;
+  letter-spacing: 0.05em;
+}
+.ik-observation strong {
+  font-weight: 730;
+  color: var(--ik-accent);
+}
+.ik-challenge {
+  margin-top: 1.55rem;
+  border-block: 1px solid var(--ik-line);
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem 1.3rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-block: 0.93rem;
+}
+.ik-challenge [role="status"] {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+.ik-challenge b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+}
+.ik-challenge[data-complete="true"] b {
+  color: var(--ik-data-4);
+}
+.ik-scope .ik-challenge details,
+.ik-scope details.ik-derive {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  transition: none;
+  backdrop-filter: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.ik-scope details.ik-derive {
+  margin-top: 1.12rem;
+}
+.ik-scope .ik-challenge details[open] {
+  flex-basis: 100%;
+}
+.ik-challenge details div {
+  padding: 0;
+  margin: 0.45rem 0 0.25rem 1.6rem;
+}
+.ik-scope :is(.ik-derive, .ik-challenge) summary {
+  display: flex;
+  gap: 0.52rem;
+  align-items: center;
+  color: var(--ik-accent);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 630;
+  letter-spacing: normal;
+  list-style: none;
+  padding: 0.25rem 0;
+  min-height: 2.1rem;
+}
+.ik-scope :is(.ik-derive, .ik-challenge) summary::-webkit-details-marker {
+  display: none;
+}
+.ik-scope :is(.ik-derive, .ik-challenge) summary::before {
+  content: none;
+}
+.ik-scope :is(.ik-derive, .ik-challenge) summary::after {
+  content: "";
+  width: 0.48rem;
+  height: 0.48rem;
+  mask: none;
+  opacity: 1;
+  flex: none;
+  background: none;
+  border: none;
+  border-bottom: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin: 0 0.22rem 0.25rem auto;
+}
+.ik-scope :is(.ik-derive, .ik-challenge) details[open] summary::after,
+.ik-scope .ik-derive[open] summary::after {
+  transform: rotate(225deg);
+  margin-bottom: -0.22rem;
+}
+.ik-derive ol {
+  padding: 0;
+  margin: 1rem 0;
+  list-style: none;
+}
+.ik-derive li {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0.95rem 0;
+}
+.ik-derive li > span {
+  flex: none;
+  padding: 0.36rem;
+  font: 600 0.76rem/1 var(--ik-font-mono);
+  color: var(--ik-accent);
+  border-bottom: 1.5px solid currentColor;
+}
+.ik-derive li strong {
+  font: 600 1rem/1.65 var(--ik-font-mono);
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .ik-log button,
+  .ik-predict button,
+  .ik-derive button,
+  .ik-scope :is(.ik-derive, .ik-challenge) summary {
+    min-height: 2.75rem;
+  }
+  .ik-log button {
+    padding-inline: 0.46rem;
+  }
+}
+@media (max-width: 38rem) {
+  .ik-predict-row > strong {
+    flex-basis: 100%;
+  }
+  .ik-predict-row {
+    gap: 0.7rem 0.5rem;
+  }
+  .ik-predict-row [role="group"] {
+    flex: 1 1 auto;
+  }
+  .ik-predict-row [role="group"] button {
+    flex: 1;
+    padding-inline: 0.42rem;
+  }
+  .ik-predict button.ik-action {
+    padding-inline: 0.76rem;
+    flex: auto;
+  }
+  .ik-challenge [role="status"] {
+    gap: 0.6rem;
+  }
+  .ik-challenge details:not([open]) {
+    margin-left: auto;
+  }
+}
+@container ik-log (max-width:42rem) {
+  .ik-log-tools [role="group"] {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ik-log button {
+    padding-inline: 0.35rem;
+  }
+  .ik-reference {
+    padding: 0.6rem 0.82rem 0.9rem;
+  }
+  .ik-reference dl {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.2rem), 1fr));
+    gap: 0.75rem;
+  }
+}
+@container ik-log (max-width:21rem) {
+  .ik-log button {
+    font-size: 0.78rem;
+    gap: 0.25rem;
+  }
+  .ik-log-tools [role="group"] {
+    gap: 0.1rem;
+  }
+  .ik-reference-title > div {
+    width: 100%;
+  }
+  .ik-reference dl {
+    grid-template-columns: 1fr;
+  }
+  .ik-reference dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .ik-reference dt {
+    flex: none;
+  }
+  .ik-reference dd {
+    justify-content: end;
+    text-align: right;
+  }
+  .ik-log-tools button[aria-label] {
+    width: 2.05rem;
+  }
+}
+@container ik-log (max-width:17rem) {
+  .ik-log-tools button:not([aria-label]) svg {
+    display: none;
+  }
+}
+@media print {
+  .ik-log-tools,
+  .ik-inline input,
+  .ik-predict .ik-action,
+  .ik-derive button {
+    display: none;
+  }
+}
+
+.ik-inline input::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ik-accent) 32%, transparent);
+}
+.ik-inline input::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.86rem;
+  height: 0.86rem;
+  margin-top: calc(1.5px - 0.43rem);
+  border-radius: 50%;
+  background: var(--ik-accent);
+  box-shadow: 0 0 0 2px var(--ik-paper);
+}
+.ik-inline input::-moz-range-track {
+  height: 3px;
+  background: color-mix(in srgb, var(--ik-accent) 32%, transparent);
+}
+.ik-inline input::-moz-range-thumb {
+  border: 2px solid var(--ik-paper);
+  border-radius: 50%;
+  background: var(--ik-accent);
+}
+.ik-log-note:empty {
+  display: none;
+}
+.ik-log [role="group"]:first-child button[aria-label] {
+  min-width: 2.1rem;
+}

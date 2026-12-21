@@ -1,4 +1,13 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  Experiment,
+  MatrixGrid,
+  Slider,
+  svgNumber,
+  useExperiment,
+  type ExperimentMetric,
+  type ExperimentSpec,
+} from "@kit";
 import Workspace from "../interactive/Workspace";
 import { attend, keys, sequence, words, hues, lane, sensitivity, type Vec, type Settings } from "./model";
 import "./essay.css";
@@ -45,19 +54,17 @@ function Range({
   step?: number;
 }) {
   return (
-    <label className="at-range">
-      <span>{name}</span>
-      <input
-        aria-label={name}
-        type="range"
-        value={v}
-        min={min}
-        max={max}
-        step={step}
-        onChange={(e) => set(+e.target.value)}
-      />
-      <output>{v.toFixed(2)}</output>
-    </label>
+    <Slider
+      className="at-range"
+      layout="inline"
+      label={name}
+      value={v}
+      min={min}
+      max={max}
+      step={step}
+      format={(n) => n.toFixed(2)}
+      onChange={set}
+    />
   );
 }
 function Choice({
@@ -156,6 +163,19 @@ function Weave({ mix }: { mix: number }) {
 }
 function Cover() {
   const [mix, set] = useState(0);
+  // A deep link may activate a chapter before React hydrates this island.
+  // Observe the reader's own menu rather than mutating server-rendered links.
+  const [chapter, setChapter] = useState(-1);
+  useEffect(() => {
+    const menu = document.querySelector(".ir-shell details");
+    if (!menu) return;
+    const links = Array.from(menu.querySelectorAll("[data-section]"));
+    const sync = () => setChapter(links.findIndex((link) => link.hasAttribute("aria-current")));
+    const observer = new MutationObserver(sync);
+    observer.observe(menu, { attributes: true, attributeFilter: ["aria-current"], subtree: true });
+    sync();
+    return () => observer.disconnect();
+  }, []);
   return (
     <div className="at at-cover not-prose">
       <div className="at-front">
@@ -173,7 +193,12 @@ function Cover() {
       </div>
       <nav aria-label="实验导航">
         {names.map((name, i) => (
-          <a key={name} href={"#at-" + (i === 7 ? "lab" : i + 1)}>
+          <a
+            key={name}
+            href={"#at-" + (i === 7 ? "lab" : i + 1)}
+            aria-current={chapter === i ? "step" : undefined}
+            className={i < chapter ? "ir-past" : undefined}
+          >
             <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <path d={icons[i]} />
             </svg>
@@ -340,38 +365,23 @@ function Values() {
   );
 }
 function Matrix({ options, pos, set }: { options: Settings; pos: number; set: (i: number) => void }) {
-  const matrix = sequence.map((i) => attend(i, options).weights);
+  const matrix = sequence.map((i) => {
+    const row = attend(i, options);
+    return row.weights.map((weight, j) => (row.logits[j] === -Infinity ? null : weight));
+  });
   return (
-    <div className="at-grid">
-      <div>
-        <span>↓ Q</span>
-        {words.map((w) => (
-          <span key={w}>{w}</span>
-        ))}
-      </div>
-      {words.map((word, i) => (
-        <button
-          key={word}
-          aria-pressed={pos === i}
-          onClick={() => set(i)}
-          aria-label={word + " 的注意力行：" + matrix[i].map(pct).join("、")}
-        >
-          <span>{word}</span>
-          {matrix[i].map((a, j) => (
-            <span
-              key={j}
-              className={a === 0 ? "at-blocked" : ""}
-              style={{
-                backgroundColor: `color-mix(in srgb, var(--at-accent) ${a > 0.35 ? 78 + 22 * a : a * 92}% ,var(--at-paper))`,
-                color: a > 0.35 ? "var(--at-paper)" : "inherit",
-              }}
-            >
-              {a === 0 ? "—" : pct(a)}
-            </span>
-          ))}
-        </button>
-      ))}
-    </div>
+    <MatrixGrid
+      className="at-grid ik-scope"
+      label="注意力矩阵，选择查询行"
+      rows={words}
+      cols={words}
+      values={matrix}
+      max={1}
+      cornerLabel="↓ Q"
+      blockedLabel="—"
+      activeRow={pos}
+      onSelectRow={set}
+    />
   );
 }
 function Mask() {
@@ -436,8 +446,8 @@ function Derivative() {
   const [j, select] = useState(0),
     [bump, set] = useState(0.1);
   const { derivative, actual, estimate } = sensitivity(j, bump);
-  const X = (s: number) => 186 + s * 74,
-    Y = (v: number) => 142 - 115 * v;
+  const X = (s: number) => svgNumber(186 + s * 74),
+    Y = (v: number) => svgNumber(142 - 115 * v);
   return (
     <Pair
       left={
@@ -491,84 +501,122 @@ function Derivative() {
     </Pair>
   );
 }
+type AttentionInputs = { pos: number; mix: number; temperature: number; mask: number; omit: number };
+const attentionSpec: ExperimentSpec<AttentionInputs> = {
+  id: "at-lab",
+  revision: 1,
+  defaults: { pos: 3, mix: 0, temperature: 1, mask: 0, omit: -1 },
+  normalize({ pos, mix, temperature, mask, omit }) {
+    const bound = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
+    const row = bound(Math.round(pos), 0, words.length - 1);
+    const causal = mask === 1;
+    const col = Math.round(omit);
+    const canOmit = col >= 0 && col < words.length && (!causal || (row > 0 && col <= row));
+    return {
+      pos: row,
+      mask: Number(causal),
+      omit: canOmit ? col : -1,
+      mix: bound(Math.round(mix * 100) / 100, 0, 1),
+      temperature: bound(Math.round(temperature * 20) / 20, 0.25, 3),
+    };
+  },
+};
+const attentionMetrics: ExperimentMetric<AttentionInputs>[] = [
+  { label: "查询词", value: (p) => words[p.pos] },
+  { label: "它 · 偏移", value: (p) => p.mix },
+  { label: "温度", value: (p) => p.temperature },
+  { label: "可见范围", value: (p) => (p.mask ? "因果" : "双向") },
+  { label: "屏蔽", value: (p) => words[p.omit] ?? "无" },
+  {
+    label: "输出向量",
+    value: (p) => pair(attend(p.pos, { ...p, causal: !!p.mask }).out),
+    raw: (p) => attend(p.pos, { ...p, causal: !!p.mask }).out,
+  },
+];
+
 function Lab() {
-  const [pos, set] = useState(3),
-    [mix, slide] = useState(0),
-    [temperature, heat] = useState(1),
-    [mask, toggle] = useState(0),
-    [omit, remove] = useState(-1);
+  const session = useExperiment(attentionSpec);
+  const { pos, mix, temperature, mask, omit } = session.current;
+  const { patch } = session;
   const options = { mix, temperature, causal: !!mask };
   const baseline = attend(pos, options);
   const row = attend(pos, { ...options, omit });
-  function reset() {
-    set(3);
-    slide(0);
-    heat(1);
-    toggle(0);
-    remove(-1);
-  }
   return (
-    <div className="at-lab">
-      <div className="at-strip">
-        <Range name="它 · 偏移 t" v={mix} set={slide} />
-        <Range name="温度 T" min={0.25} max={3} step={0.05} v={temperature} set={heat} />
-        <Choice
-          items={["双向", "因果"]}
-          name="遮罩"
-          index={mask}
-          set={(i) => {
-            toggle(i);
-            remove(-1);
-          }}
-        />
-        <button onClick={reset}>复位</button>
-      </div>
-      <div className="at-pair">
-        <div className="at-chart">
-          <h3>原始矩阵　·　点选查询行</h3>
-          <Matrix
-            options={options}
-            pos={pos}
+    <Experiment session={session} metrics={attentionMetrics}>
+      <div className="at-lab">
+        <div className="at-strip">
+          <Range name="它 · 偏移 t" v={mix} set={(v) => patch({ mix: v }, "mix")} />
+          <Range
+            name="温度 T"
+            min={0.25}
+            max={3}
+            step={0.05}
+            v={temperature}
+            set={(v) => patch({ temperature: v }, "temperature")}
+          />
+          <Choice
+            items={["双向", "因果"]}
+            name="遮罩"
+            index={mask}
             set={(i) => {
-              set(i);
-              remove(-1);
+              patch({ mask: i, omit: -1 });
             }}
           />
+          <button onClick={() => patch(attentionSpec.defaults)}>复位</button>
         </div>
-        <div className="at-chart">
-          <h3>「{words[pos]}」这一行　·　细线标记原权重</h3>
-          <Bars row={row} before={baseline} />
+        <div className="at-pair">
+          <div className="at-chart">
+            <h3>原始矩阵　·　点选查询行</h3>
+            <Matrix
+              options={options}
+              pos={pos}
+              set={(i) => {
+                patch({ pos: i, omit: -1 });
+              }}
+            />
+          </div>
+          <div className="at-chart">
+            <h3>「{words[pos]}」这一行　·　细线标记原权重</h3>
+            <div className="at-weight-scale" aria-hidden="true">
+              <span>0</span>
+              <span>25</span>
+              <span>50</span>
+              <span>75</span>
+              <span>100%</span>
+            </div>
+            <Bars row={row} before={baseline} />
+          </div>
         </div>
+        <div className="at-strip">
+          <label>
+            仅在本行屏蔽　
+            <select value={omit} onChange={(e) => patch({ omit: +e.target.value })}>
+              <option value="-1">不屏蔽</option>
+              {words.map((w, j) => (
+                <option key={j} value={j} disabled={!!mask && (j > pos || pos === 0)}>
+                  {w}
+                </option>
+              ))}
+            </select>
+          </label>
+          <output>原值 {pair(baseline.out)}</output>
+          <output aria-live="polite">新值 {pair(row.out)}</output>
+        </div>
+        <p className="at-explain">
+          {omit < 0
+            ? mask && !pos
+              ? "只剩当前位置，不能再屏蔽。请选择下一行。"
+              : "选一个来源，比较屏蔽前后的输出。"
+            : "移除「" +
+              words[omit] +
+              "」的 " +
+              pct(baseline.weights[omit]) +
+              " 后，其余可见权重都乘以 " +
+              (1 / (1 - baseline.weights[omit])).toFixed(3) +
+              "。"}
+        </p>
       </div>
-      <div className="at-strip">
-        <label>
-          仅在本行屏蔽　
-          <select value={omit} onChange={(e) => remove(+e.target.value)}>
-            <option value="-1">不屏蔽</option>
-            {words.map((w, j) => (
-              <option key={j} value={j} disabled={!!mask && (j > pos || pos === 0)}>
-                {w}
-              </option>
-            ))}
-          </select>
-        </label>
-        <output>原值 {pair(baseline.out)}</output>
-        <output aria-live="polite">新值 {pair(row.out)}</output>
-      </div>
-      <p className="at-explain">
-        {omit < 0
-          ? mask && !pos
-            ? "只剩当前位置，不能再屏蔽。请选择下一行。"
-            : "选一个来源，比较屏蔽前后的输出。"
-          : "移除「" +
-            words[omit] +
-            "」的 " +
-            pct(baseline.weights[omit]) +
-            " 后，其余可见权重都乘以 " +
-            (1 / (1 - baseline.weights[omit])).toFixed(3) +
-            "。"}
-      </p>
-    </div>
+    </Experiment>
   );
 }
 const views = [Projection, Normalize, Values, Mask, Position, Heads, Derivative];

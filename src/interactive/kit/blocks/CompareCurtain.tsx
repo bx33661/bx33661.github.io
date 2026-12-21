@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
+import { ToolMark } from "../primitives/ToolMark.js";
 
 export interface CompareCurtainProps {
   before: ReactNode;
@@ -35,10 +36,7 @@ export function CompareCurtain({
   }
 
   return (
-    <div
-      className={["ik-curtain", className].filter(Boolean).join(" ")}
-      style={{ aspectRatio } as CSSProperties}
-    >
+    <div className={["ik-curtain", className].filter(Boolean).join(" ")} style={{ aspectRatio } as CSSProperties}>
       <div className="ik-curtain-layer">{after}</div>
       <div
         className="ik-curtain-layer ik-curtain-layer--before"
@@ -51,7 +49,9 @@ export function CompareCurtain({
       {afterLabel && <span className="ik-curtain-badge ik-curtain-badge--after">{afterLabel}</span>}
 
       <div className="ik-curtain-divider" style={{ left: `${pct}%` }} aria-hidden="true">
-        <span className="ik-curtain-handle">↔</span>
+        <span className="ik-curtain-handle">
+          <ToolMark name="split" />
+        </span>
       </div>
 
       <input

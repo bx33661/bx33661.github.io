@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import { ToolMark } from "./ToolMark.js";
 
 export interface WorkspaceProps {
   id: string;
@@ -13,8 +14,8 @@ export interface WorkspaceProps {
 export function Workspace({
   id,
   title,
-  expandLabel = "全屏实验室 ⛶",
-  collapseLabel = "退出全屏 ×",
+  expandLabel = "全屏实验室",
+  collapseLabel = "退出全屏",
   className,
   children,
 }: WorkspaceProps) {
@@ -60,6 +61,7 @@ export function Workspace({
       <div className="ik-workhead">
         <strong>{title}</strong>
         <button type="button" className="ik-btn" ref={trigger} onClick={toggle}>
+          <ToolMark name={full ? "collapse" : "expand"} />
           {full ? collapseLabel : expandLabel}
         </button>
       </div>

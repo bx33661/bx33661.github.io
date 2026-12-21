@@ -105,6 +105,7 @@ const ogImagePath = resolvePostOgImagePath(post, postSlug, locale);
 const ogImage = ogImagePath ? new URL(ogImagePath, Astro.url.origin).href : undefined;
 
 const layoutProps = {
+  noindex: !!post.data.draft,
   title: `${title} | ${SITE.title}`,
   author,
   description,
@@ -150,6 +151,7 @@ const nextPost =
     <!-- Post header section -->
     <header class="post-header">
       <p class="post-kicker" data-pagefind-ignore>
+        {post.data.draft && <strong>本地草稿 · </strong>}
         <span aria-hidden="true"></span>{interactive ? (locale === "en" ? "INTERACTIVE ESSAYS" : "INTERACTIVE / 交互视界") : t.writing}
       </p>
       <h1

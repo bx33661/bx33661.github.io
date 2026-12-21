@@ -12,7 +12,7 @@ import { labs, paths } from "./routes";
 import Experiment from "./Experiment";
 import Plate from "./Plate.astro";
 import "./collection.css";
-import { formatDialReadout, getDial } from "@/interactive/catalog/registry";
+import { formatDialReadout, getDial, getLabAnchor, resolveCover } from "@/interactive/catalog/registry";
 
 const locale = localeFromPath(Astro.url.pathname);
 const en = locale === "en";
@@ -26,12 +26,15 @@ const essays = (await getAllPostSlugs(locale))
   .flatMap(({ slug, post }) => {
     const info = post.data.interactive;
     if (!info) return [];
+    const cover = resolveCover(info.cover, slug);
     const topic = topics.get(info.category) ?? info.category;
     return [
       {
         ...info,
         topic,
-        dial: getDial(info.cover),
+        cover,
+        lab: getLabAnchor(cover, info.lab),
+        dial: getDial(cover),
         label: info.label ?? post.data.title,
         caption: info.caption ?? post.data.description,
         keywords: [post.data.title, ...post.data.tags, info.category].join(" "),
@@ -262,8 +265,8 @@ const topicLabel = en ? "All topics" : "全部主题";
                   <a class="ie-back" hidden>
                     {en ? "Resume" : "接着读"} →
                   </a>
-                  {labs[item.cover] && (
-                    <a href={item.href + "#" + labs[item.cover]}>{en ? "Open lab" : "进入实验室"} ↗</a>
+                  {item.lab && (
+                    <a href={item.href + "#" + item.lab}>{en ? "Open lab" : "进入实验室"} ↗</a>
                   )}
                 </div>
               </article>

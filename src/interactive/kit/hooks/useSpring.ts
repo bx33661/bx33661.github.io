@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { stepSpring, type SpringConfig } from "../math/spring";
-import { useReducedMotion } from "./useReducedMotion";
+import { stepSpring, type SpringConfig } from "../math/spring.js";
+import { useReducedMotion } from "./useReducedMotion.js";
 
 /**
  * Physics-driven spring interpolation hook for smooth preset/value transitions.

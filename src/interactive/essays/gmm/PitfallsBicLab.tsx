@@ -10,6 +10,7 @@ import {
   SvgStage,
   Toggle,
   createPlot,
+  svgNumber,
 } from "@kit";
 import { BAY_POINTS, eigenEllipse, evaluateModelSelection, type GaussianComponent } from "./model";
 import "./gmm.css";
@@ -87,11 +88,12 @@ export default function PitfallsBicLab() {
 
               {BAY_POINTS.map((pt, i) => {
                 const s = plot.toScreen(pt.x, pt.y);
-                return <circle key={i} cx={s.x} cy={s.y} r="2.7" fill="var(--ik-ink-muted)" opacity="0.45" />;
+                return <circle key={i} cx={svgNumber(s.x)} cy={svgNumber(s.y)} r="2.7" fill="var(--ik-ink-muted)" opacity="0.45" />;
               })}
 
               {displayComponents.map((comp, idx) => {
-                const c = plot.toScreen(comp.mx, comp.my);
+                const point = plot.toScreen(comp.mx, comp.my);
+                const c = { x: svgNumber(point.x), y: svgNumber(point.y) };
                 const eig = eigenEllipse(comp.cov);
                 const color =
                   collapseDemo && idx === displayComponents.length - 1
@@ -104,9 +106,9 @@ export default function PitfallsBicLab() {
                         key={mult}
                         cx={c.x}
                         cy={c.y}
-                        rx={Math.max(3, eig.rx * mult * pxPerX)}
-                        ry={Math.max(3, eig.ry * mult * pxPerY)}
-                        transform={`rotate(${-eig.angleDeg} ${c.x} ${c.y})`}
+                        rx={svgNumber(Math.max(3, eig.rx * mult * pxPerX))}
+                        ry={svgNumber(Math.max(3, eig.ry * mult * pxPerY))}
+                        transform={`rotate(${svgNumber(-eig.angleDeg)} ${c.x} ${c.y})`}
                         fill={color}
                         fillOpacity={mult === 1 ? 0.14 : 0.04}
                         stroke={color}
