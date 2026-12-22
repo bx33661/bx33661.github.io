@@ -1,0 +1,4 @@
+interface:
+  display_name: "交互视界 · 文章设计与排版"
+  short_description: "编排无框交互封面、左右交替的滚动图解与可验证的文章实验室"
+  default_prompt: "用 $interactive-essay 设计或改进这篇交互视界文章，检查封面、滚动图文、实验数据和移动端体验。"

@@ -36,7 +36,9 @@ export function useReadingStep(onStepChange?: (step: number) => void, stepCount?
     const readLine = () => {
       const rect = chart.getBoundingClientRect();
       // Stacked layouts read immediately below the pinned figure.
-      const stacked = steps[0].getBoundingClientRect().left < rect.right - 1;
+      // In a two-column story the text can sit on either side of the chart.
+      const copy = steps[0].getBoundingClientRect();
+      const stacked = copy.left < rect.right - 1 && copy.right > rect.left + 1;
       const line = stacked
         ? Math.max(
             window.innerHeight * 0.47,
