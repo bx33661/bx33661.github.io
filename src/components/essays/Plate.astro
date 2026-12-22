@@ -1,9 +1,11 @@
 ---
+import RangePlate from "@/interactive/essays/optimizers/RangePlate";
 import { samples, cell, colors, hubs, nearest } from "../kmeans/model";
 import { train as nights } from "../logistic/model";
 import { cutoff } from "./dials";
 import { cloud } from "../pca/model";
 import { attend, ribbon, hues, lane } from "../attention/model";
+import { HERO_POINTS as PERC_POINTS, HERO_TRACE as PERC_TRACE, clipHyperplaneToBox as clipPerc, weightNorm as percNorm } from "@/interactive/essays/perceptron/model";
 interface Props {
   kind: string;
   seed: string;
@@ -17,6 +19,8 @@ const builtinKinds = new Set([
   "pca",
   "kmeans",
   "gmm",
+  "optimizers",
+  "perceptron",
   "neural",
   "descent",
   "trees",
@@ -46,9 +50,28 @@ const columns = [2, 5, 6, 5, 1].map((n, i) =>
   Array.from({ length: n }, (_, j) => ({ x: 58 + i * 131, y: 208 + (j - (n - 1) / 2) * Math.min(94, 286 / n) })),
 );
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const percFinal = PERC_TRACE.steps[PERC_TRACE.steps.length - 1];
+const percClip = clipPerc(percFinal.w, [-3.8, 3.8], [-2.5, 2.5]);
+const percToSvg = (x: number, y: number) => ({
+  x: 40 + ((x + 3.8) / 7.6) * 560,
+  y: 360 - ((y + 2.5) / 5.0) * 320,
+});
+const percHalfPoints = percClip.positivePoly
+  .map((p) => {
+    const s = percToSvg(p.x, p.y);
+    return `${s.x.toFixed(1)},${s.y.toFixed(1)}`;
+  })
+  .join(" ");
+const percLineA = percClip.line ? percToSvg(percClip.line[0].x, percClip.line[0].y) : { x: 40, y: 360 };
+const percLineB = percClip.line ? percToSvg(percClip.line[1].x, percClip.line[1].y) : { x: 600, y: 40 };
+const percOrigin = percToSvg(0, 0);
+const percN = percNorm(percFinal.w) || 1;
+const percNormalTip = percToSvg((percFinal.w.w1 / percN) * 1.15, (percFinal.w.w2 / percN) * 1.15);
+const percArrowId = "perc-arrow-" + index;
 ---
 
 <svg viewBox="0 0 640 400" aria-hidden="true" class="ie-art" fill="none">
+  {kind === "optimizers" && <RangePlate small />}
   {
     kind === "attention" && (
       <>
@@ -488,6 +511,77 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
         ].map(([x, y, fill]) => (
           <circle cx={x} cy={y} r="5" fill={String(fill)} stroke="#fbfaf7" stroke-width="1.6" />
         ))}
+      </>
+    )
+  }
+  {
+    kind === "perceptron" && (
+      <>
+        <defs>
+          <marker id={percArrowId} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 1.5L8.5 5L1 8.5Z" fill="#c85a17" />
+          </marker>
+        </defs>
+        <rect width="640" height="400" fill="#f5f1e8" />
+        <g stroke="#1e4b8f" opacity=".13" stroke-width="1">
+          {range(9).map((i) => (
+            <path d={`M0 ${40 + i * 40}H640`} />
+          ))}
+          {range(13).map((i) => (
+            <path d={`M${40 + i * 48} 0V400`} />
+          ))}
+        </g>
+        <polygon data-perc-half points={percHalfPoints} fill="#1e4b8f" fill-opacity=".11" />
+        <line
+          data-perc-line
+          x1={percLineA.x.toFixed(1)}
+          y1={percLineA.y.toFixed(1)}
+          x2={percLineB.x.toFixed(1)}
+          y2={percLineB.y.toFixed(1)}
+          stroke="#1e4b8f"
+          stroke-width="3.6"
+          stroke-linecap="round"
+        />
+        <line
+          data-perc-normal
+          x1={percOrigin.x.toFixed(1)}
+          y1={percOrigin.y.toFixed(1)}
+          x2={percNormalTip.x.toFixed(1)}
+          y2={percNormalTip.y.toFixed(1)}
+          stroke="#c85a17"
+          stroke-width="3.2"
+          stroke-linecap="round"
+          marker-end={`url(#${percArrowId})`}
+        />
+        <circle cx={percOrigin.x.toFixed(1)} cy={percOrigin.y.toFixed(1)} r="4" fill="#172336" />
+        <circle
+          data-perc-active
+          cx={percOrigin.x.toFixed(1)}
+          cy={percOrigin.y.toFixed(1)}
+          r="18"
+          fill="none"
+          stroke="#c85a17"
+          stroke-width="2.6"
+          stroke-dasharray="5 4"
+          opacity="0"
+        />
+        {PERC_POINTS.map((pt) => {
+          const s = percToSvg(pt.x, pt.y);
+          return pt.label === 1 ? (
+            <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r="6.5" fill="#1e4b8f" stroke="#fdfbf6" stroke-width="2.2" />
+          ) : (
+            <rect
+              x={(s.x - 5.5).toFixed(1)}
+              y={(s.y - 5.5).toFixed(1)}
+              width="11"
+              height="11"
+              transform={`rotate(45 ${s.x.toFixed(1)} ${s.y.toFixed(1)})`}
+              fill="#c85a17"
+              stroke="#fdfbf6"
+              stroke-width="2.2"
+            />
+          );
+        })}
       </>
     )
   }

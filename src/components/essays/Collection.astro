@@ -6,6 +6,7 @@ import Footer from "@/components/Footer.astro";
 import { SITE } from "@/config";
 import { localeFromPath, localizedPath } from "@/i18n";
 import { getAllPostSlugs } from "@/lib/data-utils";
+import Wave from "./Wave.astro";
 import Atlas from "./Atlas.astro";
 import Observatory from "./Observatory";
 import { labs, paths } from "./routes";
@@ -20,6 +21,7 @@ const title = en ? "Interactive Essays" : "交互视界";
 const description = en ? "Explore ideas through diagrams you can change." : "用可以触碰的图形，探索复杂的知识。";
 const topics = new Map([
   ["machine-learning", en ? "Machine learning" : "机器学习"],
+  ["deep-learning", en ? "Deep learning" : "深度学习"],
   ["security", en ? "Web security" : "网络安全"],
 ]);
 const essays = (await getAllPostSlugs(locale))
@@ -73,22 +75,71 @@ const topicLabel = en ? "All topics" : "全部主题";
   <main id="main-content" class="ie-page" data-en={en}>
     <essay-gallery>
       <div class="ie-edition">
-        <h1>{en ? "Interactive " : "交互"}<em>{en ? "Essays" : "视界"}</em></h1>
-        <span>{en ? "BX / VISUAL JOURNAL" : "INTERACTIVE ESSAYS"}</span>
-        <i></i>
-        {
-          trails.length > 0 && (
-            <a class="ax-jump" href="#atlas">
-              知识地图 ↓
-            </a>
-          )
-        }
-        {exhibits.length > 0 && <a href="#collection">作品图鉴　{fmt(essays.length)} ↓</a>}
+        <div class="ie-intro">
+          <div class="ie-kicker">
+            <svg
+              width="27"
+              height="24"
+              viewBox="-14 -12 28 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              {[0, 60, 120].map((angle) => <ellipse rx="12" ry="4.6" transform={`rotate(${angle})`} />)}
+            </svg>
+            {en ? "BX / VISUAL JOURNAL" : "INTERACTIVE ESSAYS"}
+          </div>
+          <h1>{en ? "Interactive " : "交互"}<em>{en ? "Essays" : "视界"}</em></h1>
+          <p>{en ? description : "拖动图形，调整参数，看懂算法如何运作。"}</p>
+          {
+            (exhibits.length > 0 || trails.length > 0) && (
+              <nav aria-label="探索交互视界">
+                {exhibits.length > 0 && (
+                  <a href="#featured">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 3h8M10 3v6L4 19q-1 2 1.5 2h13q2.5 0 1.5-2L14 9V3M7 14h10" />
+                    </svg>
+                    精选实验
+                  </a>
+                )}
+                {trails.length > 0 && (
+                  <a href="#atlas">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16" />
+                    </svg>
+                    知识地图
+                  </a>
+                )}
+              </nav>
+            )
+          }
+        </div>
+        <Wave en={en} />
       </div>
       <a hidden class="ie-return"><span>{en ? "Resume" : "继续上次阅读"}</span><b></b> ↗</a>
       {
         exhibits.length > 0 && (
-          <section class="ie-feature" aria-label="精选实验">
+          <section id="featured" class="ie-feature" aria-label="精选实验">
             {exhibits.length > 1 && (
               <div class="ie-switch" role="group" aria-label="切换精选实验">
                 <span>本期精选</span>
@@ -105,10 +156,13 @@ const topicLabel = en ? "All topics" : "全部主题";
                 {e.cover === "descent" ? (
                   <Experiment href={e.href} lab={e.href + "#" + labs.descent} client:visible />
                 ) : (
-                  <Observatory href={e.href} lab={e.href + "#" + labs.logistic} client:load />
+                  <Observatory href={e.href} lab={e.href + "#" + labs.logistic} client:visible />
                 )}
               </div>
             ))}
+            <a class="ie-close" href="#collection">
+              收起，返回作品目录 ↑
+            </a>
           </section>
         )
       }
@@ -144,12 +198,44 @@ const topicLabel = en ? "All topics" : "全部主题";
                 ))}
               </nav>
             ))}
+            <a class="ie-close" href="#collection">
+              收起，返回作品目录 ↑
+            </a>
           </section>
         )
       }
       <section id="collection" aria-label={en ? "Essay collection" : "文章目录"}>
         <div class="ie-line">
-          <h2>{en ? "Collection" : "作品图鉴"}<sup aria-live="polite">{fmt(essays.length)}</sup></h2>
+          <h2 class="sr-only">{en ? "Collection" : "作品图鉴"}</h2>
+          <div class="ie-tabs" role="group" aria-label={topicLabel}>
+            <button aria-pressed="true" data-filter="">
+              {en ? "All essays" : "全部作品"}
+              <small>{essays.length}</small>
+            </button>
+            {
+              groups.size > 1 &&
+                Array.from(groups.keys())
+                  .slice(0, 4)
+                  .map((topic) => (
+                    <button data-filter={topic} aria-pressed="false">
+                      {topic}
+                    </button>
+                  ))
+            }
+            {
+              groups.size > 4 && (
+                <select aria-label={topicLabel}>
+                  <option value="">{topicLabel}</option>
+                  {Array.from(groups).map(([topic, n]) => (
+                    <option value={topic}>
+                      {topic} · {n}
+                    </option>
+                  ))}
+                </select>
+              )
+            }
+          </div>
+          <span class="sr-only" role="status" data-count></span>
           <div class="ie-tools" data-compact={essays.length <= 1}>
             <label class="ie-query">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
@@ -178,39 +264,6 @@ const topicLabel = en ? "All topics" : "全部主题";
             </button>
           </div>
         </div>
-        {
-          groups.size > 1 && (
-            <div class="ie-tabs">
-              <button aria-pressed="true" data-filter="">
-                {en ? "All" : "全部"} <small>{essays.length}</small>
-              </button>
-              {Array.from(groups)
-                .slice(0, 4)
-                .map(([topic, n]) => (
-                  <button data-filter={topic} aria-pressed="false">
-                    {topic} <small>{n}</small>
-                  </button>
-                ))}
-              {groups.size > 4 && (
-                <select aria-label={topicLabel}>
-                  <option value="">{topicLabel}</option>
-                  {Array.from(groups).map(([topic, n]) => (
-                    <option value={topic}>
-                      {topic} · {n}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-          )
-        }
-        <p class="ie-guide" hidden>
-          {
-            en
-              ? "Adjust the sliders to explore each cover. Select a title to read."
-              : "动一动封面下方的滑杆，先做个小实验。"
-          }
-        </p>
         <div class="ie-grid">
           {
             essays.map((item, i) => (
@@ -229,8 +282,6 @@ const topicLabel = en ? "All topics" : "全部主题";
                   <div class="ie-cover">
                     <Plate kind={item.cover} index={i} seed={item.href} />
                     <span class="ie-note" hidden />
-                    <span class="ie-index">FIG. {fmt(i + 1)}</span>
-                    {item.featured && <span class="ie-pick">{en ? "Featured" : "本期精选"}</span>}
                   </div>
                 </a>
                 {item.dial && item.cover !== "auto" && (
@@ -249,6 +300,7 @@ const topicLabel = en ? "All topics" : "全部主题";
                 )}
                 <a href={item.href} class="ie-meta">
                   <div class="ie-topic">
+                    {item.featured && <span aria-label={en ? "Featured" : "精选"}>✦</span>}
                     {item.topic}
                     <i />
                     {item.subtitle?.toUpperCase() ?? item.date}
@@ -265,9 +317,7 @@ const topicLabel = en ? "All topics" : "全部主题";
                   <a class="ie-back" hidden>
                     {en ? "Resume" : "接着读"} →
                   </a>
-                  {item.lab && (
-                    <a href={item.href + "#" + item.lab}>{en ? "Open lab" : "进入实验室"} ↗</a>
-                  )}
+                  {item.lab && <a href={item.href + "#" + item.lab}>{en ? "Open lab" : "进入实验室"} ↗</a>}
                 </div>
               </article>
             ))

@@ -1,0 +1,394 @@
+---
+interactive:
+  category: deep-learning
+  cover: perceptron
+  lab: "perc-lab"
+  subtitle: "The Perceptron"
+  label: "感知机"
+  caption: "分对了不动，分错了把法向量掰向错点。一条最朴素的规则，为什么必然收敛，又为何折戟于异或？"
+  order: -5
+  featured: false
+title: "感知机：深度学习的第一块基石"
+description: "1958 年没有 GPU，只有电动机拧动电位器。一条「分错就掰一下」的朴素规则，为何只要数据线性可分就必然在有限步内停下？动手拆解超平面几何、Novikoff 收敛定理、Gram 对偶矩阵与 XOR 破壁。"
+date: 2026-12-21
+slug: visual-perceptron
+tags:
+  - "深度学习"
+  - "感知机"
+  - "神经网络"
+  - "线性分类"
+  - "Novikoff定理"
+authors:
+  - "bx"
+draft: false
+evergreen: true
+---
+
+import HeroPerceptron from "@/interactive/essays/perceptron/HeroPerceptron";
+import GeometryLab from "@/interactive/essays/perceptron/GeometryLab";
+import UpdateRuleLab from "@/interactive/essays/perceptron/UpdateRuleLab";
+import NovikoffLab from "@/interactive/essays/perceptron/NovikoffLab";
+import DualGramLab from "@/interactive/essays/perceptron/DualGramLab";
+import XorBridgeLab from "@/interactive/essays/perceptron/XorBridgeLab";
+import PerceptronPlayground from "@/interactive/essays/perceptron/PerceptronPlayground";
+
+<HeroPerceptron client:load />
+
+把封面下方的 **「更新步数」** 滑杆从 `收敛解` 拉回 `起点`，再点一下 **「播放」**。
+
+一开始，这条分界线错得离谱——`16` 个样本一个都没分对（`16/16` 全部标红）。但你什么全局梯度也没算，只是每逢撞见一个分错的点，就把那根琥珀色的法向量 $w$ 朝错点方向轻轻掰一点点。**仅仅 9 次局部修补之后，整条直线就稳稳停在了两团样本之间，再也不动了。**
+
+1958 年，康奈尔航空实验室的心理学家 Frank Rosenblatt 把这套规则焊进了一台真实机器——**Mark I 感知机**。它没有显卡，甚至没有数字内存，而是用 400 个光敏电阻接上几十台小型电动机，每分错一张字母卡片，电机就物理拧动电位器旋钮来改写权重。
+
+就是这台笨重的模拟机器，埋下了今天整个深度学习的基因。但它也立刻抛出了三个绕不开的深层问题：
+
+1. **它从不全局看一眼所有样本，只盯着当下那一个错点修补——为什么不会顾此失彼、越改越乱？**（Novikoff 收敛定理）
+2. **如果把权重拆成“每个样本被用来纠偏了多少次”，数据本身竟能从公式里完全消失？**（对偶形式与核技巧的伏笔）
+3. **既然如此优雅，为什么面对只有 4 个点的异或（XOR）开关，它会永无止境地来回震荡，甚至在 1969 年把人工智能推入第一次寒冬？**
+
+---
+
+## 01　从电位器到超平面：权重到底画出了什么？
+
+1943 年，McCulloch 和 Pitts 提出了最早的人工神经元模型（M-P 神经元），但它的权重是工程师手工写死的。Rosenblatt 的突破在于让权重变得**可学习**。给定输入特征 $x \in \mathbb{R}^d$、权重 $w \in \mathbb{R}^d$ 与偏置 $b \in \mathbb{R}$，感知机只做两件事——先算线性加权和，再过一道硬阈值阶跃函数：
+
+$$
+f(x) = \operatorname{sign}(w^\top x + b) =
+\begin{cases}
++1, & w^\top x + b \ge 0, \\
+-1, & w^\top x + b < 0.
+\end{cases}
+$$
+
+在二维平面上，方程 $w_1 x_1 + w_2 x_2 + b = 0$ 是一条直线；在更高维空间里，它是一个把空间一分为二的**超平面（Hyperplane）**。这里面有三个经常被忽略、却决定后续所有推导的几何事实：
+
+- **$w$ 永远垂直于分界线**，并且指向判为 $+1$ 的正半空间。任取分界线上两点 $x_a, x_b$，两式相减立得 $w^\top (x_a - x_b) = 0$。
+- **偏置 $b$ 只管平移，不管旋转**。原点到分界线的有符号距离恰好是 $b / \|w\|$；当 $b = 0$ 时，分界线必过原点。
+- **尺度不变性陷阱**：把 $(w, b)$ 同时乘以任意正数 $\lambda > 0$，分界线 $w^\top x + b = 0$ 纹丝不动，但原始打分（函数间隔）$z = w^\top x + b$ 会被放大 $\lambda$ 倍。真正衡量点到超平面真实 clearance 的，是除以法向量模长后的**几何距离**：
+
+$$
+d(x) = \frac{w^\top x + b}{\|w\|}.
+$$
+
+拖动下面画布里的蓝色箭头 **$w$** 和琥珀色探测点 **$x$**，再点一下 **「同乘 2×」** 按钮，亲眼看看原始打分 $z$ 与几何距离 $d$ 的反差。
+
+<GeometryLab client:visible />
+
+记住这个「除以 $\|w\|$」的动作。在 [逻辑回归](/blog/visual-logistic-regression/) 里，把 $z$ 塞进 Sigmoid 时，缩放 $\|w\|$ 会改变概率的陡峭程度；而在硬阈值感知机里，缩放 $\|w\|$ 对分类边界毫无影响——这也是下一节「学习率 $\eta$ 在零初始化下并不改变收敛步数」的根本原因。
+
+---
+
+## 02　错一次，掰一次：纠错规则与次梯度本质
+
+如果一条分界线已经把样本 $x_i$ 分对了，就有 $y_i (w^\top x_i + b) > 0$；一旦分错，真实标签 $y_i \in \{+1, -1\}$ 与打分 $z_i$ 异号，满足 $y_i (w^\top x_i + b) \le 0$。
+
+怎样把所有错点的“委屈程度”写成一个可优化的损失函数？自然想到把误分类点集合记为 $M$，把每个错点的负间隔加起来：
+
+$$
+L(w, b) = -\sum_{x_i \in M} y_i (w^\top x_i + b) = \sum_{i=1}^{N} \max\!\big(0,\; -y_i (w^\top x_i + b)\big).
+$$
+
+你会发现，感知机损失就是**零截断的 Hinge Loss**（把 SVM 里的安全间隔 $1$ 降成了 $0$）。对单个误分类样本 $x_i$ 求关于 $w$ 和 $b$ 的次梯度，立刻得到：
+
+$$
+\nabla_w L_i = -y_i x_i, \qquad \nabla_b L_i = -y_i.
+$$
+
+沿着负梯度方向迈出步长 $\eta > 0$，就是大名鼎鼎的**感知机学习规则（Perceptron Learning Rule）**：
+
+$$
+w \leftarrow w + \eta\, y_i x_i, \qquad b \leftarrow b + \eta\, y_i.
+$$
+
+它在几何上极其直观：**如果是正类（$y_i = +1$）被误判，就把法向量 $w$ 加上一小段 $x_i$，把法向量朝错点方向扳过去；如果是负类（$y_i = -1$）被误判，就减去一小段 $x_i$，把法向量推离错点。**
+
+### 一次手算验算：更新一次，错点就一定翻正吗？
+
+拿一组能心算的数字来试试。设当前参数 $w_0 = (0.20, -1.00),\; b_0 = 0$，遇到一个正类错点 $x^* = (1.0, 1.0),\; y = +1$：
+
+| 步长 $\eta$ | 更新前得分 $z_{\text{old}}$ | 权重增量 $\Delta w = \eta y x^*$ | 更新后参数 $(w_1, w_2, b)$ | 更新后得分 $z_{\text{new}}$ | 是否翻正 |
+| :---: | ---: | :---: | :---: | ---: | :---: |
+| `0.20` | `-0.80` | `(+0.20, +0.20)` | `(0.40, -0.80, +0.20)` | **`-0.20`** | 仍错判 |
+| `0.27` | `-0.80` | `(+0.27, +0.27)` | `(0.47, -0.73, +0.27)` | **`+0.01`** | 刚好翻正 |
+| `0.50` | `-0.80` | `(+0.50, +0.50)` | `(0.70, -0.50, +0.50)` | **`+0.70`** | 翻正 |
+
+在下面的实验里，先做一道直觉预测，再拖动学习率 $\eta$ 亲自找出刚好把 $x^*$ 翻正的临界值。你还可以点底部工具条里的 **「固定 A」** 把两组不同学习率钉在一起对照。
+
+<UpdateRuleLab client:visible />
+
+### 代码实现：20 行纯 NumPy 原始感知机
+
+把上面的规则翻译成代码，干净得令人惊讶——没有任何矩阵求逆，也没有激活函数导数，只有一个 `if y[i] * score <= 0` 的条件分支：
+
+```python
+import numpy as np
+
+
+class Perceptron:
+    """原始形式感知机：分对了跳过，分错了沿 y_i * x_i 方向修正法向量。"""
+
+    def __init__(self, lr: float = 0.3, max_epochs: int = 100):
+        self.lr = lr
+        self.max_epochs = max_epochs
+        self.w: np.ndarray | None = None
+        self.b: float = 0.0
+        self.mistakes_: list[int] = []
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> "Perceptron":
+        n_samples, n_features = X.shape
+        self.w = np.zeros(n_features, dtype=float)
+        self.b = 0.0
+        self.mistakes_.clear()
+
+        for _ in range(self.max_epochs):
+            epoch_mistakes = 0
+            for xi, yi in zip(X, y):
+                # 误分类判定：y_i * (w^T x_i + b) <= 0
+                if yi * (np.dot(self.w, xi) + self.b) <= 0:
+                    self.w += self.lr * yi * xi
+                    self.b += self.lr * yi
+                    epoch_mistakes += 1
+
+            self.mistakes_.append(epoch_mistakes)
+            if epoch_mistakes == 0:  # 整轮零失误，立即收敛停机
+                break
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        scores = X @ self.w + self.b
+        return np.where(scores >= 0, 1, -1)
+```
+
+---
+
+## 03　为什么它一定停下来？Novikoff 收敛定理
+
+单看某一步，我们只证明了“当前这个错点的分数提高了”。可现实中每扳一次直线，都可能把原本分对的另一个点推到错的那一侧。**会不会像按葫芦起瓢一样，永远修不完？**
+
+1962 年，Albert Novikoff 用一个只有四行的几何证明给出了斩钉截铁的回答：**只要数据线性可分，感知机犯错的总次数有一个绝对上限，绝不可能无限循环。**
+
+为了把偏置 $b$ 和权重 $w$ 合并处理，记增广向量 $\tilde{x}_i = (x_i, 1) \in \mathbb{R}^{d+1}$、$\tilde{w} = (w, b) \in \mathbb{R}^{d+1}$。假设数据集满足两个纯几何条件：
+
+1. **有界半径 $R$**：所有增广样本都落在半径 $R = \max_i \|\tilde{x}_i\|$ 的超球体内；
+2. **存在正间隔 $\gamma > 0$**：存在某个单位法向量 $\tilde{w}^*$（$\|\tilde{w}^*\| = 1$），能把所有点正确分开，且离分界线最近的点也至少留出了 $\gamma = \min_i y_i (\tilde{w}^{*\top}\tilde{x}_i) > 0$ 的安全走廊。
+
+那么从 $\tilde{w}_0 = 0$ 出发，无论样本按什么顺序喂给感知机，**总犯错次数 $k$ 必然满足**：
+
+$$
+k \le \left(\frac{R}{\gamma}\right)^2.
+$$
+
+<details>
+<summary>展开四行 Novikoff 严格几何证明（对齐线性增长 vs 模长平方根增长）</summary>
+
+不失一般性取 $\eta = 1$（从零出发时，$\eta$ 只是给每一步的 $\tilde{w}_k$ 乘上统一常数，不改变符号判定）。每发生一次误分类更新 $\tilde{w}_k = \tilde{w}_{k-1} + y_i \tilde{x}_i$：
+
+1. **与真相的对齐度，每错一次至少增加 $\gamma$**（线性增长）：
+   $$
+   \tilde{w}_k^\top \tilde{w}^* = \tilde{w}_{k-1}^\top \tilde{w}^* + y_i (\tilde{w}^{*\top} \tilde{x}_i) \ge \tilde{w}_{k-1}^\top \tilde{w}^* + \gamma \implies \tilde{w}_k^\top \tilde{w}^* \ge k\gamma.
+   $$
+2. **权重模长的平方，每错一次最多增加 $R^2$**（因为正因为判错，交叉项 $y_i \tilde{w}_{k-1}^\top \tilde{x}_i \le 0$ 是负数或零！）：
+   $$
+   \|\tilde{w}_k\|^2 = \|\tilde{w}_{k-1}\|^2 + 2\underbrace{y_i (\tilde{w}_{k-1}^\top \tilde{x}_i)}_{\le 0} + \|y_i \tilde{x}_i\|^2 \le \|\tilde{w}_{k-1}\|^2 + R^2 \implies \|\tilde{w}_k\| \le \sqrt{k}\,R.
+   $$
+3. **用柯西-施瓦茨不等式夹逼**：
+   $$
+   k\gamma \le \tilde{w}_k^\top \tilde{w}^* \le \|\tilde{w}_k\|\,\|\tilde{w}^*\| \le \sqrt{k}\,R.
+   $$
+4. 两边消去 $\sqrt{k}$ 并平方，立得：
+   $$
+   \sqrt{k} \le \frac{R}{\gamma} \implies k \le \left(\frac{R}{\gamma}\right)^2.
+   $$
+
+一条向上倾斜的直线 $k\gamma$，注定会在 $k = (R/\gamma)^2$ 处追上并撞穿一条越来越平的平方根曲线 $\sqrt{k}R$——碰撞发生之前，感知机就必须停止犯错。
+
+</details>
+
+这条公式藏着三个极其深刻的推论：
+- **与特征维度 $d$ 无关，与样本总数 $N$ 无关**：哪怕把数据映射到一百万维空间，只要间隔 $\gamma$ 够宽，犯错上限依然很小。
+- **间隔减半，难度翻四倍**：把两类之间的走廊 $\gamma$ 从 `0.7` 挤窄到 `0.3`，理论犯错上限会直接从 `10` 次飙升到 `40` 次；而在正类远端加一个离群点（保持 $\gamma$ 不变、只把 $R$ 从 `2.335` 拉大到 `4.441`），上限同样会跳到 `38` 次。
+- **感知机只求“分得开”，不求“分得好”**：观察下面图里的蓝色实线与琥珀色最大间隔走廊——感知机一旦把所有点分对就立刻罢工，它停下来的那条线常常紧贴着某个边界样本，泛化余量远不如后来专门最大化 $\gamma$ 的**支持向量机（SVM）**。
+
+<NovikoffLab client:visible />
+
+---
+
+## 04　换个视角看权重：对偶形式与 Gram 矩阵
+
+回到零初始化 $\tilde{w}_0 = 0$。如果第 $i$ 个样本在整个训练过程中一共触发了 $n_i$ 次纠偏，令 $\alpha_i = n_i \eta$，那么最终学到的权重和偏置根本不是凭空冒出来的，而是**所有犯错样本的线性叠加**：
+
+$$
+w = \sum_{j=1}^{N} \alpha_j y_j x_j, \qquad b = \sum_{j=1}^{N} \alpha_j y_j.
+$$
+
+把它直接代回打分函数 $w^\top x + b$，神奇的事情发生了：
+
+$$
+f(x) = \operatorname{sign}\!\left(\sum_{j=1}^{N} \alpha_j y_j \langle x_j, x \rangle + b\right).
+$$
+
+**原始坐标 $x$ 在公式里彻底消失了，样本之间只通过两两内积 $G_{ij} = \langle x_i, x_j \rangle$ 发生关系。** 这张 $N \times N$ 的对称矩阵 $G = X X^\top$ 就叫 **Gram 矩阵**。
+
+在下面的 8 点数据集上，零初始化收敛后，**8 个点里只有 `x₁`、`x₅`、`x₆` 这 3 个边界样本各被纠偏了 1 次**，其余 5 个远离边界的内点自始至终 $\alpha_i = 0$。手算一下：
+
+$$
+w = (+1)(1.6, 1.8) + (-1)(0.8, -0.4) + (-1)(-0.6, 0.8) = (1.40,\; 1.40), \qquad b = 1 - 1 - 1 = -1.00.
+$$
+
+点击左侧散点或右侧 `8×8` Gram 矩阵的任意一行，再切换 **「对偶视角 / 原始视角」**，验证两种算法算出的得分小数点后四位完全一致。
+
+<DualGramLab client:visible />
+
+### 代码实现：对偶感知机与一行升级「核感知机」
+
+对偶形式不仅是数学上的换壳——**只要把 `G = X @ X.T` 换成任意核函数矩阵 `K(X, X)`（例如多项式核或高斯 RBF 核），感知机就能不显式构造高维特征，直接在非线性弯曲空间里画分界线**：
+
+```python
+import numpy as np
+
+
+def rbf_kernel(X1: np.ndarray, X2: np.ndarray, gamma: float = 0.5) -> np.ndarray:
+    """高斯 RBF 核：K(x, z) = exp(-gamma * ||x - z||^2)。"""
+    sq_dists = (
+        np.sum(X1**2, axis=1, keepdims=True)
+        + np.sum(X2**2, axis=1)
+        - 2.0 * (X1 @ X2.T)
+    )
+    return np.exp(-gamma * np.maximum(sq_dists, 0.0))
+
+
+class DualPerceptron:
+    """对偶形式感知机：预计算 Gram / 核矩阵，训练全程仅更新样本计数 alpha。"""
+
+    def __init__(self, lr: float = 1.0, max_epochs: int = 100, kernel=None):
+        self.lr = lr
+        self.max_epochs = max_epochs
+        self.kernel = kernel  # None 表示标准线性内积 X @ X.T
+        self.alpha_: np.ndarray | None = None
+        self.b_: float = 0.0
+
+    def _gram(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
+        return A @ B.T if self.kernel is None else self.kernel(A, B)
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> "DualPerceptron":
+        n = len(X)
+        self.X_train_ = X.copy()
+        self.y_train_ = y.copy()
+        self.alpha_ = np.zeros(n, dtype=float)
+        self.b_ = 0.0
+
+        G = self._gram(X, X)  # N x N Gram / Kernel 矩阵，只需算一次
+        for _ in range(self.max_epochs):
+            mistakes = 0
+            for i in range(n):
+                score = np.dot(self.alpha_ * y, G[:, i]) + self.b_
+                if y[i] * score <= 0:
+                    self.alpha_[i] += self.lr
+                    self.b_ += self.lr * y[i]
+                    mistakes += 1
+            if mistakes == 0:
+                break
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        K = self._gram(self.X_train_, X)
+        scores = (self.alpha_ * self.y_train_) @ K + self.b_
+        return np.where(scores >= 0, 1, -1)
+```
+
+---
+
+## 05　一九六九年的冬天：XOR 死胡同与多层破壁
+
+1969 年，MIT 的 Marvin Minsky 与 Seymour Papert 出版了名著 *Perceptrons*，冷静地指出了单层感知机的数学死穴：**它能轻松学会 `AND` 和 `OR`，却永远学不会最简单的异或 `XOR`**。
+
+原因甚至不需要画图，三行代数就能反证完毕。设四个角点的线性打分为 $z(x_1, x_2) = w_1 x_1 + w_2 x_2 + b$，无论 $w_1, w_2, b$ 取什么值，两对对角顶点之和恒相等：
+
+$$
+z(0, 0) + z(1, 1) = (b) + (w_1 + w_2 + b) = (w_2 + b) + (w_1 + b) = z(0, 1) + z(1, 0).
+$$
+
+在异或任务里，$(0,0)$ 与 $(1,1)$ 要求打分为负（左边之和 $< 0$），而 $(0,1)$ 与 $(1,0)$ 要求打分为正（右边之和 $> 0$）——**一个负数不可能等于一个正数，矛盾！**
+
+怎样打破这道死墙？历史给出了两条截然不同、却同样伟大的出路：
+
+1. **特征升维 / 核技巧**：人为增加一维乘积特征 $x_3 = x_1 x_2$，把四个点映射到三维空间 $(x_1, x_2, x_1 x_2)$。唯一的点 $(1,1)$ 会瞬间被抬离桌面变成 $(1,1,1)$，一张平直的三维切面就能轻松把异或切开。
+2. **把感知机叠成两层（MLP）**：既然单层只会画直线，就先让隐藏层的两个感知机各自画一条直线——$h_1 = \operatorname{OR}(x_1, x_2)$、$h_2 = \operatorname{NAND}(x_1, x_2)$——再把隐藏输出 $(h_1, h_2)$ 送给第二层的 $\operatorname{AND}$ 感知机。**隐藏层的本质，是把原本交叉打结的输入空间折叠重排，让输出层只需画一条直线就能切分。**
+
+在下面的实验里，先切到 **「XOR 单层死循环」** 看它如何无休止打转，再切到 **「两层折叠 (MLP)」** 拖动折叠进度条，亲眼看空间如何被折出一道弯。
+
+<XorBridgeLab client:visible />
+
+### 为什么 1969 年没有立刻迎来深度学习？
+
+既然两层感知机在纸面上就能解开 XOR，为什么人工智能还是陷入了十余年的寒冬？答案就藏在上面那道随堂测试里：**硬阈值阶跃函数 $\operatorname{sign}(z)$ 几乎处处导数为 $0$**。一旦网络超过一层，输出端犯了错，你根本不知道该把多少责任分摊给第一层的哪一条权重。
+
+直到 1980 年代，研究者用平滑可导的 Sigmoid（后来演化为 ReLU）换掉硬阶跃，再配合**反向传播（Backpropagation）**沿链式法则逐层分配梯度——这套机制我们在 [神经网络与反向传播](/blog/visual-neural-networks/) 里逐边手算过——多层感知机才真正从纸面理论变成了现代深度学习的引擎。
+
+### 代码对照：用 PyTorch 亲眼看单层线性模型卡死、两层 MLP 秒破 XOR
+
+```python
+import torch
+import torch.nn as nn
+
+torch.manual_seed(42)
+
+# XOR 四个角点与标签 {0, 1}
+X = torch.tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])
+y = torch.tensor([[0.0], [1.0], [1.0], [0.0]])
+
+
+def train_and_eval(model: nn.Module, steps: int = 800, lr: float = 0.2) -> float:
+    opt = torch.optim.SGD(model.parameters(), lr=lr)
+    loss_fn = nn.BCEWithLogitsLoss()
+    for _ in range(steps):
+        opt.zero_grad()
+        loss = loss_fn(model(X), y)
+        loss.backward()
+        opt.step()
+    preds = (torch.sigmoid(model(X)) >= 0.5).float()
+    return (preds == y).float().mean().item()
+
+
+# 1. 单层线性模型（感知机的平滑版）：受限于线性决策面，永远无法全对
+single_layer = nn.Linear(2, 1)
+
+# 2. 两层感知机（加入隐藏层与非线性激活）：把输入空间折叠后再切分
+two_layer_mlp = nn.Sequential(
+    nn.Linear(2, 4),
+    nn.Tanh(),
+    nn.Linear(4, 1),
+)
+
+print(f"单层线性模型准确率: {train_and_eval(single_layer):.1%}")   # 50.0% ~ 75.0%
+print(f"两层 MLP 准确率:   {train_and_eval(two_layer_mlp):.1%}")   # 100.0%
+```
+
+---
+
+## 06　现实世界从不完美：口袋算法、平均感知机与全屏实验室
+
+理论里的 Novikoff 定理有一个苛刻前提：**数据必须严格线性可分**。可真实数据里几乎总混着一两个标错的噪点。只要多出哪怕一个反标签异常点，经典感知机就会在最后几步反复被它拖拽，准确率忽高忽低，永远停不下来。
+
+工程上有两个极其巧妙、几乎零成本的补丁：
+- **口袋算法（Pocket Algorithm）**：在“口袋”里额外存一份历史表现最好的权重 $(w^*, b^*)$。每更新一步就对比一下全量准确率，只有打破纪录才放进口袋——哪怕当前权重被噪点带偏，口袋里的答案依然稳如磐石。
+- **平均感知机（Averaged Perceptron）**：不要只用最后一步的权重，而是把训练全程走过的所有权重取平均 $\bar{w} = \frac{1}{T}\sum_{t=1}^{T} w_t$。在 NLP 词性标注和线性分类时代，这个简单改动就能让感知机的泛化能力逼近大型 Margin 分类器。
+
+在下面的全屏实验室里，默认载入了 **「带噪声不可分」** 数据集。点击 **「播放」**，观察右侧曲线里橙色虚线（经典感知机）如何剧烈震荡，而蓝色实线（口袋算法）与绿线（平均感知机）如何稳住局势。你还可以直接**点击画布空白处自由放置新样本**，亲自构造一个让感知机抓狂的边界。
+
+<PerceptronPlayground client:visible />
+
+---
+
+### 从 1958 到今天：感知机在深度学习版图中的位置
+
+回头看，现代千亿参数大模型里的每一个线性投影层 `nn.Linear(in, out)`，本质上依然是在做感知机 68 年前发明的那件事——算一次 $w^\top x + b$。变化的是围绕它长出的四块现代拼图：
+
+| 演进维度 | 1958 经典感知机 | 现代深度学习（MLP / Transformer） |
+| :--- | :--- | :--- |
+| **非线性激活** | 硬阈值 $\operatorname{sign}(z)$（导数几乎处处为 0） | 平滑 / 分段可导的 ReLU、GELU、SiLU |
+| **损失与优化** | 零截断 Hinge Loss + 逐错点修补 | 交叉熵 / 似然损失 + [小批量梯度下降 & Adam](/blog/visual-gradient-descent/) |
+| **层次与表示** | 单层直尺（止步于线性可分与 XOR） | 深层堆叠 + [反向传播](/blog/visual-neural-networks/)自动学习多层特征折叠 |
+| **连接方式** | 静态固定权重 $W$ | 残差连接 + [自注意力](/blog/visual-self-attention/)动态路由权重 |
+
+搞懂了感知机的几何、收敛与死穴，你就真正摸清了深度学习为什么要“非线”、为什么要“变深”、以及为什么反向传播如此不可或缺。下一篇，我们顺着这条主线往深处走——看看当网络堆到几十层时，梯度为什么会消失，又怎样靠残差连接重新打通。

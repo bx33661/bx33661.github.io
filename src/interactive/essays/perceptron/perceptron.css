@@ -1,0 +1,150 @@
+/* 1958 Cornell Analog Lab — Prussian Blueprint Blue & Potentiometer Amber Copper */
+body:has(.essay-perceptron-hero) {
+  --ir-tint: #1e4b8f;
+  --accent: #1e4b8f;
+  --ik-accent: #1e4b8f;
+  --ik-accent-2: #c85a17;
+  --ik-hero-glow-1: rgb(56 122 214 / 0.22);
+  --ik-hero-glow-2: rgb(224 128 58 / 0.16);
+}
+
+html[data-theme="dark"] body:has(.essay-perceptron-hero) {
+  --ir-tint: #7bb4ff;
+  --accent: #7bb4ff;
+  --ik-accent: #7bb4ff;
+  --ik-accent-2: #ff9d5c;
+  --ik-hero-glow-1: rgb(96 164 255 / 0.16);
+  --ik-hero-glow-2: rgb(255 152 84 / 0.12);
+}
+
+.post-page:has(.essay-perceptron-hero) {
+  --ik-ink: #172336;
+  --ik-paper: #fdfbf6;
+}
+
+html[data-theme="dark"] .post-page:has(.essay-perceptron-hero) {
+  --ik-ink: #e8eef7;
+  --ik-paper: #101927;
+}
+
+.post-page:has(.essay-perceptron-hero) .post-kicker::after {
+  content: " /　 DEEP LEARNING";
+}
+
+.post-page:has(.essay-perceptron-hero) .post-title {
+  max-width: 9em;
+  text-wrap: wrap;
+}
+
+.post-page:has(.essay-perceptron-hero) .post-title::after {
+  content: "The Perceptron · 1958";
+  display: block;
+  font:
+    italic 600 0.44em/1.45 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  margin-top: 0.42rem;
+  color: var(--ik-accent);
+}
+
+.essay-perc {
+  --ik-accent: #1e4b8f;
+  --ik-accent-2: #c85a17;
+}
+
+html[data-theme="dark"] .essay-perc {
+  --ik-accent: #7bb4ff;
+  --ik-accent-2: #ff9d5c;
+}
+
+/* Shared body lab typography & toolbars */
+.perc-panel-h3 {
+  margin: 0;
+  font: 750 1.24rem/1.45 var(--ik-font-serif);
+  color: var(--ik-ink);
+}
+
+.perc-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.perc-lab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding-bottom: 1.05rem;
+  margin-bottom: 1.05rem;
+  border-bottom: 1px solid var(--ik-line);
+}
+
+.perc-lab-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.perc-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font: 600 0.78rem/1.2 var(--ik-font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 0.28rem 0.56rem;
+  border-radius: 999px;
+  border: 1px solid var(--ik-line-strong);
+  color: var(--ik-ink);
+  background: color-mix(in srgb, var(--ik-accent) 7%, var(--ik-paper));
+}
+
+.perc-pill-tag[data-tone="warn"] {
+  background: color-mix(in srgb, var(--ik-accent-2) 11%, var(--ik-paper));
+  color: var(--ik-accent-2);
+  border-color: color-mix(in srgb, var(--ik-accent-2) 40%, transparent);
+}
+
+.perc-pill-tag[data-tone="ok"] {
+  background: color-mix(in srgb, var(--ik-accent) 12%, var(--ik-paper));
+  color: var(--ik-accent);
+  border-color: color-mix(in srgb, var(--ik-accent) 42%, transparent);
+}
+
+.perc-matrix-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.perc-matrix-wrap .ik-matrix {
+  min-width: 18rem;
+  font-size: 0.72rem;
+}
+
+.perc-hint-row {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--ik-ink-muted);
+  margin: 0;
+}
+
+@media (max-width: 38rem) {
+  #perc-update .ik-predict-row {
+    gap: 0.55rem;
+  }
+
+  #perc-update .ik-predict-row > [role="group"] {
+    flex: 1 0 100%;
+  }
+
+  #perc-update .ik-predict-row > [role="group"] button {
+    flex: auto;
+  }
+
+  #perc-update .ik-predict-row > .ik-action {
+    width: 100%;
+  }
+}

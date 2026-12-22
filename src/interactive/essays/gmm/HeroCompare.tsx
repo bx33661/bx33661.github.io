@@ -1,27 +1,31 @@
 import { useMemo, useState } from "react";
-import { EssayHero, SvgStage, clamp, createPlot, lerp, svgNumber, useSpring, type EssayHeroChapter } from "@kit";
 import {
-  BAY_POINTS,
-  FITTED_GMM_3,
-  eigenEllipse,
-  logLikelihood,
-  responsibilities,
-  runKMeans,
-} from "./model";
+  EssayHero,
+  Slider,
+  SvgStage,
+  clamp,
+  createPlot,
+  lerp,
+  svgNumber,
+  useSpring,
+  type EssayHeroChapter,
+} from "@kit";
+import { BAY_POINTS, FITTED_GMM_3, eigenEllipse, logLikelihood, responsibilities, runKMeans } from "./model";
 import "./gmm.css";
+import "../art-plate.css";
 
-const X_DOMAIN: readonly [number, number] = [-5.2, 5.2];
-const Y_DOMAIN: readonly [number, number] = [-3.4, 3.6];
+const X_DOMAIN: readonly [number, number] = [-5.45, 5.45];
+const Y_DOMAIN: readonly [number, number] = [-3.65, 4.05];
 const DEFAULT_PROBE = { x: 0.2, y: 0.2 };
 
-const HERO_HEX = ["#7bf2e4", "#ffb082", "#a5b8ff"] as const;
-const HERO_RGB: ReadonlyArray<readonly [number, number, number]> = [
-  [123, 242, 228],
-  [255, 176, 130],
-  [165, 184, 255],
-];
-const CONTOUR_RINGS = [2.5, 2.0, 1.5, 1.0, 0.5] as const;
-
+const HERO_HEX = ["#e36025", "#008691", "#7252c6"] as const;
+const HERO_RGB = [
+  [227, 96, 37],
+  [0, 134, 145],
+  [114, 82, 198],
+] as const;
+const membership = BAY_POINTS.map((pt) => responsibilities(pt.x, pt.y, FITTED_GMM_3));
+const currents = ["暖流", "寒流", "漩涡"];
 const CHAPTERS: ReadonlyArray<EssayHeroChapter> = [
   {
     num: "01",
@@ -83,22 +87,12 @@ export default function HeroCompare() {
   const t = clamp(smoothMorph / 100, 0, 1);
   const km = useMemo(() => runKMeans(BAY_POINTS, 3, 20), []);
   const gmmLL = useMemo(() => logLikelihood(BAY_POINTS, FITTED_GMM_3), []);
-  const isoLL = useMemo(() => {
-    const isoComps = km.centers.map((c, idx) => ({
-      weight: km.labels.filter((l) => l === idx).length / BAY_POINTS.length,
-      mx: c.x,
-      my: c.y,
-      cov: { xx: 1.05, xy: 0, yy: 1.05 },
-    }));
-    return logLikelihood(BAY_POINTS, isoComps);
-  }, [km]);
-
   const plot = useMemo(
     () =>
       createPlot({
         width: 640,
-        height: 338,
-        pad: { top: 14, right: 22, bottom: 26, left: 36 },
+        height: 420,
+        pad: { top: 215, right: 20, bottom: 15, left: 20 },
         xDomain: X_DOMAIN,
         yDomain: Y_DOMAIN,
       }),
@@ -138,32 +132,99 @@ export default function HeroCompare() {
     });
   }, [km, plot, t]);
 
-  const bisectorLine = useMemo(() => {
-    const a = km.centers[0];
-    const b = km.centers[1];
-    const midX = (a.x + b.x) / 2;
-    const midY = (a.y + b.y) / 2;
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const nx = -dy;
-    const ny = dx;
-    const len = Math.hypot(nx, ny) || 1;
-    const ux = (nx / len) * 6;
-    const uy = (ny / len) * 6;
-    const p1 = plot.toScreen(midX - ux, midY - uy);
-    const p2 = plot.toScreen(midX + ux, midY + uy);
-    return { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y };
-  }, [km, plot]);
+  // Each pairwise bisector stops where the third centre becomes closer.
+  const dividers = useMemo(
+    () =>
+      km.centers.map((a, i) => {
+        const b = km.centers[(i + 1) % 3],
+          c = km.centers[(i + 2) % 3];
+        const mx = (a.x + b.x) / 2,
+          my = (a.y + b.y) / 2;
+        const dx = -(b.y - a.y),
+          dy = b.x - a.x;
+        const dot = dx * (c.x - a.x) + dy * (c.y - a.y);
+        const start = ((mx - c.x) ** 2 + (my - c.y) ** 2 - (mx - a.x) ** 2 - (my - a.y) ** 2) / (2 * dot);
+        const from = plot.toScreen(mx + dx * start, my + dy * start);
+        const end = start - (Math.sign(dot) * 12) / Math.hypot(dx, dy);
+        const to = plot.toScreen(mx + dx * end, my + dy * end);
+        return { x1: from.x, y1: from.y, x2: to.x, y2: to.y };
+      }),
+    [km, plot],
+  );
+
+  // A horizontal slice through a unit-height Gaussian has radius √(-2 log h).
+  // Apply the same covariance transform to the peak and its footprint below.
+  const peaks = useMemo(
+    () =>
+      [2, 0, 1].map((i) => {
+        const c = clusterShapes[i];
+        const radians = (-c.angleDeg * Math.PI) / 180;
+        const a = Math.cos(radians) * c.rx;
+        const b = -Math.sin(radians) * c.ry;
+        const spread = Math.hypot(a, b);
+        const shear = ((c.rx * c.rx - c.ry * c.ry) * Math.sin(radians) * Math.cos(radians)) / (spread * spread);
+        const height = 134;
+        const labelX = i === 0 ? -100 : 102;
+        const labelY = i === 2 ? 14 : 26;
+        return (
+          <g key={i} transform={`translate(${c.center.x} ${c.center.y - 110})`}>
+            <path d="M0 0V104" stroke={c.color} strokeDasharray="4 4" strokeWidth="1.6" />
+            <g transform={`matrix(${pxPerX * spread} ${pxPerY * spread * shear} 0 1 0 0)`}>
+              {Array.from({ length: 53 }, (_, j) => {
+                const h = Math.sin(((j + 4) * Math.PI) / 114) ** 2;
+                const r = Math.sqrt(-2 * Math.log(h));
+                const hue = [12 + 30 * h, 214 - 52 * h, 245 - 33 * h][i];
+                const slice = { rx: r, ry: (pxPerY * c.rx * c.ry * r) / spread, cy: -height * h };
+                return (
+                  <g key={j} opacity={Math.min(1, 0.09 + j * 0.1)}>
+                    <ellipse {...slice} fill={`hsl(${hue} 83% ${30 + 50 * h}%)`} />{" "}
+                    <ellipse
+                      {...slice}
+                      fill="url(#bay-light)"
+                      stroke={j % 2 ? "#fff" : "none"}
+                      strokeOpacity=".53"
+                      strokeWidth=".9"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </g>
+                );
+              })}
+            </g>
+            <g transform={`translate(0 ${-height})`}>
+              <path
+                d={`M0 0 l${labelX * 0.32} ${labelY} H${labelX * 0.8}`}
+                stroke={c.color}
+                strokeWidth="1.45"
+                fill="none"
+              />
+              <circle r="5" stroke="white" strokeWidth="2.5" fill={c.color} />
+              <text
+                x={labelX}
+                y={labelY + 6}
+                textAnchor="middle"
+                fill="var(--ik-ink)"
+                fontFamily="Georgia,serif"
+                fontSize="23"
+                fontStyle="italic"
+                fontWeight="bold"
+              >
+                {["μ₁", "μ₂", "μ₃"][i]}
+              </text>
+            </g>
+          </g>
+        );
+      }),
+    [clusterShapes, pxPerX, pxPerY],
+  );
 
   const probeScreen = plot.toScreen(probe.x, probe.y);
-  const currentLL = lerp(isoLL, gmmLL, t);
 
   return (
     <EssayHero
       id="gmm-hero"
-      className="essay-gmm essay-gmm-hero"
-      figureLabel="FIG. 01 / BAY CURRENTS"
-      figureMeta={`N = 120 · ${morphPct < 25 ? "K-MEANS 正圆" : "GMM 椭圆"}`}
+      className="essay-gmm essay-gmm-hero art-plate"
+      figureLabel="FIG. 01　/　高斯分量"
+      figureMeta={`N = ${BAY_POINTS.length}　/　K = 3`}
       visual={
         <SvgStage
           width={plot.width}
@@ -175,219 +236,119 @@ export default function HeroCompare() {
           }}
         >
           <defs>
-            <clipPath id="gmm-hero-clip">
-              <rect x={plot.pad.left} y={plot.pad.top} width={plot.innerWidth} height={plot.innerHeight} rx="4" />
-            </clipPath>
-            {HERO_HEX.map((hex, i) => (
-              <radialGradient key={i} id={`gmm-glow-${i}`} cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor={hex} stopOpacity="0.32" />
-                <stop offset="56%" stopColor={hex} stopOpacity="0.1" />
-                <stop offset="100%" stopColor={hex} stopOpacity="0" />
+            <linearGradient id="bay-light">
+              <stop stopColor="#091638" stopOpacity=".22" />
+              <stop offset=".32" stopColor="#fffde2" stopOpacity=".22" />
+              <stop offset=".52" stopColor="#fff" stopOpacity="0" />
+              <stop offset=".87" stopColor="#091638" stopOpacity=".3" />
+              <stop offset="1" stopColor="#144174" stopOpacity=".12" />
+            </linearGradient>
+            <radialGradient id="bay-falloff">
+              <stop offset=".42" stopColor="white" />
+              <stop offset="1" stopColor="white" stopOpacity="0" />
+            </radialGradient>
+            <mask id="bay-field" maskUnits="userSpaceOnUse" x="0" y="180" width="640" height="240">
+              <ellipse cx="320" cy="304" rx="320" ry="116" fill="url(#bay-falloff)" />
+            </mask>
+            <pattern id="bay-grid" width={pxPerX} height={pxPerY} patternUnits="userSpaceOnUse">
+              <path d={`M0 ${pxPerY}V0H${pxPerX}`} stroke="currentColor" opacity=".42" fill="none" />
+            </pattern>
+            {HERO_HEX.map((color, i) => (
+              <radialGradient id={`bay-plume-${i}`} key={color}>
+                <stop stopColor={color} stopOpacity=".85" />
+                <stop offset=".48" stopColor={color} stopOpacity=".35" />
+                <stop offset="1" stopColor={color} stopOpacity="0" />
               </radialGradient>
             ))}
           </defs>
-
-          {/* Subtle nautical grid */}
-          <g stroke="#caefff" opacity="0.11" strokeWidth="1">
-            {[-4, -2, 0, 2, 4].map((x) => {
-              const sx = plot.x.to(x);
-              return <line key={`gx-${x}`} x1={sx} y1={plot.pad.top} x2={sx} y2={plot.height - plot.pad.bottom} />;
-            })}
-            {[-2, 0, 2].map((y) => {
-              const sy = plot.y.to(y);
-              return <line key={`gy-${y}`} x1={plot.pad.left} y1={sy} x2={plot.width - plot.pad.right} y2={sy} />;
-            })}
-          </g>
-
-          {/* Coordinate ticks */}
-          <g fill="#bfe7f5" opacity="0.55" fontSize="11" fontFamily="var(--ik-font-mono)">
-            {[-4, -2, 0, 2, 4].map((x) => (
-              <text key={`tx-${x}`} x={plot.x.to(x)} y={plot.height - 8} textAnchor="middle">
-                {x > 0 ? `+${x}` : x}
-              </text>
-            ))}
-            {[-2, 0, 2].map((y) => (
-              <text key={`ty-${y}`} x={plot.pad.left - 8} y={plot.y.to(y) + 4} textAnchor="end">
-                {y > 0 ? `+${y}` : y}
-              </text>
-            ))}
-          </g>
-
-          {/* Subtle nautical north compass & log-likelihood corner stamp */}
-          <g fill="#bfe7f5" stroke="#bfe7f5" opacity="0.58" fontFamily="var(--ik-font-mono)" fontSize="11">
-            <path d={`M${plot.width - 36} 44V24m-4 6 4-6 4 6`} fill="none" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-            <text x={plot.width - 36} y={56} textAnchor="middle" stroke="none">
-              N
-            </text>
-            <text
-              x={plot.width - plot.pad.right - 6}
-              y={plot.height - plot.pad.bottom - 8}
-              textAnchor="end"
-              stroke="none"
-              fill="#9adce6"
-              opacity="0.88"
-            >
-              L = {currentLL.toFixed(1)}
-            </text>
-          </g>
-
-          <g clipPath="url(#gmm-hero-clip)">
-            {/* Soft bioluminescent radial glows */}
+          <g mask="url(#bay-field)">
+            <rect y="180" width="640" height="240" fill="url(#bay-grid)" />
             {clusterShapes.map((c) => (
-              <ellipse
-                key={`glow-${c.idx}`}
-                cx={c.center.x}
-                cy={c.center.y}
-                rx={c.rx * 2.6 * pxPerX}
-                ry={c.ry * 2.6 * pxPerY}
-                transform={`rotate(${-c.angleDeg} ${c.center.x} ${c.center.y})`}
-                fill={`url(#gmm-glow-${c.idx})`}
-              />
-            ))}
-
-            {/* K-means straight Voronoi separator */}
-            {t < 0.94 && (
-              <line
-                x1={bisectorLine.x1}
-                y1={bisectorLine.y1}
-                x2={bisectorLine.x2}
-                y2={bisectorLine.y2}
-                stroke="#ffe192"
-                strokeWidth="1.75"
-                strokeDasharray="6 5"
-                opacity={(1 - t) * 0.88}
-              />
-            )}
-
-            {/* 5-ring topographic bathymetric contours + faint principal axes */}
-            {clusterShapes.map((c) => (
-              <g key={`ell-${c.idx}`}>
-                <line
-                  x1={c.center.x - c.rx * 2 * pxPerX}
-                  y1={c.center.y}
-                  x2={c.center.x + c.rx * 2 * pxPerX}
-                  y2={c.center.y}
-                  transform={`rotate(${-c.angleDeg} ${c.center.x} ${c.center.y})`}
-                  stroke={c.color}
-                  strokeWidth="0.9"
-                  strokeDasharray="2 4"
-                  opacity="0.28"
-                />
-                {CONTOUR_RINGS.map((mult) => (
-                  <ellipse
-                    key={mult}
-                    cx={c.center.x}
-                    cy={c.center.y}
-                    rx={c.rx * mult * pxPerX}
-                    ry={c.ry * mult * pxPerY}
-                    transform={`rotate(${-c.angleDeg} ${c.center.x} ${c.center.y})`}
-                    fill={mult === 1 ? c.color : "none"}
-                    fillOpacity={mult === 1 ? 0.08 : 0}
+              <g
+                key={c.idx}
+                transform={`translate(${c.center.x} ${c.center.y}) scale(${pxPerX} ${pxPerY}) rotate(${-c.angleDeg}) scale(${c.rx} ${c.ry})`}
+              >
+                <circle r="2.85" fill={`url(#bay-plume-${c.idx})`} />
+                {Array.from({ length: 14 }, (_, j) => (
+                  <circle
+                    key={j}
+                    r={0.28 + j * 0.18}
                     stroke={c.color}
-                    strokeWidth={mult === 1 ? 1.9 : mult === 2 ? 1.15 : 0.75}
-                    strokeDasharray={mult >= 2 ? "4 4" : undefined}
-                    opacity={mult === 1 ? 0.92 : mult === 1.5 ? 0.45 : mult === 0.5 ? 0.42 : mult === 2 ? 0.46 : 0.22}
+                    vectorEffect="non-scaling-stroke"
+                    fill="none"
+                    strokeWidth={j === 4 ? 1.6 : 0.8}
+                    opacity={j === 4 ? 0.94 : 0.54 - j * 0.034}
                   />
                 ))}
               </g>
             ))}
-
-            {/* 120 jewel-sharp drifting buoys */}
-            {BAY_POINTS.map((pt, i) => {
-              const s = plot.toScreen(pt.x, pt.y);
-              const soft = responsibilities(pt.x, pt.y, FITTED_GMM_3);
-              const hardIdx = km.labels[i];
-              const blended = soft.map((val, k) => lerp(k === hardIdx ? 1 : 0, val, t));
-              return (
-                <circle
+            {t < 1 &&
+              dividers.map((line, i) => (
+                <line
                   key={i}
-                  cx={svgNumber(s.x)}
-                  cy={svgNumber(s.y)}
-                  r="3.2"
-                  fill={blendRgb(blended)}
-                  stroke="#091529"
-                  strokeWidth="0.8"
-                  fillOpacity="0.94"
+                  {...line}
+                  stroke="var(--ik-ink)"
+                  strokeWidth="1.8"
+                  strokeDasharray="7 6"
+                  opacity={1 - t}
                 />
-              );
-            })}
-
-            {/* Cluster centers */}
-            {clusterShapes.map((c) => (
-              <g key={`ctr-${c.idx}`} transform={`translate(${c.center.x} ${c.center.y})`}>
-                <circle r="7.5" fill={c.color} fillOpacity="0.2" />
-                <circle r="3.9" fill={c.color} stroke="#ffffff" strokeWidth="1.6" />
-              </g>
-            ))}
-
-            {/* Luminous interactive probe crosshair */}
-            <g pointerEvents="none">
-              <line
-                x1={probeScreen.x}
-                y1={plot.pad.top}
-                x2={probeScreen.x}
-                y2={plot.height - plot.pad.bottom}
-                stroke="#ffffff"
-                strokeWidth="1"
-                strokeDasharray="3 4"
-                opacity="0.4"
+              ))}
+          </g>
+          {peaks}
+          {BAY_POINTS.map((pt, i) => {
+            const s = plot.toScreen(pt.x, pt.y);
+            const weights = membership[i].map((v, k) => lerp(k === km.labels[i] ? 1 : 0, v, t));
+            return (
+              <circle
+                key={i}
+                cx={svgNumber(s.x)}
+                cy={svgNumber(s.y)}
+                r="3.7"
+                stroke="#fff"
+                strokeWidth="1.3"
+                fill={blendRgb(weights)}
               />
-              <line
-                x1={plot.pad.left}
-                y1={probeScreen.y}
-                x2={plot.width - plot.pad.right}
-                y2={probeScreen.y}
-                stroke="#ffffff"
-                strokeWidth="1"
-                strokeDasharray="3 4"
-                opacity="0.4"
-              />
-              <circle cx={probeScreen.x} cy={probeScreen.y} r="13" fill="#ffe192" fillOpacity="0.22" />
-              <circle cx={probeScreen.x} cy={probeScreen.y} r="5" fill="#ffffff" stroke="#091529" strokeWidth="2" />
+            );
+          })}
+          {clusterShapes.map((c) => (
+            <g key={c.idx} transform={`translate(${c.center.x} ${c.center.y})`}>
+              <circle r="8" fill="#072439" stroke={c.color} strokeWidth="1.6" />
+              <path d="M0-5 1.3-1.3 5 0 1.3 1.3 0 5 -1.3 1.3 -5 0 -1.3 -1.3Z" fill="#fff" />
             </g>
+          ))}
+          <g transform={`translate(${probeScreen.x} ${probeScreen.y})`} pointerEvents="none" stroke="white">
+            <circle r="15" fill="#06213b" fillOpacity=".9" strokeWidth="1.5" />
+            <circle r="4.5" fill="#fff" />
+            <path d="M-22 0h13m18 0h13M0-22v13M0 9v13" strokeWidth="2" />
           </g>
         </SvgStage>
       }
       legend={
         <>
-          <span className="gmm-legend-item">
-            <i className="gmm-legend-dot" style={{ background: HERO_HEX[0] }} />
-            暖流带
-          </span>
-          <span className="gmm-legend-item">
-            <i className="gmm-legend-dot" style={{ background: HERO_HEX[1] }} />
-            寒流带
-          </span>
-          <span className="gmm-legend-item">
-            <i className="gmm-legend-dot" style={{ background: HERO_HEX[2] }} />
-            港湾漩涡
-          </span>
-          <span className="gmm-legend-item" style={{ opacity: t < 0.9 ? 0.95 : 0.45 }}>
-            <i className="gmm-legend-dash" />
-            K-means 切线
+          {currents.map((name, i) => (
+            <span key={name}>
+              <i style={{ background: HERO_HEX[i] }} />
+              {name} <b>{(probeGamma[i] * 100).toFixed(1)}%</b>
+            </span>
+          ))}
+          <span className="plate-detail">
+            {morphPct === 100 ? `L = ${gmmLL.toFixed(1)}` : `N = ${BAY_POINTS.length}`}
           </span>
         </>
       }
       controls={
-        <div className="gmm-hero-bar">
-          <span className="gmm-hero-readout">
-            暖流 <b>{(probeGamma[0] * 100).toFixed(1)}%</b> · 寒流{" "}
-            <b className="gmm-c2">{(probeGamma[1] * 100).toFixed(1)}%</b>
-          </span>
-          <label className="gmm-hero-slider">
-            <span>椭圆拟合</span>
-            <input
-              type="range"
-              aria-label="在 K-means 正圆与 GMM 椭圆之间平滑切换"
-              min={0}
-              max={100}
-              step={1}
-              value={morphPct}
-              onChange={(e) => setMorphPct(Number(e.target.value))}
-            />
-            <output>{morphPct}%</output>
-          </label>
-          <div className="gmm-hero-presets" role="group" aria-label="快捷切换模型">
+        <>
+          <Slider
+            className="plate-slider"
+            layout="inline"
+            label="椭圆拟合"
+            min={0}
+            max={100}
+            unit="%"
+            value={morphPct}
+            onChange={setMorphPct}
+          />
+          <div className="plate-options" role="group" aria-label="快捷切换模型">
             <button type="button" aria-pressed={morphPct === 0} onClick={() => setMorphPct(0)}>
               正圆
             </button>
@@ -405,7 +366,7 @@ export default function HeroCompare() {
               复位 ↺
             </button>
           </div>
-        </div>
+        </>
       }
       chapters={CHAPTERS}
     />

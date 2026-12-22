@@ -1,0 +1,267 @@
+/* Signal Oscilloscope & Circuit Blueprint — Deep Indigo Forward × Molten Vermilion Backward */
+body:has(.essay-neural-hero) {
+  --ir-tint: #1b5299;
+  --accent: #1b5299;
+  --ik-accent: #1b5299;
+  --ik-accent-2: #c94a1f;
+  --ik-hero-glow-1: rgb(48 118 214 / 0.22);
+  --ik-hero-glow-2: rgb(224 102 58 / 0.16);
+}
+
+html[data-theme="dark"] body:has(.essay-neural-hero) {
+  --ir-tint: #6cb4ff;
+  --accent: #6cb4ff;
+  --ik-accent: #6cb4ff;
+  --ik-accent-2: #ff8b5e;
+  --ik-hero-glow-1: rgb(92 162 255 / 0.16);
+  --ik-hero-glow-2: rgb(255 138 92 / 0.12);
+}
+
+.post-page:has(.essay-neural-hero) {
+  --ik-ink: #162234;
+  --ik-paper: #fdfbf7;
+}
+
+html[data-theme="dark"] .post-page:has(.essay-neural-hero) {
+  --ik-ink: #e7eff9;
+  --ik-paper: #0f1824;
+}
+
+.post-page:has(.essay-neural-hero) .post-kicker::after {
+  content: " /　 BACKPROPAGATION";
+}
+
+.post-page:has(.essay-neural-hero) .post-title {
+  max-width: 11em;
+}
+
+.post-page:has(.essay-neural-hero) .post-title::after {
+  content: "Neural Networks & Backpropagation";
+  display: block;
+  font:
+    italic 600 0.44em/1.45 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  margin-top: 0.42rem;
+  color: var(--ik-accent);
+}
+
+.essay-nn {
+  --ik-accent: #1b5299;
+  --ik-accent-2: #c94a1f;
+}
+
+html[data-theme="dark"] .essay-nn {
+  --ik-accent: #6cb4ff;
+  --ik-accent-2: #ff8b5e;
+}
+
+/* Shared lab layout helpers */
+.nn-panel-h3 {
+  margin: 0;
+  font: 750 1.24rem/1.45 var(--ik-font-serif);
+  color: var(--ik-ink);
+}
+
+.nn-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--ik-line);
+}
+
+.nn-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.nn-hint {
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ik-ink-muted);
+  margin: 0;
+}
+
+.nn-factor-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.nn-factor-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  padding: 0.5rem 0.35rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--ik-line-strong);
+  background: var(--ik-paper);
+  color: var(--ik-ink);
+  cursor: pointer;
+  font: 600 0.78rem/1.2 var(--ik-font-mono);
+  transition:
+    border-color var(--ik-speed) var(--ik-ease),
+    background-color var(--ik-speed) var(--ik-ease);
+}
+
+.nn-factor-btn small {
+  font: 500 0.7rem/1.2 var(--ik-font-sans);
+  color: var(--ik-ink-muted);
+}
+
+.nn-factor-btn[aria-pressed="true"] {
+  border-color: var(--ik-accent-2);
+  background: color-mix(in srgb, var(--ik-accent-2) 11%, var(--ik-paper));
+  color: var(--ik-accent-2);
+}
+
+/* Playground plane & circuit */
+.nn-plane-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--ik-line-strong);
+  background: var(--ik-paper);
+}
+
+.nn-plane-wrap canvas,
+.nn-plane-wrap svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.nn-plane-wrap canvas {
+  image-rendering: auto;
+}
+
+.nn-plane-hud {
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0.5rem;
+  pointer-events: none;
+  font: 600 0.72rem/1.25 var(--ik-font-mono);
+  color: rgba(252, 250, 245, 0.94);
+  background: rgba(15, 23, 42, 0.72);
+  padding: 0.28rem 0.5rem;
+  border-radius: 0.42rem;
+  backdrop-filter: blur(4px);
+  text-align: center;
+}
+
+.nn-preset-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px dashed var(--ik-line);
+}
+
+.nn-preset-label {
+  font: 700 0.8rem/1.2 var(--ik-font-sans);
+  color: var(--ik-ink-muted);
+}
+
+.nn-spark-dual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.nn-playground-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.nn-select {
+  border: 1px solid var(--ik-line-strong);
+  background: var(--ik-paper);
+  color: var(--ik-ink);
+  border-radius: 0.48rem;
+  padding: 0.34rem 0.55rem;
+  font: 600 0.82rem/1.2 var(--ik-font-sans);
+}
+
+.nn-select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font: 600 0.82rem/1.2 var(--ik-font-sans);
+  color: var(--ik-ink);
+}
+
+.nn-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font: 600 0.78rem/1.2 var(--ik-font-mono);
+  border: 1px solid var(--ik-line-strong);
+}
+
+.nn-status-pill[data-status="healthy"] {
+  color: var(--ik-accent);
+  background: color-mix(in srgb, var(--ik-accent) 12%, var(--ik-paper));
+  border-color: color-mix(in srgb, var(--ik-accent) 42%, transparent);
+}
+
+.nn-status-pill[data-status="vanishing"],
+.nn-status-pill[data-status="exploding"] {
+  color: var(--ik-accent-2);
+  background: color-mix(in srgb, var(--ik-accent-2) 12%, var(--ik-paper));
+  border-color: color-mix(in srgb, var(--ik-accent-2) 45%, transparent);
+}
+
+@media (max-width: 720px) {
+  .nn-playground-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nn-factor-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 38rem) {
+  #nn-backprop .ik-predict-row {
+    gap: 0.55rem;
+  }
+
+  #nn-backprop .ik-predict-row > [role="group"] {
+    flex: 1 0 100%;
+  }
+
+  #nn-backprop .ik-predict-row > [role="group"] button {
+    flex: auto;
+  }
+
+  #nn-backprop .ik-predict-row > .ik-action {
+    width: 100%;
+  }
+}
+
+.essay-neural-hero {
+  --axon-a: #076897;
+  --axon-b: #6546bf;
+}
+html[data-theme="dark"] .essay-neural-hero {
+  --axon-a: #56e9fe;
+  --axon-b: #aca3ff;
+}

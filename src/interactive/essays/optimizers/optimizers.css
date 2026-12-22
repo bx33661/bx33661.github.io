@@ -1,0 +1,384 @@
+body:has(.opt-hero) {
+  --accent: #17598b;
+  --ik-accent: #17598b;
+  --ik-accent-2: #bd471d;
+  --ik-hero-glow-1: rgb(243 164 95 / 0.23);
+  --ik-hero-glow-2: rgb(102 162 198 / 0.17);
+}
+html[data-theme="dark"] body:has(.opt-hero) {
+  --accent: #8dcdfa;
+  --ik-accent: #8dcdfa;
+  --ik-accent-2: #ffa871;
+  --ik-hero-glow-1: rgb(238 131 72 / 0.1);
+  --ik-hero-glow-2: rgb(43 113 165 / 0.2);
+}
+.post-page:has(.opt-hero) .post-kicker::after {
+  content: " /　 OPTIMIZATION";
+}
+.post-page:has(.opt-hero) .post-title {
+  max-width: 7.35em;
+  text-wrap: wrap;
+  font-size: clamp(2rem, 4.45vw, 4rem);
+}
+.post-page:has(.opt-hero) .post-title::first-line {
+  font-size: 1.63em;
+  line-height: 1.14;
+}
+@media (max-width: 929px) {
+  .post-page:has(.opt-hero) .post-title {
+    font-size: clamp(2rem, 9.4vw, 3.35rem);
+  }
+}
+.post-page:has(.opt-hero) .post-title::after {
+  content: "The Memory of a Gradient";
+  display: block;
+  margin-top: 0.54rem;
+  font:
+    italic 500 0.48em/1.32 Georgia,
+    serif;
+  color: var(--ik-accent);
+  letter-spacing: -0.025em;
+}
+.opt-hero .ik-hero-legend .op-diamond {
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--ik-accent);
+  width: 0.59rem;
+  height: 0.59rem;
+}
+.opt-hero .ik-hero-controls {
+  gap: 0.7rem;
+}
+.opt-hero .plate-options button {
+  padding-inline: 0.64rem;
+}
+.opt-hero .ik-hero-visual {
+  background: #0d2445;
+}
+.op,
+#opt-lab {
+  scroll-margin-top: 6rem;
+}
+.op.ik-frame {
+  max-width: 57rem;
+  container-type: inline-size;
+}
+.op .ik-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+}
+.op .ik-head {
+  background: linear-gradient(105deg, color-mix(in srgb, var(--ik-accent) 6%, transparent), transparent);
+}
+.op .ik-num {
+  letter-spacing: 0.15em;
+}
+.op .ik-head-meta {
+  gap: 0.48rem;
+}
+.op .ik-title {
+  font-size: 1.32rem;
+}
+.op .ik-caption {
+  font-size: 0.88rem;
+  line-height: 1.76;
+}
+.op .ik-observation {
+  margin: 0;
+}
+.op .op-chart,
+.op .op-basin {
+  display: block;
+  width: 100%;
+  max-width: 42rem;
+  margin: auto;
+  border-radius: 0.9rem;
+  overflow: hidden;
+}
+.op .op-chart {
+  background: var(--ik-surface-subtle);
+}
+.op .op-chart text {
+  fill: var(--ik-ink-muted);
+  font: 500 15px var(--ik-font-mono);
+}
+.op-stats,
+.op-controls,
+.op-picks,
+.op-steps,
+.op-pair,
+.op-fraction {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.op-stats,
+.op-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.op-stats {
+  padding: 0.35rem 0;
+}
+.op-stats > div {
+  display: grid;
+  text-align: center;
+  gap: 0.38rem;
+}
+.op-stats > div + div {
+  border-left: 1px solid var(--ik-line);
+}
+.op-stats span,
+.op-fraction span {
+  color: var(--ik-ink-muted);
+  font: 550 0.84rem/1.4 var(--ik-font-sans);
+}
+.op-stats b,
+.op-fraction b,
+.op-run b {
+  color: var(--ik-accent);
+  font: 600 1.28rem/1.35 var(--ik-font-mono);
+}
+.op-stats > div:last-child b,
+.op-fraction > div:nth-child(even) b,
+.op-run:nth-child(even) b {
+  color: var(--ik-accent-2);
+}
+.op-picks {
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.35rem;
+}
+.op-signs {
+  grid-template-columns: repeat(16, 1fr);
+  gap: 0.2rem;
+}
+.op-actions,
+.op-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: center;
+}
+.op :is(.op-actions, .op-picks, .op-steps) button,
+.op-run select {
+  color: var(--ik-ink);
+  border: 1px solid var(--ik-line-strong);
+  background: var(--ik-paper);
+  cursor: pointer;
+  border-radius: 0.6rem;
+  min-height: 2.75rem;
+  font: 600 0.9rem/1.4 var(--ik-font-sans);
+  padding: 0.35rem 0.85rem;
+}
+.op .op-actions button {
+  border-radius: 2rem;
+}
+.op .op-picks button {
+  font: 600 1rem/1 var(--ik-font-mono);
+  padding: 0.22rem 0;
+}
+.op :is(.op-actions, .op-picks, .op-steps) button:is(:hover, [aria-current="step"], [aria-pressed="true"]) {
+  background: var(--ik-ink);
+  color: var(--ik-paper);
+}
+.op .op-steps button {
+  display: grid;
+  gap: 0.34rem;
+  text-align: center;
+  padding: 0.65rem 0.1rem;
+}
+.op .op-key {
+  font: 600 0.88rem var(--ik-font-sans);
+  gap: 1.45rem;
+}
+.op-key span:first-child::before,
+.op-key span:last-child::before {
+  display: inline-block;
+  content: "";
+  border-top: 3px dashed var(--ik-accent);
+  width: 2rem;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+}
+.op-key span:last-child::before {
+  border-top: 3px solid var(--ik-accent-2);
+}
+.op-fraction {
+  background: var(--ik-surface-subtle);
+  border-radius: 0.85rem;
+  gap: 1.5rem;
+  padding: 1.1rem;
+}
+.op-fraction > div {
+  display: grid;
+  gap: 0.18rem;
+  text-align: center;
+  position: relative;
+}
+.op-fraction > div:nth-child(-n + 2)::after {
+  content: "↓";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 550 1rem/1.4 var(--ik-font-mono);
+  color: var(--ik-ink-muted);
+}
+.op-fraction output {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 1.15rem 0.4rem;
+  background: linear-gradient(110deg, #112c52, #19527b);
+  color: #fbf0d8;
+  border-radius: 0.65rem;
+  font: 500 0.98rem/1.7 var(--ik-font-mono);
+}
+.op-fraction output strong {
+  display: block;
+  font: 600 1.5rem/1.5 var(--ik-font-mono);
+  color: #ffbf76;
+}
+.op-pair {
+  grid-template-columns: 0.88fr 1.12fr;
+}
+.op-pair > div {
+  display: grid;
+  gap: 1rem;
+}
+.op .op-pair .op-chart text {
+  font-size: 18px;
+}
+.op-run {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem;
+  border-top: 3px solid;
+  background: var(--ik-surface-subtle);
+  border-radius: 0.65rem;
+}
+.op-run label,
+.op-run output {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  font: 600 0.9rem/1.6 var(--ik-font-sans);
+}
+.op-run select {
+  padding-inline: 0.48rem;
+  max-width: 100%;
+}
+.op-run b {
+  font-size: 1rem;
+}
+@container (max-width:43rem) {
+  .op-signs {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .op-pair,
+  .op-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .op .op-basin {
+    max-width: 23rem;
+  }
+}
+@container (max-width:31rem) {
+  .op .ik-body,
+  .op .ik-head,
+  .op .ik-caption {
+    padding: 1rem 0.85rem;
+  }
+  .op .op-chart text,
+  .op .op-pair .op-chart text {
+    font-size: 21px;
+  }
+  .op .ik-title {
+    font-size: 1.14rem;
+  }
+  .op .op-stats span,
+  .op .op-fraction span {
+    font-size: 0.75rem;
+  }
+  .op-stats b,
+  .op-fraction b {
+    font-size: clamp(0.78rem, 4.5cqi, 1rem);
+    overflow-wrap: anywhere;
+  }
+  .op .op-key {
+    gap: 0.68rem;
+    font-size: 0.8rem;
+  }
+  .op .op-key span:before {
+    width: 1.3rem;
+  }
+  .op .op-picks {
+    gap: 0.15rem;
+  }
+  .op .op-picks button {
+    font-size: 0.87rem;
+  }
+  .op .op-actions button {
+    font-size: 0.82rem;
+    padding-inline: 0.63rem;
+  }
+  .op-fraction {
+    padding: 0.85rem 0.35rem;
+    column-gap: 0.3rem;
+  }
+  .op-fraction output {
+    font-size: clamp(0.72rem, 3.95cqi, 0.95rem);
+  }
+  .op-fraction output strong {
+    font-size: 1.18rem;
+  }
+}
+@container (max-width:22rem) {
+  .op .op-picks {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .op .op-stats span {
+    font-size: 0.69rem;
+  }
+}
+@container (max-width:26rem) {
+  .opt-hero .plate-options button {
+    padding-inline: 0.28rem;
+    font-size: 0.77rem;
+  }
+}
+
+.op-chart[data-scrub],
+.opt-hero .ik-hero-visual {
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+}
+.op .op-steps button span {
+  font: 600 1rem/1.35 var(--ik-font-mono);
+  color: inherit;
+}
+.op .op-best {
+  font-size: 0.79rem;
+  color: var(--ik-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.op .op-stats b,
+.op .op-run b {
+  font-variant-numeric: tabular-nums;
+}
+.op .ik-caption {
+  color: color-mix(in srgb, var(--ik-ink) 79%, transparent);
+}
+#opt-lab .ik-frame {
+  margin-bottom: 0.85rem;
+}
+@media (max-width: 760px) {
+  body:has(.opt-hero) #btt-btn-container {
+    display: none;
+  }
+}

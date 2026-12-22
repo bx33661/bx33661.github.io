@@ -1,0 +1,205 @@
+/* One editorial spread: the page, not the SVG, supplies the paper. */
+.post-page:has(.art-plate) {
+  --ik-hero-w: min(51vw, 43rem);
+}
+.post-page:has(.art-plate) .post-header {
+  padding-left: 0;
+  min-height: calc(var(--ik-hero-w) * 0.66 + 11rem);
+}
+.post-page:has(.art-plate) .post-title {
+  font-size: clamp(2.65rem, 4.5vw, 4.35rem);
+  line-height: 1.22;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.post-page:has(.essay-perceptron-hero) .post-title {
+  text-wrap: wrap;
+  max-width: 8.4em;
+}
+.post-page:has(.art-plate) .post-title::after {
+  font-size: clamp(1.3rem, 2.1vw, 2rem);
+  line-height: 1.28;
+  letter-spacing: -0.03em;
+  margin-top: 0.6rem;
+}
+.post-page:has(.art-plate) .post-description {
+  font-size: clamp(1rem, 1.21vw, 1.12rem);
+  line-height: 1.9;
+  color: color-mix(in srgb, var(--ik-ink) 79%, transparent);
+  text-wrap: pretty;
+}
+.post-page:has(.art-plate) .post-kicker {
+  color: var(--ik-accent);
+  letter-spacing: 0.12em;
+}
+@media (max-width: 929px) {
+  .post-page:has(.art-plate) .post-header {
+    min-height: 0;
+  }
+  .post-page:has(.art-plate) .post-title {
+    font-size: clamp(2rem, 9.7vw, 3.5rem);
+  }
+  .post-page:has(.art-plate) .post-title::after {
+    font-size: clamp(1.04rem, 4.8vw, 1.5rem);
+  }
+}
+@media (max-width: 460px) {
+  .post-page:has(.art-plate) .post-kicker::after {
+    display: none;
+  }
+}
+.art-plate .ik-hero-stage {
+  container-type: inline-size;
+  color: var(--ik-ink);
+}
+.art-plate .ik-hero-vessel {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  color: inherit;
+}
+.art-plate .ik-hero-vhead {
+  color: var(--ik-accent);
+  padding: 0 0 0.75rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.11em;
+}
+.art-plate .ik-hero-vhead span:last-child {
+  color: var(--ik-ink-muted);
+  letter-spacing: 0.045em;
+}
+.art-plate .ik-hero-visual {
+  position: relative;
+}
+.art-plate .ik-hero-visual svg {
+  display: block;
+}
+.art-plate .ik-hero-legend,
+.art-plate .ik-hero-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: inherit;
+  margin: 0;
+  padding: 0.45rem 0;
+  font: 500 0.81rem/1.45 var(--ik-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.art-plate .ik-hero-legend {
+  min-height: 3rem;
+  border-bottom: 1px solid var(--ik-line-strong);
+  color: var(--ik-ink-muted);
+}
+.art-plate .ik-hero-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+.art-plate .ik-hero-legend i {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 100%;
+}
+.art-plate .ik-hero-legend b {
+  font: 600 0.86rem var(--ik-font-mono);
+  color: var(--ik-ink);
+}
+.art-plate .ik-hero-controls {
+  gap: 1.25rem;
+  flex-wrap: nowrap;
+  padding-block: 0.7rem 0.85rem;
+}
+.art-plate .plate-slider {
+  flex: 1;
+  min-width: 0;
+}
+.art-plate .plate-slider input {
+  height: 2.5rem;
+}
+.plate-options {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-weight: 600;
+  gap: 0.36rem;
+  border-radius: 2rem;
+}
+.plate-options button {
+  border-radius: inherit;
+  padding: 0 0.8rem;
+  min-height: 2.35rem;
+  border: 1px solid var(--ik-line);
+  background: color-mix(in srgb, var(--ik-paper) 74%, transparent);
+  cursor: pointer;
+  transition:
+    background var(--ik-speed),
+    color var(--ik-speed);
+}
+.plate-options button:hover {
+  background: var(--ik-paper);
+}
+.plate-options button[aria-pressed="true"] {
+  background: var(--ik-accent);
+  color: var(--ik-paper);
+}
+.art-plate .ik-hero-legend .plate-detail {
+  font-size: 0.76rem;
+}
+@container (max-width: 35rem) {
+  .art-plate .ik-hero-vhead {
+    font-size: 0.69rem;
+    letter-spacing: 0.05em;
+  }
+
+  .art-plate .ik-hero-controls {
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.65rem 0;
+  }
+  .art-plate .ik-hero-legend {
+    padding: 0.6rem 0;
+    gap: 0.25rem;
+    min-height: 2.6rem;
+    font-size: 0.77rem;
+  }
+  .art-plate .ik-hero-legend span {
+    gap: 0.32rem;
+  }
+  .art-plate .ik-hero-legend b {
+    font-size: 0.77rem;
+  }
+  .art-plate .ik-hero-legend .plate-detail {
+    display: none;
+  }
+  .plate-options,
+  .art-plate .plate-slider {
+    width: 100%;
+    flex: none;
+  }
+  .plate-options button {
+    flex: auto;
+    min-height: 2.35rem;
+    padding-inline: 0.5rem;
+  }
+}
+@container (max-width: 21rem) {
+  .art-plate .ik-hero-legend {
+    padding-inline: 0;
+    font-size: 0.72rem;
+  }
+  .art-plate .ik-hero-legend span {
+    gap: 0.2rem;
+  }
+  .art-plate .ik-hero-legend b {
+    font-size: 0.72rem;
+  }
+  .plate-options button {
+    padding-inline: 0.3rem;
+    font-size: 0.76rem;
+  }
+}

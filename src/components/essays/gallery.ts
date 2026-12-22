@@ -1,5 +1,6 @@
 import { readingState } from "./completion";
 import { mountAtlas } from "./atlas";
+import { wave } from "./wave";
 import { mountDials } from "./plates";
 import { readStorage, writeStorage } from "../../utils/browser-storage";
 const pageSize = 9;
@@ -14,6 +15,15 @@ export function mountGallery(root: HTMLElement) {
   const events = new AbortController();
   const { signal } = events;
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const slider = get<HTMLInputElement>(".ie-wave input");
+  const strands = root.querySelectorAll<SVGPathElement>("[data-strands] path");
+  const crest = root.querySelector<SVGGElement>("[data-crest]")!;
+  function reshape() {
+    const { paths, x, y } = wave(slider.valueAsNumber);
+    strands.forEach((path, i) => path.setAttribute("d", paths[i]));
+    crest.setAttribute("transform", `translate(${x} ${y})`);
+  }
+  slider.addEventListener("input", reshape, { signal });
   const store = () => localStorage;
   const continueLink = get<HTMLAnchorElement>(".ie-return");
   function switcher(buttonAttr: string, panelAttr: string) {
@@ -77,7 +87,6 @@ export function mountGallery(root: HTMLElement) {
   let page = 1,
     topic = "",
     list = false;
-  const format = (n: number) => String(n).padStart(2, "0");
   function render(write = true) {
     const words = normalize(search.value).split(/\s+/);
     const matches = entries.filter((e) => (!topic || e.topic === topic) && words.every((w) => e.text.includes(w)));
@@ -92,15 +101,14 @@ export function mountGallery(root: HTMLElement) {
     const shown = matches.slice(start, start + pageSize);
 
     grid.replaceChildren(...shown.map((e) => e.card));
-    get(".ie-guide").hidden = list || !shown.some((e) => e.card.querySelector(".ie-dial"));
     grid.classList.toggle("ie-list", list);
-    get(".ie-tools").classList.toggle("ie-expanded", list || sort.value !== "curated");
+    get(".ie-tools").classList.toggle("ie-expanded", list || sort.value !== "curated" || !!search.value);
     toggle.setAttribute("aria-pressed", String(list));
     const en = root.closest('[data-en="true"]');
     toggle.title = list ? (en ? "Grid view" : "切换为网格") : en ? "List view" : "切换为列表";
     tabs.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === topic)));
     if (select) select.value = topic;
-    get("sup").textContent = format(matches.length);
+    get("[data-count]").textContent = en ? `${matches.length} essays` : `共 ${matches.length} 篇作品`;
     get(".ie-empty").hidden = !!matches.length;
     pager.hidden = pages <= 1;
     get(".ie-pages span").textContent = page + " / " + pages;
