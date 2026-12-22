@@ -31,7 +31,17 @@
     "https://www.bx33661.com/blog/n8n-cve-2025-68613-analysis/",
     "https://www.bx33661.com/blog/opencode-vulnerability-analysis/",
     "https://www.bx33661.com/blog/codeql-learning/",
-    "https://www.bx33661.com/blog/dify-coze-workflow/"
+    "https://www.bx33661.com/blog/dify-coze-workflow/",
+    "https://www.bx33661.com/blog/nginx-cache-poisoning/",
+    "https://www.bx33661.com/blog/tsclient/",
+    "https://www.bx33661.com/blog/brute4road/",
+    "https://www.bx33661.com/blog/bxhttpSplit/",
+    "https://www.bx33661.com/blog/OpenHarmonyCTF/",
+    "https://www.bx33661.com/notes/claude-code-auto-mode/",
+    "https://www.bx33661.com/notes/k8s-goat-walkthrough/",
+    "https://www.bx33661.com/notes/redis-core-guide/",
+    "https://www.bx33661.com/notes/ethereum-dex-sepolia/",
+    "https://www.bx33661.com/notes/llm-attack-hackergame/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
@@ -65,8 +75,18 @@
     "https://www.bx33661.com/blog/n8n-cve-2025-68613-analysis/": "a4c359295b0ce59f75f3f22c8e4ececbc9a10f639af142cc91f235cd361b0ce3",
     "https://www.bx33661.com/blog/opencode-vulnerability-analysis/": "cb23f757ec8f6a1d3001e15ff4c78b9b9fb317f95939c0a2bfa1776f7ad2b648",
     "https://www.bx33661.com/blog/codeql-learning/": "c025759f3a7758b58e6128007c7c1a31a1895fa4ebd3acb965c65f165ac1158e",
-    "https://www.bx33661.com/blog/dify-coze-workflow/": "f96f74fc595749eadc74be14155352dec5be4a0ce333d17cbbcc49cf05a8341e"
+    "https://www.bx33661.com/blog/dify-coze-workflow/": "f96f74fc595749eadc74be14155352dec5be4a0ce333d17cbbcc49cf05a8341e",
+    "https://www.bx33661.com/blog/nginx-cache-poisoning/": "05e0ef5d98bd80a764b1ea29b05929488837ad77a3cc0c4e6ab00ea5a3ab72f7",
+    "https://www.bx33661.com/blog/tsclient/": "2a489ed3aca052965d0a83e6ffecadb90e6586fda451c8f5d59c50b7f94d6292",
+    "https://www.bx33661.com/blog/brute4road/": "7360a045a33ecabaaa07dd1480631adabfc06a76d4613be3382870c7938806cd",
+    "https://www.bx33661.com/blog/bxhttpSplit/": "5fc2f498191141878a5e449c2d1979833bfb8aad410232533388f5fa494ea8ec",
+    "https://www.bx33661.com/blog/OpenHarmonyCTF/": "d47f0bd2f1d1d6a758c0b8a34271d4626236ab5322af5d70173305c40672b70d",
+    "https://www.bx33661.com/notes/claude-code-auto-mode/": "e8100899506f05a004998a33b4566b1d93687ff17264bf214bc22c6e8d2f5538",
+    "https://www.bx33661.com/notes/k8s-goat-walkthrough/": "9ddb8db66b23ab955cf238b2d30afa514a684de989b0672e4ea146d75c90934e",
+    "https://www.bx33661.com/notes/redis-core-guide/": "07991ea5dcd762fb58ac5a5ba18f95e24eece88f087caba2897adbf0e5504d25",
+    "https://www.bx33661.com/notes/ethereum-dex-sepolia/": "a9ef0628a0e4e104a50c0a8968cf57d7a87885811190d5315175fbdccd4dfe5a",
+    "https://www.bx33661.com/notes/llm-attack-hackergame/": "62237216e3acd365e0061c3334ec6d2eccdcd0a70c26ab67ea491e5240d5009a"
   },
-  "lastPushAt": "2026-12-21T09:07:53.735Z",
+  "lastPushAt": "2026-12-22T09:08:05.276Z",
   "ledgerVersion": 1
 }
