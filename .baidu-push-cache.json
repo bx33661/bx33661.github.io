@@ -38,7 +38,17 @@
     "https://www.bx33661.com/notes/k8s-goat-walkthrough/",
     "https://www.bx33661.com/notes/redis-core-guide/",
     "https://www.bx33661.com/notes/ethereum-dex-sepolia/",
-    "https://www.bx33661.com/notes/llm-attack-hackergame/"
+    "https://www.bx33661.com/notes/llm-attack-hackergame/",
+    "https://www.bx33661.com/blog/visual-cnn/",
+    "https://www.bx33661.com/blog/visual-optimizers/",
+    "https://www.bx33661.com/blog/visual-resnet/",
+    "https://www.bx33661.com/blog/visual-perceptron/",
+    "https://www.bx33661.com/blog/visual-gmm-em/",
+    "https://www.bx33661.com/blog/visual-neural-networks/",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/",
+    "https://www.bx33661.com/notes/spring-learning-analysis/",
+    "https://www.bx33661.com/notes/javascript-advanced-learning/",
+    "https://www.bx33661.com/notes/wechat-miniprogram-reverse-4/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
@@ -79,8 +89,18 @@
     "https://www.bx33661.com/notes/k8s-goat-walkthrough/": "9ddb8db66b23ab955cf238b2d30afa514a684de989b0672e4ea146d75c90934e",
     "https://www.bx33661.com/notes/redis-core-guide/": "07991ea5dcd762fb58ac5a5ba18f95e24eece88f087caba2897adbf0e5504d25",
     "https://www.bx33661.com/notes/ethereum-dex-sepolia/": "a9ef0628a0e4e104a50c0a8968cf57d7a87885811190d5315175fbdccd4dfe5a",
-    "https://www.bx33661.com/notes/llm-attack-hackergame/": "62237216e3acd365e0061c3334ec6d2eccdcd0a70c26ab67ea491e5240d5009a"
+    "https://www.bx33661.com/notes/llm-attack-hackergame/": "62237216e3acd365e0061c3334ec6d2eccdcd0a70c26ab67ea491e5240d5009a",
+    "https://www.bx33661.com/blog/visual-cnn/": "b227b4be69dc3e8d8e671c6396a340ed2f72b54f0331869589624076fecaff02",
+    "https://www.bx33661.com/blog/visual-optimizers/": "b5ef960e34131f648c0f697dacd18292fb57e7c990a8385de83d1b551d5a3a60",
+    "https://www.bx33661.com/blog/visual-resnet/": "f4a8ddae78d66974b795066f9bf41f7b99fc30ac08c7ef663f735c271de6cfe5",
+    "https://www.bx33661.com/blog/visual-perceptron/": "19a6ea53ed7004e051f8b34053867241ea7fc4cc5988458689969aa2f19f39d2",
+    "https://www.bx33661.com/blog/visual-gmm-em/": "fdb19c6cbf0fc03d0bf0e703b8a1ec3e3ed0e215c802365798be3a2a141d7bd0",
+    "https://www.bx33661.com/blog/visual-neural-networks/": "a0edd24180acafa0a118f896a48a516a65dc36d316333824f2d4d00108af08bf",
+    "https://www.bx33661.com/blog/visual-xss-and-csp/": "ee1d7a981e143c022acefa842751ee495400421c1aee3811b665422e01a97517",
+    "https://www.bx33661.com/notes/spring-learning-analysis/": "ef6d88b9ef05f9404457f355d8b6db2d30e000bff28caececbaf71b955ac98f6",
+    "https://www.bx33661.com/notes/javascript-advanced-learning/": "b27aeb3909dea600c0f9b197b44e7b14786d009c782e105b582785c3321c568b",
+    "https://www.bx33661.com/notes/wechat-miniprogram-reverse-4/": "b2de323fd985b068684074ab24c198f10c8a62727c92e70053ec2b2e736b55a3"
   },
-  "lastPushAt": "2026-12-22T10:29:53.811Z",
+  "lastPushAt": "2026-12-22T16:04:19.566Z",
   "ledgerVersion": 1
 }
