@@ -3,7 +3,6 @@
     "https://www.bx33661.com/notes/list/",
     "https://www.bx33661.com/blog/jev-gemini-decision-security/",
     "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/",
-    "https://www.bx33661.com/blog/visual-xss-and-csp/",
     "https://www.bx33661.com/blog/introducing-pinwhy/",
     "https://www.bx33661.com/blog/wifi-security-notes/",
     "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/",
@@ -37,7 +36,6 @@
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
     "https://www.bx33661.com/blog/jev-gemini-decision-security/": "00739bca1c7154a00e6268d833307701747f58eea68d9fb21bc6741ccd0dd6ea",
     "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/": "56d88e251bef6e351b1b697915e240a2efac27cd766766a930000eb2da69fd42",
-    "https://www.bx33661.com/blog/visual-xss-and-csp/": "ee1d7a981e143c022acefa842751ee495400421c1aee3811b665422e01a97517",
     "https://www.bx33661.com/blog/introducing-pinwhy/": "720d9f8041777e5990e0a61495c01feee6362776a671fe611842b2b6a8cc598b",
     "https://www.bx33661.com/blog/wifi-security-notes/": "db7c16bd2dc24eb1b73d75a1746f60b68913c5e0071fe452b1850752f4a7afea",
     "https://www.bx33661.com/blog/openrasp-sql-detect-bypass/": "62795b7e0c96be860689f016ae052c5cf9e633f48effdcb36f07f5d457d301fe",
@@ -67,6 +65,6 @@
     "https://www.bx33661.com/notes/javascript-advanced-learning/": "b27aeb3909dea600c0f9b197b44e7b14786d009c782e105b582785c3321c568b",
     "https://www.bx33661.com/notes/wechat-miniprogram-reverse-4/": "b2de323fd985b068684074ab24c198f10c8a62727c92e70053ec2b2e736b55a3"
   },
-  "lastPushAt": "2026-12-23T08:53:33.558Z",
+  "lastPushAt": "2026-12-23T12:38:46.301Z",
   "ledgerVersion": 1
 }
