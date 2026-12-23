@@ -1,7 +1,6 @@
 {
   "pushed": [
     "https://www.bx33661.com/notes/list/",
-    "https://www.bx33661.com/blog/visual-pca/",
     "https://www.bx33661.com/blog/jev-gemini-decision-security/",
     "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/",
     "https://www.bx33661.com/blog/visual-xss-and-csp/",
@@ -36,7 +35,6 @@
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
-    "https://www.bx33661.com/blog/visual-pca/": "895585ae7a6d5c4fd1dfcbab4de73f2bd60aade97841bb1343028b15d68b887e",
     "https://www.bx33661.com/blog/jev-gemini-decision-security/": "00739bca1c7154a00e6268d833307701747f58eea68d9fb21bc6741ccd0dd6ea",
     "https://www.bx33661.com/blog/qwen4-blackwell-vllm-deployment/": "56d88e251bef6e351b1b697915e240a2efac27cd766766a930000eb2da69fd42",
     "https://www.bx33661.com/blog/visual-xss-and-csp/": "ee1d7a981e143c022acefa842751ee495400421c1aee3811b665422e01a97517",
@@ -69,6 +67,6 @@
     "https://www.bx33661.com/notes/javascript-advanced-learning/": "b27aeb3909dea600c0f9b197b44e7b14786d009c782e105b582785c3321c568b",
     "https://www.bx33661.com/notes/wechat-miniprogram-reverse-4/": "b2de323fd985b068684074ab24c198f10c8a62727c92e70053ec2b2e736b55a3"
   },
-  "lastPushAt": "2026-12-23T04:47:41.467Z",
+  "lastPushAt": "2026-12-23T08:53:33.558Z",
   "ledgerVersion": 1
 }
