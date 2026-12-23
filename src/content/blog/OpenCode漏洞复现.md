@@ -1,5 +1,7 @@
 ---
 title: "OpenCode 漏洞复现：CVE-2026-22812 分析"
+seoTitle: "CVE-2026-22812：OpenCode 会话接口为何缺少鉴权？"
+seoDescription: "以 OpenCode 1.0.215 为例，从服务端路由审视会话接口的鉴权缺口，理解为什么 CORS 跨域策略不能代替身份验证。"
 description: "在 OpenCode 1.0.215 环境中复现未鉴权的会话创建、命令执行与文件读取，沿 server.ts 路由和进程调用分析漏洞链路，并检查 CORS 响应配置。"
 date: 2026-01-17
 tags:

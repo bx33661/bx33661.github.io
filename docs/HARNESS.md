@@ -5,7 +5,10 @@
 Use Node from `.nvmrc` and `npm ci` against `package-lock.json`. `npm run harness:doctor` checks Node, local dependencies, Git state and preview port (default 4339; override with `HARNESS_PORT`).
 
 - `npm run verify:quick`: ESLint (`lint`), Astro typecheck (`typecheck`), behavioral Node unit tests (`test:unit`), and repository-wide content validation (`content:check`).
-- `npm run verify:full`: runs `verify:quick`, builds the site + Pagefind index (`build`), verifies built output contracts (`smoke:dist` -> `scripts/site-smoke.mjs`), and runs browser verification (`verify:visual` -> `scripts/visual-regression.mjs`).
+- `npm run verify:full`: runs `verify:quick`, builds the site + Pagefind index (`build`), verifies built output contracts (`smoke:dist` → `scripts/site-smoke.mjs` + `npm run seo:audit`), and runs browser verification (`verify:visual` -> `scripts/visual-regression.mjs`).
+
+- `npm run seo:audit` parses the built HTML without network requests. Optional: `npm run seo:audit -- --report .task-artifacts/seo.json` after creating the output directory. This checks the local sitemap, canonical identity, indexability, alternate languages, structured data, reachability and note migrations. It does not measure Google index coverage.
+- `npm run seo:check` samples the live site separately. See [SEO workflow](SEO.md) for rollout and monitoring.
 
 ## CI pipeline (`.github/workflows/deploy.yml`)
 

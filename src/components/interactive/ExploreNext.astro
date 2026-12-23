@@ -3,7 +3,8 @@ import type { CollectionEntry } from "astro:content";
 import { localeFromPath, localizedPath } from "@/i18n";
 import { getAllPostSlugs } from "@/lib/data-utils";
 import { stationFor } from "../essays/network";
-import { paths } from "../essays/routes";
+import { resolveLegacyPostSlug } from "@/utils/legacySlug";
+import { paths, readingPriority } from "../essays/routes";
 import { getLabAnchor, resolveCover } from "@/interactive/catalog/registry";
 import "./kit-article.css";
 import Plate from "../essays/Plate.astro";
@@ -14,6 +15,7 @@ const { post } = Astro.props;
 const locale = localeFromPath(Astro.url.pathname),
   en = locale === "en";
 const info = post.data.interactive!;
+const current = resolveLegacyPostSlug(post);
 const path = paths.find((p) => p.keys.includes(info.cover))?.keys ?? [];
 const after = path[path.indexOf(info.cover) + 1];
 const next = (await getAllPostSlugs(locale))
@@ -24,6 +26,7 @@ const next = (await getAllPostSlugs(locale))
       : [
           {
             ...meta,
+            priority: readingPriority(current, slug),
             label: meta.label ?? item.data.title,
             href: localizedPath("/blog/" + encodeURIComponent(slug) + "/", locale),
           },
@@ -31,6 +34,7 @@ const next = (await getAllPostSlugs(locale))
   })
   .sort(
     (a, b) =>
+      b.priority - a.priority ||
       Number(b.cover === after) - Number(a.cover === after) ||
       Number(b.category === info.category) - Number(a.category === info.category),
   )

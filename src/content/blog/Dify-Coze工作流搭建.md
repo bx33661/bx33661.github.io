@@ -1,5 +1,7 @@
 ---
 title: "Dify 与 Coze 工作流搭建实践"
+seoTitle: "Dify 工作流搭建教程：GitHub 用户查询与文本提取实例"
+seoDescription: "用两个实例串起 Dify 的 HTTP 请求、条件分支、代码和 LLM 节点。跟着节点输入输出调试工作流，最后导出 DSL。"
 description: "以 Dify 为主要实践平台，搭建 GitHub 用户信息查询与 CTF WP 考点提取两个工作流，记录 HTTP、条件分支、LLM 和代码节点的数据衔接、调试及 DSL 导出。"
 date: 2025-09-19
 tags:

@@ -1,5 +1,7 @@
 ---
 title: "Practical Workflow Building with Dify and Coze"
+seoTitle: "Dify Workflow Tutorial: GitHub Lookup and Text Extraction"
+seoDescription: "Look up GitHub users and extract key points from a PDF in two Dify workflows. Connect HTTP and LLM nodes, debug branches and export the DSL."
 description: "Build Dify workflows for GitHub user lookup and CTF writeup extraction, covering HTTP, branching, LLM and code nodes, debugging, and DSL export."
 date: 2025-09-19T00:00:00.000Z
 tags:

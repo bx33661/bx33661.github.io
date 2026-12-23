@@ -1,5 +1,7 @@
 ---
 title: "WebSocket：从握手到消息重放"
+seoTitle: "WebSocket 协议详解：HTTP 握手、消息与数据帧"
+seoDescription: "一条 WebSocket 消息一定对应一个数据帧吗？从 HTTP 升级握手开始，用本地回显实验观察文本与二进制消息，再比较正常关闭和意外断开。"
 description: "从 HTTP/1.1 升级握手、消息与帧的区别讲起，通过本地回显实验观察文本、二进制、连接关闭，以及 Yakit/Burp 中的消息编辑与重放。"
 date: 2026-10-07
 tags:

@@ -78,9 +78,9 @@ const FEATURES: {
 };
 
 const SITE_DESCRIPTION =
-  "我是BX，欢迎来到我的博客！这里分享网络安全、CTF、Web安全等技术研究，和我一起学习、成长、分享，见证星辰大海！";
+  "BX 的技术博客，分享网络安全研究、AI 智能体与大模型部署实践。在交互视界中拖动图形，动手理解机器学习与深度学习算法。";
 const SITE_DESCRIPTION_EN =
-  "Hey, I'm bx. Cybersecurity, LLMs, CTF research, and reproducible engineering notes.";
+  "Technical articles and field notes by BX on cybersecurity, AI agents and LLM deployment, with hands-on experiments and interactive explanations.";
 
 const APPROVED_HOME_COPY: HomeLocaleCopy = {
   pageTitle: "bx · Cybersecurity, LLMs & Personal Notes",
@@ -184,7 +184,7 @@ export const SITE = {
 
   home: {
     en: APPROVED_HOME_COPY,
-    zh: APPROVED_HOME_COPY,
+    zh: { ...APPROVED_HOME_COPY, pageTitle: "BX 技术博客｜网络安全、大模型与机器学习交互教程" },
   } as { en: HomeLocaleCopy; zh: HomeLocaleCopy },
 
   projectsPage: {

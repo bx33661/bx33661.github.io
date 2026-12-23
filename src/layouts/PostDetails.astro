@@ -106,9 +106,14 @@ const ogImage = ogImagePath ? new URL(ogImagePath, Astro.url.origin).href : unde
 
 const layoutProps = {
   noindex: !!post.data.draft,
-  title: `${title} | ${SITE.title}`,
+  title: `${post.data.seoTitle ?? title} | ${SITE.title}`,
   author,
-  description,
+  description: post.data.seoDescription ?? description,
+  article: {
+    headline: title,
+    section: interactive ? (locale === "en" ? "Interactive Essays" : "交互视界") : t.posts,
+    sectionHref,
+  },
   pubDatetime,
   modDatetime,
   canonicalURL,

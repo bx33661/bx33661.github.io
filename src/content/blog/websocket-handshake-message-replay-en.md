@@ -1,5 +1,7 @@
 ---
 title: "WebSocket: From Handshake to Message Replay"
+seoTitle: "How WebSockets Work: Handshakes, Frames and Messages"
+seoDescription: "Follow an HTTP upgrade through a local WebSocket echo test. Compare frames with messages, send text and binary data, and see how a connection closes."
 description: "Explore HTTP/1.1 upgrades, messages versus frames, local echo tests, text and binary traffic, connection closure, and editing or replaying messages in Yakit and Burp."
 date: 2026-10-07
 tags:

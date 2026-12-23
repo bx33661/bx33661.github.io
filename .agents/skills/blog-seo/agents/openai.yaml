@@ -1,0 +1,4 @@
+interface:
+  display_name: "BX 博客 SEO"
+  short_description: "审计中英文博客收录、跳转与站内链接，用搜索数据选择小批量优化页面"
+  default_prompt: "用 $blog-seo 检查本站的抓取、收录和点击表现，给出有数据依据的优化建议。"

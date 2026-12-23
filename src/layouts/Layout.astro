@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import { Font } from "astro:assets";
 import { SITE } from "@/config.ts";
+import { structuredPage, type ArticleIdentity } from "@/utils/seo";
 import { serializeJsonLd } from "@/utils/serializeJsonLd";
 import SearchModal from "@/components/SearchModal.astro";
 import SiteBackdrop from "@/components/SiteBackdrop.astro";
@@ -56,7 +57,8 @@ type Props = {
   scrollSmooth?: boolean;
   noindex?: boolean;
   referrerPolicy?: string;
-  schemaType?: "BlogPosting" | "CollectionPage";
+  schemaType?: "CollectionPage";
+  article?: ArticleIdentity;
 };
 
 const {
@@ -65,46 +67,27 @@ const {
   profile = SITE.profile,
   description = defaultDescriptionForLocale(locale),
   ogImage = SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
-  canonicalURL = new URL(Astro.url.pathname, Astro.url),
+  canonicalURL: canonical,
   pubDatetime,
   modDatetime,
   scrollSmooth = false,
   noindex = false,
   referrerPolicy = "strict-origin-when-cross-origin",
-  schemaType = "BlogPosting",
+  schemaType,
+  article,
 } = Astro.props;
 
-const socialImageURL = new URL(withBase(ogImage), Astro.url);
+const site = Astro.site ?? Astro.url;
+const canonicalURL = new URL(canonical ?? Astro.url.pathname, site).href;
+const socialImageURL = new URL(withBase(ogImage), site);
 const basePath = getBasePath();
 const searchEndpoint = localizedPath("/search.json", locale);
 const rssTitle = locale === SITE.i18n.defaultLocale ? SITE.title : `${SITE.title} — ${locale === "en" ? "English" : "中文"}`;
 
-const structuredData = pubDatetime
-  ? {
-      "@context": "https://schema.org",
-      "@type": schemaType,
-      headline: `${title}`,
-      description,
-      inLanguage: locale,
-      image: `${socialImageURL}`,
-      datePublished: pubDatetime.toISOString(),
-      ...(modDatetime && { dateModified: modDatetime.toISOString() }),
-      author: [
-        {
-          "@type": "Person",
-          name: `${author}`,
-          ...(profile && { url: profile }),
-        },
-      ],
-    }
-  : {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: `${SITE.title}`,
-      url: new URL(localizedPath("/", locale), Astro.site ?? Astro.url).toString(),
-      description,
-      inLanguage: locale,
-    };
+const { page, breadcrumbs } = structuredPage({
+  title, description, locale, canonicalURL, article, schemaType, author, profile,
+  published: pubDatetime, modified: modDatetime, image: socialImageURL.href,
+});
 ---
 
 <!doctype html>
@@ -155,6 +138,8 @@ const structuredData = pubDatetime
     <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
 
     <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:site_name" content={SITE.title} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content={locale === "en" ? "en_US" : "zh_CN"} />
@@ -173,7 +158,8 @@ const structuredData = pubDatetime
     <meta property="twitter:image" content={socialImageURL} />
 
     <!-- Google JSON-LD Structured data -->
-    <script type="application/ld+json" is:inline set:html={serializeJsonLd(structuredData)} />
+    {!noindex && <script type="application/ld+json" is:inline set:html={serializeJsonLd(page)} />}
+    {!noindex && breadcrumbs && <script type="application/ld+json" is:inline set:html={serializeJsonLd(breadcrumbs)} />}
 
     <!-- RSS feed auto-discovery -->
     <link

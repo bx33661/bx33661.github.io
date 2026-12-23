@@ -37,9 +37,10 @@ const noteCategory = note.data.category || t.uncategorized;
 ---
 
 <Layout
-  title={`${note.data.title} | ${SITE.title}`}
+  title={`${note.data.seoTitle ?? note.data.title} | ${SITE.title}`}
   author={author}
-  description={note.data.description}
+  description={note.data.seoDescription ?? note.data.description}
+  article={{ headline: note.data.title, section: t.notes, sectionHref: localizedPath("/notes/", locale) }}
   pubDatetime={note.data.date}
   canonicalURL={Astro.url.toString()}
   scrollSmooth={true}

@@ -1,9 +1,8 @@
-import fs from "node:fs";
-import path from "node:path";
+import { SITE } from "../src/config.ts";
 import { mapConcurrent } from "./lib/concurrency.mjs";
 
 const DEFAULT_TIMEOUT_MS = 12000;
-const MAX_CANONICAL_CHECKS = 6;
+const MAX_CANONICAL_CHECKS = 10;
 
 const log = {
   ok: (message) => console.log(`[OK] ${message}`),
@@ -23,17 +22,6 @@ function parseArgs(argv) {
     }
   }
   return args;
-}
-
-function readSiteHrefFromConfig() {
-  const filePath = path.resolve("src/config.ts");
-  if (!fs.existsSync(filePath)) return undefined;
-  const raw = fs.readFileSync(filePath, "utf8");
-  const match =
-    raw.match(/href:\s*['"`]([^'"`]+)['"`]/) ||
-    raw.match(/website:\s*[`'"](https?:\/\/[^`'"]+?)\/?[`'"]/) ||
-    raw.match(/SITE_ORIGIN\s*=\s*['"`](https?:\/\/[^'"`]+)['"`]/);
-  return match?.[1] ? match[1].replace(/\/$/, "") : undefined;
 }
 
 function normalizeBaseUrl(rawValue) {
@@ -121,6 +109,11 @@ async function checkPageCanonical(pageUrl, failures, warnings) {
     return;
   }
 
+  if (/<meta\b[^>]*name=["'](?:robots|googlebot)["'][^>]*content=["'][^"']*\b(?:noindex|none)\b/i.test(page.body)) {
+    failures.push("Excluded sitemap page: " + pageUrl);
+    log.fail("Excluded sitemap page: " + pageUrl);
+    return;
+  }
   const canonicalHref = extractCanonicalHref(page.body);
   if (!canonicalHref) {
     failures.push(`Canonical tag missing: ${pageUrl}`);
@@ -150,7 +143,7 @@ async function main() {
   const baseUrl =
     normalizeBaseUrl(args.site) ||
     normalizeBaseUrl(process.env.SEO_CHECK_BASE_URL) ||
-    normalizeBaseUrl(readSiteHrefFromConfig());
+    normalizeBaseUrl(process.env.SITE || SITE.website);
 
   if (!baseUrl) {
     log.fail("Cannot determine site URL. Use --site or SEO_CHECK_BASE_URL.");
@@ -221,7 +214,17 @@ async function main() {
     log.ok(`sitemap.xml URL entries: ${sitemapLocs.length}`);
   }
 
-  const canonicalTargets = dedupe([`${baseUrl}/`, ...sitemapLocs]).slice(0, MAX_CANONICAL_CHECKS);
+  // Include real content in the network smoke test instead of sampling only the first listing pages.
+  const samples = ["/blog/visual-", "/blog/", "/notes/", "/en/blog/", "/en/notes/"].map((prefix) =>
+    sitemapLocs.find((value) => {
+      const path = new URL(value).pathname;
+      return path.startsWith(prefix) && path !== prefix && !path.endsWith("/notes/list/");
+    }),
+  );
+  const canonicalTargets = dedupe([`${baseUrl}/`, ...samples.filter(Boolean), ...sitemapLocs]).slice(
+    0,
+    MAX_CANONICAL_CHECKS,
+  );
   await mapConcurrent(canonicalTargets, 6, (pageUrl) => checkPageCanonical(pageUrl, failures, warnings));
 
   console.log("");

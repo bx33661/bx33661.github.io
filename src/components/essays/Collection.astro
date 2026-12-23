@@ -17,8 +17,10 @@ import { formatDialReadout, getDial, getLabAnchor, resolveCover } from "@/intera
 
 const locale = localeFromPath(Astro.url.pathname);
 const en = locale === "en";
-const title = en ? "Interactive Essays" : "交互视界";
-const description = en ? "Explore ideas through diagrams you can change." : "用可以触碰的图形，探索复杂的知识。";
+const title = en ? "Interactive Essays on Web Security" : "交互视界：机器学习与深度学习可视化教程";
+const description = en
+  ? "Explore browser security through interactive diagrams of how web pages handle text and how Content Security Policy works."
+  : "从线性回归和梯度下降到反向传播、卷积神经网络与自注意力，拖动图形、调整参数，观察算法如何改变预测。另收录 Web 安全交互图解。";
 const topics = new Map([
   ["machine-learning", en ? "Machine learning" : "机器学习"],
   ["deep-learning", en ? "Deep learning" : "深度学习"],
@@ -91,7 +93,7 @@ const topicLabel = en ? "All topics" : "全部主题";
             {en ? "BX / VISUAL JOURNAL" : "INTERACTIVE ESSAYS"}
           </div>
           <h1>{en ? "Interactive " : "交互"}<em>{en ? "Essays" : "视界"}</em></h1>
-          <p>{en ? description : "拖动图形，调整参数，看懂算法如何运作。"}</p>
+          <p>{en ? "Explore ideas through diagrams you can change." : "拖动图形，调整参数，看懂算法如何运作。"}</p>
           {
             (exhibits.length > 0 || trails.length > 0) && (
               <nav aria-label="探索交互视界">

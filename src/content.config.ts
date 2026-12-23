@@ -8,6 +8,12 @@ export const BLOG_PATH = "src/content/blog";
 export const NOTES_PATH = "src/data/notes";
 export const GALLERY_PATH = "src/data/galleries";
 
+// Only the search and share metadata. Preserve the editorial heading and summary.
+const searchMetadata = {
+  seoTitle: z.string().trim().min(1).optional(),
+  seoDescription: z.string().trim().min(1).optional(),
+};
+
 const blog = defineCollection({
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: `./${BLOG_PATH}` }),
   schema: ({ image }) =>
@@ -17,6 +23,7 @@ const blog = defineCollection({
         pubDatetime: z.coerce.date().optional(),
         modDatetime: z.coerce.date().optional().nullable(),
         date: z.coerce.date().optional(),
+        ...searchMetadata,
         title: z.string(),
         lang: z.enum(["en", "zh-CN"]).default(SITE.i18n.defaultLocale),
         translationKey: z.string().min(1).optional(),
@@ -67,6 +74,7 @@ const notes = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: `./${NOTES_PATH}` }),
   schema: ({ image }) =>
     z.object({
+      ...searchMetadata,
       title: z.string(),
       lang: z.enum(["en", "zh-CN"]).default(SITE.i18n.defaultLocale),
       translationKey: z.string().min(1).optional(),

@@ -1,5 +1,7 @@
 ---
 title: "Reading Go net/http Source Code and Security-Relevant Details"
+seoTitle: "Go net/http Internals: From ListenAndServe to Handler"
+seoDescription: "Trace a request through Go’s HTTP server, see when response headers are sent, and explore JSON responses and middleware with short Go examples."
 description: "Trace Go net/http server source through ListenAndServe, Serve, and Handler; review request routing, response headers, JSON output, and middleware."
 date: 2026-02-26T00:00:00.000Z
 tags:

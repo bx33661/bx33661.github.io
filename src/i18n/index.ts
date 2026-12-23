@@ -11,7 +11,7 @@ export const BILINGUAL_ENABLED = SITE.i18n.bilingual;
 export type LanguagePaths = Partial<Record<Locale, string>>;
 
 export function defaultDescriptionForLocale(locale: Locale): string {
-  return locale === "zh-CN" ? SITE.descZh : SITE.desc;
+  return locale === "zh-CN" ? SITE.descZh : SITE.descEn;
 }
 
 const SECONDARY_ROUTE_RE = new RegExp(`^/${SECONDARY_PREFIX}(?:/|$)`);

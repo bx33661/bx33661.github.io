@@ -1,5 +1,7 @@
 ---
 title: "OpenHarmony CTF: ezAPP and SERVER Write-up"
+seoTitle: "OpenHarmony CTF: ezAPP_And_SERVER from HAP to SQLite"
+seoDescription: "Follow the data from an OpenHarmony app to its SQLite backend. This CTF case study connects the HAP package, ABC bytecode and server-side authentication."
 description: "OpenHarmony ezAPP_And_SERVER: ABC decompilation, client interfaces, encoding, authentication logic, and server-side SQLite injection."
 date: 2025-06-23T00:00:00.000Z
 tags:

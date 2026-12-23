@@ -1,5 +1,7 @@
 ---
 title: "P2P 与 BT 协议学习笔记"
+seoTitle: "BitTorrent 下载原理：种子、磁力链接、DHT 与 Tracker"
+seoDescription: "磁力链接怎样找到第一批节点？从节点发现到分片传输，对照本地实验理解种子文件、DHT 和 Tracker 的作用，定位 BT 下载停滞的环节。"
 description: "记录 BitTorrent 的节点发现、连接建立、资源定位与分片传输，解释 DHT、Tracker 和 NAT 穿透，并在本地实验中观察种子文件与磁力链接的使用。"
 date: 2025-09-09
 tags:
