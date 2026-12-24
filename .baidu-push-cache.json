@@ -30,7 +30,17 @@
     "https://www.bx33661.com/notes/llm-attack-hackergame/",
     "https://www.bx33661.com/notes/spring-learning-analysis/",
     "https://www.bx33661.com/notes/javascript-advanced-learning/",
-    "https://www.bx33661.com/notes/wechat-miniprogram-reverse-4/"
+    "https://www.bx33661.com/notes/wechat-miniprogram-reverse-4/",
+    "https://www.bx33661.com/blog/visual-normalization/",
+    "https://www.bx33661.com/blog/visual-overfitting/",
+    "https://www.bx33661.com/blog/visual-cnn/",
+    "https://www.bx33661.com/blog/visual-optimizers/",
+    "https://www.bx33661.com/blog/visual-resnet/",
+    "https://www.bx33661.com/blog/visual-perceptron/",
+    "https://www.bx33661.com/blog/visual-gmm-em/",
+    "https://www.bx33661.com/blog/visual-self-attention/",
+    "https://www.bx33661.com/blog/visual-k-means/",
+    "https://www.bx33661.com/blog/visual-linear-regression/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
@@ -63,8 +73,18 @@
     "https://www.bx33661.com/notes/llm-attack-hackergame/": "62237216e3acd365e0061c3334ec6d2eccdcd0a70c26ab67ea491e5240d5009a",
     "https://www.bx33661.com/notes/spring-learning-analysis/": "ef6d88b9ef05f9404457f355d8b6db2d30e000bff28caececbaf71b955ac98f6",
     "https://www.bx33661.com/notes/javascript-advanced-learning/": "b27aeb3909dea600c0f9b197b44e7b14786d009c782e105b582785c3321c568b",
-    "https://www.bx33661.com/notes/wechat-miniprogram-reverse-4/": "b2de323fd985b068684074ab24c198f10c8a62727c92e70053ec2b2e736b55a3"
+    "https://www.bx33661.com/notes/wechat-miniprogram-reverse-4/": "b2de323fd985b068684074ab24c198f10c8a62727c92e70053ec2b2e736b55a3",
+    "https://www.bx33661.com/blog/visual-normalization/": "7e7169331ca97a8f38557b5c329ff559581147938d0860cd807b76379b53c515",
+    "https://www.bx33661.com/blog/visual-overfitting/": "dcaa376f9f3c127d8f7dc721c80ef77ddd540b5ee0280332c5de00a28214d142",
+    "https://www.bx33661.com/blog/visual-cnn/": "989a1e2c8e72982c181c46e92b6019fac37a59286a43209c7007a0bc337dfa5d",
+    "https://www.bx33661.com/blog/visual-optimizers/": "f6e64d15cd85fbbfaaf4d55ba569654402f23b390a74ad6cb61ba56bd7d54af0",
+    "https://www.bx33661.com/blog/visual-resnet/": "25b1f1f465e777630999a51c8695f7814a60ca6ce2a3f69aad283ef86c36813b",
+    "https://www.bx33661.com/blog/visual-perceptron/": "d574a209489e775e59b969a12864264809a4ee1e2aab20836edb33ce755eb02d",
+    "https://www.bx33661.com/blog/visual-gmm-em/": "e26ba641407276dc7a7496ef7fa98d891edc1a1b87c8455d3d7401431511474a",
+    "https://www.bx33661.com/blog/visual-self-attention/": "6d2ed7323f9a56a894942532fa1e402c6db061610af10a081a60f844f9911e40",
+    "https://www.bx33661.com/blog/visual-k-means/": "597c3a921207527e1423bda091cbce2e50a8e16ac40d7d52386da8e54a06e9ee",
+    "https://www.bx33661.com/blog/visual-linear-regression/": "1bd5cddfd0e97fa614b83c777cb384b71817a1eb30b65cf1092f3ae2f54199e9"
   },
-  "lastPushAt": "2026-12-23T12:38:46.301Z",
+  "lastPushAt": "2026-12-24T08:59:06.115Z",
   "ledgerVersion": 1
 }
