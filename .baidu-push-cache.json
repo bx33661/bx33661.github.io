@@ -80,7 +80,17 @@
     "https://www.bx33661.com/notes/summer-python-security/",
     "https://www.bx33661.com/notes/machine-learning-classification-task/",
     "https://www.bx33661.com/notes/k8burp/",
-    "https://www.bx33661.com/notes/java-algorithm-practice/"
+    "https://www.bx33661.com/notes/java-algorithm-practice/",
+    "https://www.bx33661.com/notes/bxtcp/",
+    "https://www.bx33661.com/notes/k8x9w22/",
+    "https://www.bx33661.com/notes/k8x9w2m7/",
+    "https://www.bx33661.com/notes/k8x9w55/",
+    "https://www.bx33661.com/notes/metasploit-framework-1/",
+    "https://www.bx33661.com/en/notes/list/",
+    "https://www.bx33661.com/en/blog/jev-gemini-decision-security-en/",
+    "https://www.bx33661.com/en/blog/qwen4-blackwell-vllm-deployment-en/",
+    "https://www.bx33661.com/en/blog/visual-xss-and-csp-en/",
+    "https://www.bx33661.com/en/blog/introducing-pinwhy-en/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
@@ -163,8 +173,18 @@
     "https://www.bx33661.com/notes/summer-python-security/": "b3cb86d4511db3cd4cfc0581f0fe8976321d635f8f899c089fd8e759a4118dd5",
     "https://www.bx33661.com/notes/machine-learning-classification-task/": "af987bc05f0ae6743bbc8249910b1a2fa768fbc75d413f20db51c33d834bab94",
     "https://www.bx33661.com/notes/k8burp/": "4c72077c33b2bd75fbef1a1bce07488105334fc797fbc50eb374f3fe12260e57",
-    "https://www.bx33661.com/notes/java-algorithm-practice/": "c0374ae20975eafeba74ca63886f7c63d6c999f374e620920b98ce8e908dc4a6"
+    "https://www.bx33661.com/notes/java-algorithm-practice/": "c0374ae20975eafeba74ca63886f7c63d6c999f374e620920b98ce8e908dc4a6",
+    "https://www.bx33661.com/notes/bxtcp/": "c89a2237f29b35b4ef0538209759e16c76dc99a7d5ef5d7b7ba4428b553a70f8",
+    "https://www.bx33661.com/notes/k8x9w22/": "33a94b545171587380fa79a9672b9d29af8f7b50bbb699fcd81334c4dab5fdb6",
+    "https://www.bx33661.com/notes/k8x9w2m7/": "6558cf08cc95cb2e6aa69247d4f87bde3fae123c4b2d91410ad1bd2ddd5544cc",
+    "https://www.bx33661.com/notes/k8x9w55/": "8fe1cc9c910e59711c91b4c12775a97ff2f7050a028f9647e3b383d270b7a070",
+    "https://www.bx33661.com/notes/metasploit-framework-1/": "5d5482b84e8d0c862be1468c6b9fac80d8276987aecfc7d9f8453d4efca0fb9d",
+    "https://www.bx33661.com/en/notes/list/": "ac46d5da9bb5af488c814844f307f3b2866fb1f75ab18307a8606c5a4f3c6539",
+    "https://www.bx33661.com/en/blog/jev-gemini-decision-security-en/": "30700cc0b7b7e4b153fc849398daffcd23ed45af5433d7d696b533026284ed95",
+    "https://www.bx33661.com/en/blog/qwen4-blackwell-vllm-deployment-en/": "915ad80d0915495d2504def509d82513ddf386779ca5f7e19a13603f39c666e8",
+    "https://www.bx33661.com/en/blog/visual-xss-and-csp-en/": "6039ada81f6c3042b4629762a0fe3a548b9ba94f582d6217ab660bd256994de7",
+    "https://www.bx33661.com/en/blog/introducing-pinwhy-en/": "40ad4123a9c94010dd2f82a4737db8641f428a09df067a00b55fc339fe7f5872"
   },
-  "lastPushAt": "2026-12-28T09:57:03.469Z",
+  "lastPushAt": "2026-12-29T09:44:09.206Z",
   "ledgerVersion": 1
 }
