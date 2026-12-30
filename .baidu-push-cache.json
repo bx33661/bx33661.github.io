@@ -90,7 +90,17 @@
     "https://www.bx33661.com/en/blog/jev-gemini-decision-security-en/",
     "https://www.bx33661.com/en/blog/qwen4-blackwell-vllm-deployment-en/",
     "https://www.bx33661.com/en/blog/visual-xss-and-csp-en/",
-    "https://www.bx33661.com/en/blog/introducing-pinwhy-en/"
+    "https://www.bx33661.com/en/blog/introducing-pinwhy-en/",
+    "https://www.bx33661.com/en/blog/wifi-security-notes-en/",
+    "https://www.bx33661.com/en/blog/websocket-handshake-message-replay-en/",
+    "https://www.bx33661.com/en/blog/openrasp-sql-detect-bypass-en/",
+    "https://www.bx33661.com/en/blog/cybergym-ai-security-agent-benchmark-en/",
+    "https://www.bx33661.com/en/blog/threat-modeling-and-trust-boundaries-en/",
+    "https://www.bx33661.com/en/blog/wechat-miniapp-security-audit-en/",
+    "https://www.bx33661.com/en/blog/cnvd-2026-20654-lg-nas-rce-en/",
+    "https://www.bx33661.com/en/blog/oh-my-vul-1-0-en/",
+    "https://www.bx33661.com/en/blog/agent-teams-en/",
+    "https://www.bx33661.com/en/blog/go-net-http-source-analysis-en/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
@@ -183,8 +193,18 @@
     "https://www.bx33661.com/en/blog/jev-gemini-decision-security-en/": "30700cc0b7b7e4b153fc849398daffcd23ed45af5433d7d696b533026284ed95",
     "https://www.bx33661.com/en/blog/qwen4-blackwell-vllm-deployment-en/": "915ad80d0915495d2504def509d82513ddf386779ca5f7e19a13603f39c666e8",
     "https://www.bx33661.com/en/blog/visual-xss-and-csp-en/": "6039ada81f6c3042b4629762a0fe3a548b9ba94f582d6217ab660bd256994de7",
-    "https://www.bx33661.com/en/blog/introducing-pinwhy-en/": "40ad4123a9c94010dd2f82a4737db8641f428a09df067a00b55fc339fe7f5872"
+    "https://www.bx33661.com/en/blog/introducing-pinwhy-en/": "40ad4123a9c94010dd2f82a4737db8641f428a09df067a00b55fc339fe7f5872",
+    "https://www.bx33661.com/en/blog/wifi-security-notes-en/": "35581bd88759c9539960d20dcd6a079a296a29a404d535daa115a1ab1427535f",
+    "https://www.bx33661.com/en/blog/websocket-handshake-message-replay-en/": "872bf08c6d4c244e89e90ba9d0624e6d4c2c5569dc8915b7246e4f7676409aef",
+    "https://www.bx33661.com/en/blog/openrasp-sql-detect-bypass-en/": "949db9c32eb7008a78c04943bd9036d455965402da4e94e2bb357a0178ba9620",
+    "https://www.bx33661.com/en/blog/cybergym-ai-security-agent-benchmark-en/": "b2d0136c8003e26725fcd7e6af6daedc3e7089eb0723ea625cc4a9a22ccd6fc2",
+    "https://www.bx33661.com/en/blog/threat-modeling-and-trust-boundaries-en/": "f9620956817dbf590c9f9a765a08130eb5881ac6b94e1d0daaa1f34567516422",
+    "https://www.bx33661.com/en/blog/wechat-miniapp-security-audit-en/": "267bdfe06db982a5a6b1320a18bfe02ee35ef24054a208da70f2594cadea9b13",
+    "https://www.bx33661.com/en/blog/cnvd-2026-20654-lg-nas-rce-en/": "54ad9da74cd08b23a3ddea0da1a6f912b1b890814da7f2245a93cba6393ce8b9",
+    "https://www.bx33661.com/en/blog/oh-my-vul-1-0-en/": "62d93f0bee71cc3d6f1c02d746ee37d59ef4175e71324abddbaaf0e2fd9d0040",
+    "https://www.bx33661.com/en/blog/agent-teams-en/": "69a80d16d718096eb202e2e4b405ac4fb31ea578940607c6945385932f0df440",
+    "https://www.bx33661.com/en/blog/go-net-http-source-analysis-en/": "08328654e21f3ab5dc8421fbde7b9ad0100afb5e7d7c07f6b39fe64b515f0e29"
   },
-  "lastPushAt": "2026-12-29T09:44:09.206Z",
+  "lastPushAt": "2026-12-30T09:31:10.544Z",
   "ledgerVersion": 1
 }
