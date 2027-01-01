@@ -100,7 +100,17 @@
     "https://www.bx33661.com/en/blog/cnvd-2026-20654-lg-nas-rce-en/",
     "https://www.bx33661.com/en/blog/oh-my-vul-1-0-en/",
     "https://www.bx33661.com/en/blog/agent-teams-en/",
-    "https://www.bx33661.com/en/blog/go-net-http-source-analysis-en/"
+    "https://www.bx33661.com/en/blog/go-net-http-source-analysis-en/",
+    "https://www.bx33661.com/en/blog/wiz-cloud-hunting-games-writeup-en/",
+    "https://www.bx33661.com/en/blog/redis-lua-script-part2-en/",
+    "https://www.bx33661.com/en/blog/hnuctf-2026-ops-en/",
+    "https://www.bx33661.com/en/blog/dos-at-psitransfer-en/",
+    "https://www.bx33661.com/en/blog/n8n-cve-2025-68613-analysis-en/",
+    "https://www.bx33661.com/en/blog/opencode-vulnerability-analysis-en/",
+    "https://www.bx33661.com/en/blog/codeql-learning-en/",
+    "https://www.bx33661.com/en/blog/dify-coze-workflow-en/",
+    "https://www.bx33661.com/en/blog/nginx-cache-poisoning-en/",
+    "https://www.bx33661.com/en/blog/tsclient-en/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
@@ -203,8 +213,18 @@
     "https://www.bx33661.com/en/blog/cnvd-2026-20654-lg-nas-rce-en/": "54ad9da74cd08b23a3ddea0da1a6f912b1b890814da7f2245a93cba6393ce8b9",
     "https://www.bx33661.com/en/blog/oh-my-vul-1-0-en/": "62d93f0bee71cc3d6f1c02d746ee37d59ef4175e71324abddbaaf0e2fd9d0040",
     "https://www.bx33661.com/en/blog/agent-teams-en/": "69a80d16d718096eb202e2e4b405ac4fb31ea578940607c6945385932f0df440",
-    "https://www.bx33661.com/en/blog/go-net-http-source-analysis-en/": "08328654e21f3ab5dc8421fbde7b9ad0100afb5e7d7c07f6b39fe64b515f0e29"
+    "https://www.bx33661.com/en/blog/go-net-http-source-analysis-en/": "08328654e21f3ab5dc8421fbde7b9ad0100afb5e7d7c07f6b39fe64b515f0e29",
+    "https://www.bx33661.com/en/blog/wiz-cloud-hunting-games-writeup-en/": "d736f45f26737e57334ba8792ca6628f74e1eb9c7e1638d79665053ccf430f4a",
+    "https://www.bx33661.com/en/blog/redis-lua-script-part2-en/": "7dd921e1d408c3901c36f1c1b8a9f731d264311fed326be140e4e3cda123edf6",
+    "https://www.bx33661.com/en/blog/hnuctf-2026-ops-en/": "adc5a69a93415dd62e7b31f3dc6b0a09456eb38798706380311f93c59a273f52",
+    "https://www.bx33661.com/en/blog/dos-at-psitransfer-en/": "2b3875a035dd97c2f32a74987ad96bc2da620a2c1f75f4e560a3c0595656f456",
+    "https://www.bx33661.com/en/blog/n8n-cve-2025-68613-analysis-en/": "d146bfa003867e14cfac0681b29b465f2c7edc2ded7c89a770773b5f02455464",
+    "https://www.bx33661.com/en/blog/opencode-vulnerability-analysis-en/": "e473e64594d899fca60109e2317ea901e3bfc546dfac573a984261d6fe465f65",
+    "https://www.bx33661.com/en/blog/codeql-learning-en/": "e31efae54d272a0d95a040614bbcb5ee7c3257d31881d1ae2e4062a3c6ff6fc9",
+    "https://www.bx33661.com/en/blog/dify-coze-workflow-en/": "1f9407a444484f98d879304862b8fad3961a83d88d56a579fa70520faca1018b",
+    "https://www.bx33661.com/en/blog/nginx-cache-poisoning-en/": "b6e957b91264f40664b7367818247857644136a22c4d9d3791daaea7693f7872",
+    "https://www.bx33661.com/en/blog/tsclient-en/": "15af93d888e95e5130e7bb8a8f466ad661f2c5a0a209b4953ecd96ffd3281800"
   },
-  "lastPushAt": "2026-12-30T09:31:10.544Z",
+  "lastPushAt": "2027-01-01T09:54:54.502Z",
   "ledgerVersion": 1
 }
