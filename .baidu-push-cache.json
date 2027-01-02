@@ -110,7 +110,17 @@
     "https://www.bx33661.com/en/blog/codeql-learning-en/",
     "https://www.bx33661.com/en/blog/dify-coze-workflow-en/",
     "https://www.bx33661.com/en/blog/nginx-cache-poisoning-en/",
-    "https://www.bx33661.com/en/blog/tsclient-en/"
+    "https://www.bx33661.com/en/blog/tsclient-en/",
+    "https://www.bx33661.com/en/blog/brute4road-en/",
+    "https://www.bx33661.com/en/blog/bxhttpsplit-en/",
+    "https://www.bx33661.com/en/blog/openharmonyctf-en/",
+    "https://www.bx33661.com/en/notes/claude-code-auto-mode-en/",
+    "https://www.bx33661.com/en/notes/k8s-goat-walkthrough-en/",
+    "https://www.bx33661.com/en/notes/redis-core-guide-en/",
+    "https://www.bx33661.com/en/notes/ethereum-dex-sepolia-en/",
+    "https://www.bx33661.com/en/notes/llm-attack-hackergame-en/",
+    "https://www.bx33661.com/en/notes/spring-learning-analysis-en/",
+    "https://www.bx33661.com/en/notes/javascript-advanced-learning-en/"
   ],
   "fingerprints": {
     "https://www.bx33661.com/notes/list/": "07770f7dacf2838a596ba5b249094b06d12d357ce98574b86001873d7a6b0d34",
@@ -223,8 +233,18 @@
     "https://www.bx33661.com/en/blog/codeql-learning-en/": "e31efae54d272a0d95a040614bbcb5ee7c3257d31881d1ae2e4062a3c6ff6fc9",
     "https://www.bx33661.com/en/blog/dify-coze-workflow-en/": "1f9407a444484f98d879304862b8fad3961a83d88d56a579fa70520faca1018b",
     "https://www.bx33661.com/en/blog/nginx-cache-poisoning-en/": "b6e957b91264f40664b7367818247857644136a22c4d9d3791daaea7693f7872",
-    "https://www.bx33661.com/en/blog/tsclient-en/": "15af93d888e95e5130e7bb8a8f466ad661f2c5a0a209b4953ecd96ffd3281800"
+    "https://www.bx33661.com/en/blog/tsclient-en/": "15af93d888e95e5130e7bb8a8f466ad661f2c5a0a209b4953ecd96ffd3281800",
+    "https://www.bx33661.com/en/blog/brute4road-en/": "14174012824de23ad3dd456f18ae8ef23175de52c19c76fc907201d50494d611",
+    "https://www.bx33661.com/en/blog/bxhttpsplit-en/": "7eb98ebb257b2fcc12641d68d3921ff7887ed15c336777c332f20d3f0bae5ff2",
+    "https://www.bx33661.com/en/blog/openharmonyctf-en/": "e7589c2382d9e3eafea33072d72fc3977cc911a4296280c07d4bae620ea31bff",
+    "https://www.bx33661.com/en/notes/claude-code-auto-mode-en/": "d4b3c3998f4b960e545f19639632ff3bd5a7ac9ba0de6af4770c451251b08ea7",
+    "https://www.bx33661.com/en/notes/k8s-goat-walkthrough-en/": "557b3e9d9bb842aadb6fb8cb3e1edee066184e0bc8bc4bab795c187fa2311b0b",
+    "https://www.bx33661.com/en/notes/redis-core-guide-en/": "96006a947078ba9d2e6b2354eee1a5c4b59c478ee6b4495d9a71fb6df440c5c7",
+    "https://www.bx33661.com/en/notes/ethereum-dex-sepolia-en/": "81cc2b9dce250aef7813155879ff6f1aed69d0be1fc4331305c427f04456c395",
+    "https://www.bx33661.com/en/notes/llm-attack-hackergame-en/": "5930ea1270fe00dca8ae837293da346f4652c599eeb8a9581eeb8ca9fc0d3193",
+    "https://www.bx33661.com/en/notes/spring-learning-analysis-en/": "444e1e298dce0ea0f27880e3eab7b08c9525b6250b85a73385eb41264b84ce0a",
+    "https://www.bx33661.com/en/notes/javascript-advanced-learning-en/": "4a6bf15da9e0dd468565899275b88c1f65fda7eacd07dee44dfdedb5d2f7b07a"
   },
-  "lastPushAt": "2027-01-01T09:54:54.502Z",
+  "lastPushAt": "2027-01-02T09:19:07.608Z",
   "ledgerVersion": 1
 }
